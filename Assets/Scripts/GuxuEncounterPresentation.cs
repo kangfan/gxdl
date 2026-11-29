@@ -19,8 +19,9 @@ public partial class GxdlGame {
   string key=stage.mode==0&&!stage.boss?"chapter-"+stage.region.ToString("00")+(stage.room%5==0?"-elite":"-normal"):stage.enemyKey;
   string path="Game/Guxu/Expansion/Enemies/"+key;bool supplied=Resources.Load<Texture2D>(path)!=null;
   float size=stage.boss?390:310;var enemyImage=Img(supplied?path:"Game/Guxu/Final/guardian",arena,stage.boss?365:405,stage.boss?440:500,size,size);enemyImage.preserveAspect=true;
-  if(!supplied)enemyImage.color=Color.Lerp(Color.white,EncounterColors[Mathf.Clamp(stage.region-1,0,14)],.25f);
-  var aura=Rect("Enemy Spirit Seal",enemyImage.transform,size*.18f,size*.4f,size*.65f,size*.65f).gameObject.AddComponent<GuxuSoftVfx>();aura.raycastTarget=false;aura.color=new Color(.4f,.8f,.9f,stage.boss?.2f:.1f);aura.transform.SetAsFirstSibling();
+  // 战斗界面优化：敌方实体提亮（减少暗色罩染），灵韵光环增强。
+  if(!supplied)enemyImage.color=Color.Lerp(Color.white,EncounterColors[Mathf.Clamp(stage.region-1,0,14)],.45f);
+  var aura=Rect("Enemy Spirit Seal",enemyImage.transform,size*.18f,size*.4f,size*.65f,size*.65f).gameObject.AddComponent<GuxuSoftVfx>();aura.raycastTarget=false;aura.color=new Color(.4f,.8f,.9f,stage.boss?.28f:.18f);aura.transform.SetAsFirstSibling();
   if(stage.boss&&GuxuBossAnimations.Find(stage.enemyKey)!=null)enemyImage.gameObject.AddComponent<GuxuBossMotion>().Bind(stage.enemyKey);
   else enemyImage.gameObject.AddComponent<GuxuEnemyIdle>();return enemyImage;
  }

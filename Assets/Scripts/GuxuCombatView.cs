@@ -27,7 +27,8 @@ public partial class GxdlGame {
   combatArena=Rect("Battle Arena",view,0,0,750,1334);
   GuxuParticleFx.Sort(combatArena,-20);
   var simulation=GuxuStageRules.Begin(Rules,stage,Environment.TickCount);ActiveBattle=simulation;
-  var player=Img("Game/Guxu/Final/Hero/hero",combatArena,-20,470,390,390);player.preserveAspect=true;player.gameObject.AddComponent<GuxuCharacterMotion>().AttackTravel=.34f;
+  // 用户裁定：副本战斗角色改用主界面角色（zhujue_01 rig，攻击动作 start_01）；战斗界面优化：角色放大居中。
+  var player=Img("Game/Guxu/Final/HomeHero/zhujue_01",combatArena,-5,450,420,420);player.preserveAspect=true;var playerMotion=player.gameObject.AddComponent<GuxuCharacterMotion>();playerMotion.UseHomePose=true;playerMotion.AttackTravel=.34f;
   var guardian=EncounterEnemy(stage,combatArena);player.transform.SetSiblingIndex(guardian.transform.GetSiblingIndex()+1);
   GuxuFootCloud.Attach(player);GuxuFootCloud.Attach(guardian);
   combatParticles=view.gameObject.AddComponent<GuxuBattleParticles>();combatParticles.Bind(player,guardian,simulation.PlayerShield,simulation.EnemyShield);
@@ -35,22 +36,33 @@ public partial class GxdlGame {
   HudText(stage.regionName+" · "+(stage.boss?"首领试炼":stage.dropBias),view,142,8,460,52,27,gold,TextAnchor.MiddleCenter).name="Battle Region";
   var exit=HudAction("退出挑战",view,18,0,116,88,()=>{ActiveBattle=null;busy=false;battle=false;ReturnToEncounter(stage);});HudText("‹ 退出",exit.transform,0,8,116,52,27,cream,TextAnchor.MiddleCenter);
   var speed=HudAction("Battle Speed",view,606,0,138,88,ToggleBattleSpeed);HudText("×"+fightSpeed+" 加速",speed.transform,0,8,138,52,27,cream,TextAnchor.MiddleCenter);
-  var enemyPortrait=Art(guardian.sprite,view,42,98,88,88);enemyPortrait.name="Battle Enemy Portrait";enemyPortrait.color=guardian.color;
-  HudText(stage.guardianName,view,145,67,550,43,34,gold,TextAnchor.MiddleCenter).name="Battle Enemy Name";
-  var right=HudText("",view,145,107,550,34,26,cream,TextAnchor.MiddleCenter);right.name="Enemy Health Value";
-  BattleTrack(view,145,144,EnemyHealthWidth,14);
-  var rh=Img("",view,145,146,EnemyHealthWidth,10,new Color(.95f,.72f,.28f));rh.name="Enemy Health Bar";
-  enemyShieldBar=Img("",view,145,164,EnemyHealthWidth*simulation.EnemyShield/simulation.Enemy.hp,6,new Color(.26f,.75f,.94f));enemyShieldBar.name="Enemy Shield Bar";
-  var rs=HudText("",view,145,174,550,32,23,cream,TextAnchor.MiddleCenter);rs.name="Enemy Combat Status";
-  var round=HudText("第 0 / "+stage.maxRounds+" 回合 · 第 1 / "+stage.waves+" 波",view,130,211,490,38,25,gold,TextAnchor.MiddleCenter);round.name="Battle Round";
-  var eventLabel=HudText(stage.mechanic,view,55,252,640,36,23,cream,TextAnchor.MiddleCenter);eventLabel.name="Battle Event";
-  battleWarning=HudText("",view,45,291,660,39,25,new Color(1,.67f,.34f),TextAnchor.MiddleCenter);battleWarning.name="Boss Warning";
+  // 主界面语言顶部重排：金环圆头像 + 名字金字两侧金饰 + 血条 + 右对齐数值/状态。
+  var enemyRim=Rect("Battle Enemy Portrait Rim",view,38,94,96,96).gameObject.AddComponent<GuxuPortraitDisc>();enemyRim.color=gold;enemyRim.raycastTarget=false;
+  var enemyClip=Rect("Battle Enemy Portrait Mask",view,42,98,88,88).gameObject.AddComponent<GuxuPortraitDisc>();enemyClip.color=Color.white;enemyClip.raycastTarget=false;enemyClip.gameObject.AddComponent<Mask>().showMaskGraphic=true;
+  var enemyPortrait=Art(guardian.sprite,enemyClip.transform,-2,-2,92,92);enemyPortrait.name="Battle Enemy Portrait";enemyPortrait.color=guardian.color;
+  Art(GuxuUiArt.Optional("hud-flourish"),view,146,112,84,18,false);
+  HudText(stage.guardianName,view,236,104,260,43,32,gold,TextAnchor.MiddleCenter).name="Battle Enemy Name";
+  Art(GuxuUiArt.Optional("hud-flourish"),view,500,112,84,18,false);
+  var right=HudText("",view,150,152,535,34,25,cream,TextAnchor.MiddleCenter);right.name="Enemy Health Value";
+  BattleTrack(view,150,190,535,18);
+  var rh=Img("",view,150,192,535,13,new Color(.95f,.72f,.28f));rh.name="Enemy Health Bar";
+  enemyShieldBar=Img("",view,150,208,535*simulation.EnemyShield/simulation.Enemy.hp,6,new Color(.26f,.75f,.94f));enemyShieldBar.name="Enemy Shield Bar";
+  var rs=HudText("",view,150,212,250,28,20,cream,TextAnchor.MiddleLeft);rs.name="Enemy Combat Status";
+  // 回合行右侧独立位（与状态行左右分布，避免重叠）。
+  var round=HudText("第 0 / "+stage.maxRounds+" 回合 · 第 1 / "+stage.waves+" 波",view,408,212,284,28,20,gold,TextAnchor.MiddleRight);round.name="Battle Round";
+  // 事件/预警行：暗底胶囊 + 两端金饰。
+  Img("",view,48,250,654,42,new Color(.02f,.07f,.09f,.62f)).name="Battle Event Backing";
+  Art(GuxuUiArt.Optional("hud-flourish"),view,52,258,72,14,false);
+  var eventLabel=HudText(stage.mechanic,view,128,254,544,34,22,cream,TextAnchor.MiddleCenter);eventLabel.name="Battle Event";
+  Art(GuxuUiArt.Optional("hud-flourish"),view,626,258,72,14,false);
+  Img("",view,38,288,674,44,new Color(.02f,.07f,.09f,.62f)).name="Battle Warning Backing";
+  battleWarning=HudText("",view,45,292,660,38,24,new Color(1,.67f,.34f),TextAnchor.MiddleCenter);battleWarning.name="Boss Warning";
   combatLower=Rect("Battle Lower HUD",view,0,1054,750,280);
   var haze=Rect("Battle Controls Soft Backing",combatLower,-30,-5,810,310).gameObject.AddComponent<GuxuSoftVfx>();haze.raycastTarget=false;haze.color=new Color(.025f,.10f,.15f,.78f);
   HudPortrait(combatLower,48,8,78,"Battle Player Portrait");
   HudText("寻墟者",combatLower,149,4,125,38,28,gold);
-  BattleTrack(combatLower,270,24,PlayerHealthWidth,14);
-  var lh=Img("",combatLower,270,26,PlayerHealthWidth,10,new Color(.20f,.87f,.60f));lh.name="Player Health Bar";
+  BattleTrack(combatLower,270,20,PlayerHealthWidth,18);
+  var lh=Img("",combatLower,270,22,PlayerHealthWidth,13,new Color(.20f,.87f,.60f));lh.name="Player Health Bar";
   var left=HudText("",combatLower,570,9,174,38,24,cream);left.name="Player Health Value";
   playerShieldBar=Img("",combatLower,270,44,PlayerHealthWidth*simulation.PlayerShield/simulation.Player.hp,7,new Color(.26f,.75f,.94f));playerShieldBar.name="Player Shield Bar";
   Art(GuxuUiArt.Optional("effect-shield")??GuxuUiArt.BattlePrepSkill(1),combatLower,148,53,29,29).name="Player Shield Icon";

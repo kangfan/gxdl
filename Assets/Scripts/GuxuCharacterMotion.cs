@@ -23,13 +23,16 @@ public sealed class GuxuCharacterMotion : MonoBehaviour {
  [SerializeField] Vector2 homeLeftFootOffset=new Vector2(99.04f,26.28f);
  [SerializeField] Vector2 homeRightFootOffset=new Vector2(98.05f,-29.37f);
  public bool UseHomePose {get=>useHomePose;set{useHomePose=value;ResetPose();}}
+ // 用户裁定：副本战斗改用主界面角色 rig，攻击动作统一 start_01（zhujue_01）。
+ public string AttackClip=>useHomePose?"start_01":"attack";
+ public string ComboClip=>useHomePose?"start_01":"attack_combo_01";
  float dashTime=-1,dashSpeed=1,offset,returnVelocity;
  bool comboDash;
  public string AnimationSource=>useHomePose?"Spine-home-2.0":"Spine";
  public string CurrentClip=>Graphic?Graphic.AnimationState.GetCurrent(0)?.Animation.Name:null;
  public int CurrentFrame=>-1;
  public ActionState State {
-  get{switch(CurrentClip){case "attack":case "attack_combo_01":return ActionState.Attack;case "hit":return ActionState.Hit;case "unseal":case HomeCastClip:case "home_cast":case "unseal_full":return ActionState.Unseal;default:return ActionState.Idle;}}
+  get{switch(CurrentClip){case "attack":case "attack_combo_01":case "start_01":return ActionState.Attack;case "hit":return ActionState.Hit;case "unseal":case HomeCastClip:case "home_cast":case "unseal_full":return ActionState.Unseal;default:return ActionState.Idle;}}
  }
  public float ActionProgress {get{var entry=Graphic?Graphic.AnimationState.GetCurrent(0):null;return entry==null?0:Mathf.Clamp01(entry.TrackTime/Mathf.Max(.0001f,entry.AnimationEnd-entry.AnimationStart));}}
  Vector3 BoneWorld(string name,Vector2 sourceOffset=default){
@@ -77,15 +80,19 @@ public sealed class GuxuCharacterMotion : MonoBehaviour {
  }
  void OnEnable(){ResetPose();}
  void OnDisable(){if(Graphic){Graphic.AnimationState.ClearTracks();Graphic.gameObject.SetActive(false);}}
- public void PlayAttack(float speed=1)=>Play("attack",speed);
- public void PlayAttackCombo(float speed=1)=>Play("attack_combo_01",speed);
+ public void PlayAttack(float speed=1)=>Play(AttackClip,speed);
+ public void PlayAttackCombo(float speed=1)=>Play(ComboClip,speed);
  public void PlayLibraryAction(string name,float speed=1,bool loop=false){
   if(string.IsNullOrEmpty(name)||!name.StartsWith("library_",StringComparison.Ordinal)||Graphic.Skeleton.Data.FindAnimation(name)==null)throw new ArgumentException("Unknown library action: "+name,nameof(name));
   Graphic.gameObject.SetActive(true);speed=Mathf.Clamp(speed,.1f,5);dashTime=-1;offset=0;returnVelocity=0;Graphic.rectTransform.anchoredPosition=RigOrigin;
   var entry=Graphic.AnimationState.SetAnimation(0,name,loop);entry.TimeScale=speed;entry.MixDuration/=speed;
   if(!loop)Graphic.AnimationState.AddAnimation(0,"library_idle",true,0);
  }
- public void PlayHit(float speed=1)=>Play("hit",speed);
+ public void PlayHit(float speed=1){
+  // 主界面 rig 无 hit 动画：受击反馈由伤害飘字与血条承担，直接回待机。
+  if(useHomePose){if(Graphic)Graphic.AnimationState.SetAnimation(0,"idle",true);return;}
+  Play("hit",speed);
+ }
  public void PlayUnseal(){
   if(!useHomePose){Play("unseal",1);return;}
   ResetPose();var entry=Graphic.AnimationState.SetAnimation(0,HomeCastClip,false);entry.MixDuration=0;entry.AnimationEnd=HomeCastEnd;
@@ -101,7 +108,7 @@ public sealed class GuxuCharacterMotion : MonoBehaviour {
  }
  void Play(string name,float speed){
   Graphic.gameObject.SetActive(true);
-  speed=Mathf.Clamp(speed,.1f,5);comboDash=name=="attack_combo_01";dashTime=(name=="attack"||comboDash)&&AttackTravel>0?0:-1;dashSpeed=speed;var entry=Graphic.AnimationState.SetAnimation(0,name,false);entry.TimeScale=speed;entry.MixDuration/=speed;
+  speed=Mathf.Clamp(speed,.1f,5);comboDash=name==ComboClip;dashTime=(name==AttackClip||comboDash)&&AttackTravel>0?0:-1;dashSpeed=speed;var entry=Graphic.AnimationState.SetAnimation(0,name,false);entry.TimeScale=speed;entry.MixDuration/=speed;
   var idle=Graphic.AnimationState.AddAnimation(0,"idle",true,0);idle.TimeScale=1;
  }
  public void ResetPose(){
