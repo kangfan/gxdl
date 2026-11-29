@@ -58,7 +58,8 @@ namespace Gxdl.Procedures
             {
                 if (!configs.Validate(out var configError))
                 {
-                    Fail("配置校验失败：" + configError);
+                    Debug.LogWarning("[Procedure] 配置校验失败：" + configError);
+                    Fail("游戏配置校验失败，请稍后重试。");
                     return;
                 }
 
@@ -74,7 +75,8 @@ namespace Gxdl.Procedures
             }
             catch (Exception error)
             {
-                Fail(error.Message);
+                Debug.LogException(error);
+                Fail("游戏加载失败，请稍后重试。");
             }
         }
 

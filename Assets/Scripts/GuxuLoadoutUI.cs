@@ -18,7 +18,7 @@ public partial class GxdlGame {
   if(DrawLoadoutPagePrefab())return;
   auto=false;battle=false;Clear();ExpansionScreen="loadout";loadoutBody=null;loadoutUpper=null;loadoutMode=null;loadoutActions=null;loadoutBackdrop=null;fitExpandedPage=FitLoadoutPage;FitLoadoutPage();
   loadoutBackdrop=Art(GuxuUiArt.Optional("screen-loadout"),view,0,0,750,1334,false);var heading=Rect("Loadout Heading Backing",view,120,0,510,175).gameObject.AddComponent<GuxuSoftVfx>();heading.raycastTarget=false;heading.color=new Color(.015f,.06f,.08f,.8f);
-  SealButton("‹ 返回修行",view,16,24,174,52,ShowGrowthHub).name="Loadout Back";Art(GuxuUiArt.SecondaryButton,view,195,7,410,76,false);Txt("战前布置",view,210,15,365,65,43,gold);Txt("选择一个主动技能",view,100,104,550,39,27,cream);
+  SealButton("返回",view,16,24,174,52,ShowGrowthHub).name="Loadout Back";Art(GuxuUiArt.SecondaryButton,view,195,7,410,76,false);Txt("战前布置",view,210,15,365,65,43,gold);Txt("选择一个主动技能",view,100,104,550,39,27,cream);
   for(int i=0;i<4;i++){
    int skill=i;var hit=Btn("",view,15+i*184,190,168,194,()=>{loadoutSelected=skill;DrawLoadoutPage();},null,Color.clear);hit.name="Loadout Skill "+i;hit.transition=Selectable.Transition.None;
    Art(GuxuUiArt.Optional("combat-skill-seal"),hit.transform,14,18,140,140);
@@ -35,7 +35,7 @@ public partial class GxdlGame {
   loadoutMode=Rect("Loadout Skill Mode",loadoutBody,0,588,700,138);var mode=SealButton(Rules.Save.autoSkill?"自动释放 · 开":"自动释放 · 关",loadoutMode,37,0,278,57,()=>{Rules.Save.autoSkill=!Rules.Save.autoSkill;Rules.Store();DrawLoadoutPage();});mode.name="Loadout Auto";
   Txt(Rules.Save.autoSkill?"自动模式按当前技能规则\n择机释放。":"手动模式可保留技能\n等待关键回合释放",loadoutMode,337,-1,320,62,22,ink,TextAnchor.MiddleLeft).name="Loadout Auto Detail";
   Txt("被动效果来自装备、天赋与灵玉。",loadoutMode,45,91,610,35,24,ink);
-  loadoutActions=Rect("Loadout Actions",loadoutBody,0,789,700,88);SealButton("返回修行",loadoutActions,35,0,240,78,ShowGrowthHub);SealButton("前往挑战",loadoutActions,301,0,365,78,ShowWorldMap,true).name="Loadout Challenge";FitLoadoutPage();
+  loadoutActions=Rect("Loadout Actions",loadoutBody,0,789,700,88);SealButton("返回",loadoutActions,35,0,240,78,ShowGrowthHub);SealButton("前往挑战",loadoutActions,301,0,365,78,ShowWorldMap,true).name="Loadout Challenge";FitLoadoutPage();
  }
  // prefab 首版。宿主未就绪或 prefab 缺失时返回 false，回退旧构建。
  bool DrawLoadoutPagePrefab(){
@@ -44,7 +44,7 @@ public partial class GxdlGame {
   var page=OpenScreen<Gxdl.Modules.LoadoutView>(Gxdl.Modules.UiScreens.Loadout);
   if(page==null)return false;
   CloseModal();
-  // 顶部返回与底部“返回修行”都必须回到成长总览，否则只能靠挑战离开本页。
+  // 顶部返回与底部“返回”都必须回到成长总览，否则只能靠挑战离开本页。
   if(page.Back){page.Back.onClick.RemoveAllListeners();page.Back.onClick.AddListener(ShowGrowthHub);}
   if(page.Return){page.Return.onClick.RemoveAllListeners();page.Return.onClick.AddListener(ShowGrowthHub);}
   page.BindCallbacks(

@@ -7,6 +7,7 @@ using UnityEngine;
 [InitializeOnLoad]
 internal static class GxdlMcpBootstrap
 {
+    // 编辑器意外重启后由本引导重连 HTTP 桥；此注释用于触发域重载重连（3）。
     static GxdlMcpBootstrap()
     {
         EditorApplication.delayCall += Connect;

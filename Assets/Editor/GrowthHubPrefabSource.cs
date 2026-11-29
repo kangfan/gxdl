@@ -27,7 +27,6 @@ namespace Gxdl.EditorTools
         static readonly string[] RowCardKeys = { "growth-card-forge", "growth-card-realm", "growth-card-talents", "growth-card-gems" };
 
         // 效果图采样
-        static readonly Color BackInk = FromHex(0xFDF4CD);
         static readonly Color SubtitleInk = FromHex(0x28323B);
         static readonly Color EntryTitleInk = FromHex(0x472004);
         static readonly Color EntryDetailInk = FromHex(0x4A403F);
@@ -75,6 +74,7 @@ namespace Gxdl.EditorTools
                     .gameObject.AddComponent<Image>();
                 backing.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "ui-bg-fullscreen.png");
                 backing.raycastTarget = false;
+                backing.gameObject.AddComponent<UiViewportBackground>();
 
                 // 940 x 1672 的旧版底板按 750 宽等比缩放，避免在 prefab 根尺寸下溢出错位。
                 var frame = builder.Node("", "Board Frame", 0f, 0f, BoardWidth, BoardHeight);
@@ -96,10 +96,7 @@ namespace Gxdl.EditorTools
         static void BuildHeader(UiPrefabBuilder builder)
         {
             var p = "Board Frame/" + Board;
-            // 返回钮：复用商城返回钮切片（同风格深蓝底）。
-            var back = SkinImage(builder, p, "Back", 46f, 29f, 205f, 66f, "shop-back", true);
-            back.gameObject.AddComponent<Button>().targetGraphic = back;
-            builder.TextNode(p, "Home Title", 60f, 36f, 175f, 46f, "古墟", 30, BackInk, TextAnchor.MiddleCenter);
+            GoldButtonPrefabSource.Create(builder.Root.Find(p), "Back", 46f, 29f, 205f, 66f, "返回", 30);
             builder.TextNode(p, "Subtitle", 284f, 95f, 420f, 34f,
                 "装备、境界、天赋、灵玉共同决定战斗表现", 24, SubtitleInk);
         }

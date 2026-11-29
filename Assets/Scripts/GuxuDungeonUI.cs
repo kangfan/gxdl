@@ -36,7 +36,7 @@ public partial class GxdlGame {
   dungeonCourtyard=null;dungeonLinks=null;for(int i=0;i<4;i++)dungeonGates[i]=null;fitExpandedPage=FitDungeonCourtyard;FitDungeonCourtyard();
   dungeonCourtyard=Art(GuxuUiArt.Optional("screen-dungeons"),view,0,0,750,1334,false);
   var headingShade=Rect("Dungeon Heading Backing",view,100,0,550,185).gameObject.AddComponent<GuxuSoftVfx>();headingShade.raycastTarget=false;headingShade.color=new Color(.01f,.05f,.07f,.96f);
-  SealButton("‹ 古墟",view,18,25,124,52,Home).name="Dungeon Courtyard Back";
+  SealButton("返回",view,18,25,124,52,Home).name="Dungeon Courtyard Back";
   Txt("资源秘境",view,180,16,390,65,44,gold);
   Txt("每类每日3次收益 · 首通后可速通",view,80,88,590,37,26,cream);
   Txt("北京时间零点刷新",view,200,132,350,30,21,cream);

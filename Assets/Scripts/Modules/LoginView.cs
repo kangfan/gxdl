@@ -22,7 +22,7 @@ namespace Gxdl.Modules
         [Header("面板")]
         [SerializeField] RectTransform panel;
 
-        [Header("TapTap 登录")]
+        [Header("平台账号登录")]
         [SerializeField] Button tapLoginButton;
         [SerializeField] Text tapLoginLabel;
 
@@ -187,7 +187,7 @@ namespace Gxdl.Modules
                 state.CanTap = !session.CanCertify;
                 state.Footer = GuxuPhoneTestLogin.Enabled
                     ? "真机测试包 · 短信与实名验证已跳过"
-                    : "实名信息由 TapTap 官方认证页面处理";
+                    : "实名信息由登录平台的认证页面处理";
                 return state;
             }
         }

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Gxdl.Modules
 {
     /// <summary>
-    /// 界面根布局。设计宽度固定为 750，高度跟随画布实际高度，
+    /// 界面根布局。设计宽度固定为 720，高度跟随画布实际高度，
     /// 避免固定 1334 高度在长屏机型上产生上下黑边。
     ///
     /// 页面内容据此用锚点贴边：顶栏贴顶、底栏贴底、内容区四向拉伸，
@@ -16,11 +16,11 @@ namespace Gxdl.Modules
     [DefaultExecutionOrder(-100)]
     public sealed class UiRootLayout : MonoBehaviour
     {
-        /// <summary>设计基准宽度。所有界面坐标以该宽度为参照。</summary>
-        public const float DesignWidth = 750f;
+        /// <summary>设计基准宽度。所有界面坐标以该宽度为参照（720×1280 统一口径）。</summary>
+        public const float DesignWidth = 720f;
 
         /// <summary>设计基准高度。仅作为排布参考，实际高度由屏幕决定。</summary>
-        public const float DesignHeight = 1334f;
+        public const float DesignHeight = 1280f;
 
         /// <summary>是否把宽度也交给父级拉伸。全屏界面通常保持 false。</summary>
         [SerializeField] bool stretchWidth;

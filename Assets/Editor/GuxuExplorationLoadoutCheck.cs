@@ -37,7 +37,7 @@ public static class GuxuExplorationLoadoutCheck {
    yield return Action("size",height:height);var rect=GameObject.Find("Growth Hub").GetComponent<RectTransform>();var corners=new Vector3[4];rect.GetWorldCorners(corners);var camera=rect.GetComponentInParent<Canvas>().worldCamera;
    Require(corners.All(c=>{var point=RectTransformUtility.WorldToScreenPoint(camera,c);return point.x>=-1&&point.y>=-1&&point.x<=Screen.width+1&&point.y<=Screen.height+1;}),"live resize retains complete composition "+height);
    Require(Text("Growth Balance Forge").text=="玄铁 "+g.Rules.Save.forgeOre&&Text("Growth Power").text=="战力 "+g.Rules.Attributes.Power,"live resize keeps real labels "+height);
-   yield return Action("click","Growth Realm");Require(g.ExpansionScreen=="realm","resized hub pointer opens realm "+height);yield return Action("click","返回修行");Require(g.ExpansionScreen=="growth"&&Save()==save,"return and resize preserve save "+height);
+   yield return Action("click","Growth Realm");Require(g.ExpansionScreen=="realm","resized hub pointer opens realm "+height);yield return Action("click","返回");Require(g.ExpansionScreen=="growth"&&Save()==save,"return and resize preserve save "+height);
   }
   yield return Action("click","Growth Loadout");Require(g.ExpansionScreen=="loadout","bottom target also remains accessible after resize");
  }

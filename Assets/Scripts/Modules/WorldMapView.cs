@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,7 +7,7 @@ namespace Gxdl.Modules
 {
     /// <summary>
     /// 世界地图（十域总览）界面视图。只持有节点引用，
-    /// 章节解锁、进度与资源数值由控制器按真实存档填入。
+    /// 章节解锁与进度由控制器按真实存档填入。
     /// </summary>
     public sealed class WorldMapView : UiModule
     {
@@ -16,39 +18,25 @@ namespace Gxdl.Modules
         [SerializeField] Text progressText;
 
         [Header("章节卡片")]
-        [SerializeField] Transform chapterRoot;
-        [SerializeField] Text[] chapterNames;
-        [SerializeField] Text[] chapterRanges;
-        [SerializeField] Text[] chapterProgress;
-        [SerializeField] Text[] chapterEntries;
-        [SerializeField] Button[] chapterButtons;
-        [SerializeField] Image[] chapterLocks;
-        [SerializeField] Text[] chapterIndex;
-
-        [Header("底部入口")]
-        [SerializeField] Button dungeonsButton;
-        [SerializeField] Button towerButton;
-        [SerializeField] Text tokensText;
-        [SerializeField] Text dustText;
-        [SerializeField] Text powerText;
+        [SerializeField] ChapterItemView chapterPrefab;
+        [SerializeField] ChapterItemView.Art[] chapterArt;
+        readonly List<ChapterItemView> items = new List<ChapterItemView>();
+        Action<int> chapterHandler;
 
         public Button Back => backButton;
 
-        public Button Dungeons => dungeonsButton;
-
-        public Button Tower => towerButton;
+        public bool CanDisplay(int count)
+        {
+            if (!chapterPrefab || !chapterPrefab.IsComplete || chapterArt == null || count > chapterArt.Length) return false;
+            for (var i = 0; i < count; i++) if (!chapterArt[i].Sprite) return false;
+            return true;
+        }
 
         /// <summary>给十张章节卡片挂统一回调，索引即章节序号。</summary>
         public void BindChapterCallbacks(System.Action<int> handler)
         {
-            if (chapterButtons == null || handler == null) return;
-            for (var i = 0; i < chapterButtons.Length; i++)
-            {
-                if (chapterButtons[i] == null) continue;
-                var index = i;
-                chapterButtons[i].onClick.RemoveAllListeners();
-                chapterButtons[i].onClick.AddListener(() => handler(index));
-            }
+            chapterHandler = handler;
+            for (var i = 0; i < items.Count; i++) items[i].Bind(i, handler);
         }
 
         /// <summary>按真实配置与存档刷新整页。</summary>
@@ -56,26 +44,25 @@ namespace Gxdl.Modules
         {
             if (progressText != null) progressText.text = snapshot.ProgressLabel;
 
-            var count = Mathf.Min(snapshot.Chapters.Length, chapterButtons == null ? 0 : chapterButtons.Length);
+            var count = snapshot.Chapters == null ? 0 : snapshot.Chapters.Length;
+            if (!CanDisplay(count))
+                throw new InvalidOperationException("World map chapter template/art data is incomplete.");
+            // Also recover existing instances after an editor domain reload.
+            if (items.Count == 0) items.AddRange(GetComponentsInChildren<ChapterItemView>(true));
+            while (items.Count < count)
+            {
+                var item = Instantiate(chapterPrefab, transform);
+                item.name = "Chapter " + (items.Count + 1);
+                items.Add(item);
+            }
+            for (var i = count; i < items.Count; i++) items[i].gameObject.SetActive(false);
             for (var i = 0; i < count; i++)
             {
-                var chapter = snapshot.Chapters[i];
-                Set(chapterNames, i, chapter.Name);
-                Set(chapterRanges, i, chapter.Range);
-                Set(chapterProgress, i, chapter.Progress);
-                Set(chapterEntries, i, chapter.Entry);
-                Set(chapterIndex, i, chapter.Index);
-
-                if (chapterButtons[i] != null) chapterButtons[i].interactable = chapter.Unlocked;
-                if (chapterLocks != null && i < chapterLocks.Length && chapterLocks[i] != null)
-                {
-                    chapterLocks[i].gameObject.SetActive(!chapter.Unlocked);
-                }
+                items[i].Bind(i, chapterHandler);
+                items[i].Apply(snapshot.Chapters[i], chapterArt[i]);
+                items[i].gameObject.SetActive(true);
             }
 
-            if (tokensText != null) tokensText.text = snapshot.Tokens;
-            if (dustText != null) dustText.text = snapshot.Dust;
-            if (powerText != null) powerText.text = snapshot.Power;
         }
 
         public struct ChapterCell
@@ -92,15 +79,7 @@ namespace Gxdl.Modules
         {
             public string ProgressLabel;
             public ChapterCell[] Chapters;
-            public string Tokens;
-            public string Dust;
-            public string Power;
         }
 
-        static void Set(Text[] target, int index, string value)
-        {
-            if (target == null || index < 0 || index >= target.Length) return;
-            if (target[index] != null) target[index].text = value;
-        }
     }
 }

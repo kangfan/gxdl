@@ -1,0 +1,22 @@
+[
+  {
+    "username": "gxdl_new",
+    "passwordHash": "b9bd3c5ec195ef2fe99e2a79217fb70d8a48ceeef9b78fb872515f2cc7cab64e",
+    "profile": "new"
+  },
+  {
+    "username": "gxdl_mid",
+    "passwordHash": "ab4d985b1f8c11e8871c512c8b2da67254dfa29f0f6635bcd08fd303009a7feb",
+    "profile": "mid"
+  },
+  {
+    "username": "gxdl_high",
+    "passwordHash": "00c8e886718436c5d897022379d05d77ae69f9a229d0e5c1fe2773800293df88",
+    "profile": "high"
+  },
+  {
+    "username": "13527645605",
+    "passwordHash": "6838d90611f08609f5484f1388baf9f4f97d7b93c30fa8bd529d6330201200e4",
+    "profile": "phone"
+  }
+]

@@ -31,7 +31,7 @@ public static class GuxuAttackComboCheck {
  static void Require(bool ok,string why){if(!ok)throw new Exception("Attack combo: "+why);}
  static IEnumerator Check(){
   var game=GxdlGame.Instance;string save=Newtonsoft.Json.JsonConvert.SerializeObject(game.Rules.Save);int captureRate=Time.captureFramerate;
-  var camera=Camera.main;var previous=camera.targetTexture;var rt=new RenderTexture(750,1334,24);camera.targetTexture=rt;
+  var camera=Camera.main;var previous=camera.targetTexture;var rt=new RenderTexture(720,1280,24);camera.targetTexture=rt;
   try{
    game.Rules.Save.stage=1;game.Rules.Save.pending=null;game.Home();game.StartBattle();game.StopAllCoroutines();yield return null;
    var actor=UnityEngine.Object.FindObjectOfType<GuxuCharacterMotion>();var fx=UnityEngine.Object.FindObjectOfType<GuxuCombatVfx>();fx.Cancel();actor.ResetPose();
@@ -66,6 +66,6 @@ public static class GuxuAttackComboCheck {
    File.WriteAllText(Receipt,"PASS "+DateTime.Now.ToString("O")+"\n3-second Spine combo; actual weapon, arc, ring, projectile meshes; 1x/2x/3x ordered contacts and timing; finite vertices; exact damage partition; cancellation; hit interrupt; disable reset; scene cleanup; seeded rules and single-settlement regression. Save restored after QA.");
   }finally{game.StopAllCoroutines();game.Rules.Save=Newtonsoft.Json.JsonConvert.DeserializeObject<SaveData>(save);game.Rules.Store();Time.captureFramerate=captureRate;camera.targetTexture=previous;rt.Release();UnityEngine.Object.Destroy(rt);}
  }
- static void Capture(string name){Canvas.ForceUpdateCanvases();var camera=Camera.main;var active=RenderTexture.active;var pixels=new Texture2D(750,1334,TextureFormat.RGB24,false);try{camera.Render();RenderTexture.active=camera.targetTexture;pixels.ReadPixels(new Rect(0,0,750,1334),0,0);pixels.Apply();File.WriteAllBytes("Logs/attack-combo/"+name+".png",pixels.EncodeToPNG());}finally{RenderTexture.active=active;UnityEngine.Object.Destroy(pixels);}}
+ static void Capture(string name){Canvas.ForceUpdateCanvases();var camera=Camera.main;var active=RenderTexture.active;var pixels=new Texture2D(720,1280,TextureFormat.RGB24,false);try{camera.Render();RenderTexture.active=camera.targetTexture;pixels.ReadPixels(new Rect(0,0,720,1280),0,0);pixels.Apply();File.WriteAllBytes("Logs/attack-combo/"+name+".png",pixels.EncodeToPNG());}finally{RenderTexture.active=active;UnityEngine.Object.Destroy(pixels);}}
 }
 public sealed class GuxuAttackComboRunner:MonoBehaviour{}

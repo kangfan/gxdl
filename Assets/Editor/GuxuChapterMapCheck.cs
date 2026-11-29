@@ -76,7 +76,10 @@ public static class GuxuChapterMapCheck {
   yield return Action("click","领取章节宝匣");Require(r.Save.chapterChests[0]&&!Button("已领取").interactable&&Text("Chapter Chest State").text=="已领取","chest state refreshes immediately");
   Require(r.Save.peaches==before.peaches+reward.seals&&r.Save.coins==before.coins+reward.dust&&r.Save.forgeOre==before.forgeOre+reward.ore&&r.Save.insight==before.insight+reward.insight&&r.Save.breakthroughStones==before.breakthroughStones+reward.stones,"chest grant equals shared rule preview");
   save=JsonConvert.SerializeObject(r.Save);yield return Action("reject-click","已领取");Require(!r.ClaimChapter(0)&&save==JsonConvert.SerializeObject(r.Save),"claimed chest cannot double grant");
-  yield return Action("click","Chapter Back");Require(Text("World Tokens").text=="破封符 "+r.Save.peaches&&Text("World Dust").text=="灵尘 "+r.Save.coins,"chest balances immediately agree on world map");yield return Action("click","Chapter 1");Require(!Button("已领取").interactable,"claimed chest persists on reentry");
+  yield return Action("click","Chapter Back");
+  var world=UnityEngine.Object.FindObjectOfType<Gxdl.Modules.WorldMapView>();Require(world!=null&&new[]{"Tokens","Dust","Power","Dungeons","Tower"}.All(name=>world.transform.Find(name)==null),"world footer remains removed after reward");
+  g.Home();yield return new WaitForEndOfFrame();var home=UnityEngine.Object.FindObjectOfType<Gxdl.Modules.HomeView>();Require(home.SealTokenText.text==r.Save.peaches.ToString()&&home.SpiritStoneText.text==r.Save.coins.ToString(),"chest balances immediately agree on home");
+  g.ShowChapter(0);yield return new WaitForEndOfFrame();Require(!Button("已领取").interactable,"claimed chest persists on reentry");
   yield return Action("scenario",scenario:"chapterold");Require(Text("Chapter Selected Stage").text=="第20关 · Boss"&&Text("Chapter Reward State").text.Contains("重访"),"old chapter opens completed final stage for revisit");Rewards(stages.stages[19],r);
   yield return Action("scenario",scenario:"chapterend");Require(Text("Chapter Selected Stage").text=="第200关 · Boss"&&Button("Chapter Challenge").interactable,"final main chapter supports real stage200 revisit");
   yield return Action("click","Chapter Challenge");Require(Text("Prep Stage").text==stages.stages[199].name,"stage200 CTA remains correct");yield return Action("click","Prep Close");

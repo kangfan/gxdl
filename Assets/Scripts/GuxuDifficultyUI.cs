@@ -5,14 +5,16 @@ using UnityEngine.UI;
 namespace Gxdl {
 public partial class GxdlGame {
  readonly int[] difficultySelections=new int[4];
- readonly Vector2[] difficultyPlatforms={new Vector2(364,694),new Vector2(538,590),new Vector2(202,510),new Vector2(547,436),new Vector2(205,372),new Vector2(517,307),new Vector2(244,250),new Vector2(489,192),new Vector2(281,141),new Vector2(446,91)};
+ // 十层节点中心坐标与 DungeonDetailView.TierPoints 同源（左上原点 y 向下），左右蛇形排布适配高铭牌。
+ readonly Vector2[] difficultyPlatforms={new Vector2(195,1380),new Vector2(555,1265),new Vector2(195,1120),new Vector2(555,1005),new Vector2(195,860),new Vector2(555,745),new Vector2(195,600),new Vector2(555,485),new Vector2(195,340),new Vector2(555,225)};
+ const float DungeonPathHeight=Gxdl.Modules.DungeonDetailView.ContentHeight;
  int difficultyKind;RectTransform difficultyViewport,difficultyDetail,difficultyPath,difficultyShade;ScrollRect difficultyScroll;readonly RectTransform[] difficultyNodes=new RectTransform[10];float difficultyShadeBottom;
  void FitDifficultyPage(){
   Canvas.ForceUpdateCanvases();float scale=Mathf.Min(root.rect.width/750f,root.rect.height/1334f),height=root.rect.height/scale;
   view.sizeDelta=new Vector2(750,height);view.anchorMin=view.anchorMax=new Vector2(.5f,.5f);view.pivot=new Vector2(0,1);view.anchoredPosition=new Vector2(-375,height*.5f)*scale;view.localScale=Vector3.one*scale;
   if(difficultyViewport)difficultyViewport.sizeDelta=new Vector2(750,height-605);
   if(difficultyDetail)difficultyDetail.anchoredPosition=new Vector2(0,-(height-425));
-  if(difficultyScroll){float factor=Mathf.Max(1,difficultyViewport.rect.height/808);difficultyScroll.content.sizeDelta=new Vector2(750,808*factor);if(difficultyPath){difficultyPath.sizeDelta=new Vector2(750*factor,808*factor);difficultyPath.anchoredPosition=new Vector2((750-750*factor)*.5f,0);}if(difficultyShade)difficultyShade.sizeDelta=new Vector2(750,difficultyShadeBottom*factor);for(int i=0;i<10;i++)if(difficultyNodes[i]){var point=difficultyPlatforms[i]*factor+new Vector2((750-750*factor)*.5f,0);var node=difficultyNodes[i];node.anchoredPosition=new Vector2(point.x-node.rect.width*.5f,-point.y+(node.rect.height-10)*.875f);}}
+  if(difficultyScroll){float factor=Mathf.Max(1,difficultyViewport.rect.height/DungeonPathHeight);difficultyScroll.content.sizeDelta=new Vector2(750,DungeonPathHeight*factor);if(difficultyPath){difficultyPath.sizeDelta=new Vector2(750*factor,DungeonPathHeight*factor);difficultyPath.anchoredPosition=new Vector2((750-750*factor)*.5f,0);}if(difficultyShade)difficultyShade.sizeDelta=new Vector2(750,difficultyShadeBottom*factor);for(int i=0;i<10;i++)if(difficultyNodes[i]){var point=difficultyPlatforms[i]*factor+new Vector2((750-750*factor)*.5f,0);var node=difficultyNodes[i];node.anchoredPosition=new Vector2(point.x-node.rect.width*.5f,-point.y+(node.rect.height-10)*.875f);}}
  }
  // prefab 版秘境详情。宿主未就绪或 prefab 缺失时返回 false，回退旧构建。
  bool ShowDungeonDetailPrefab(int kind){
@@ -30,15 +32,21 @@ public partial class GxdlGame {
   page.BindChallenge(()=>ShowBattlePrep(Stages.Dungeon(kind,difficultySelections[kind])));
   page.BindSweep(()=>{int tier=difficultySelections[kind];var stage=Stages.Dungeon(kind,tier);if(GuxuStageRules.Sweep(Rules,stage,DateTime.UtcNow,out var paid)){string id=Rules.LastRewardReceipt.id;Rules.Store();ShowDungeon(kind);ShowRewardReceipt(id);}else{ShowDungeon(kind);Notify("需先通关且有剩余收益次数");}});
   page.Apply(new Gxdl.Modules.DungeonDetailView.DetailHeader{Name=GuxuStageRules.DungeonNames[kind],Attempts="今日剩余 "+(3-Rules.Save.dungeonClaims[kind])+" 次 · 失败不扣次数",ShowHistory=true,
-   LockBottom=lastOpen<10?(lastOpen==0?808:(difficultyPlatforms[lastOpen-1].y+difficultyPlatforms[lastOpen].y)*.5f):0f},tiers);
-  page.ApplyDetail(DifficultyDetailContent(kind,selected));return true;
+   LockBottom=lastOpen<10?(lastOpen==0?DungeonPathHeight:(difficultyPlatforms[lastOpen-1].y+difficultyPlatforms[lastOpen].y)*.5f):0f},tiers);
+  page.ApplyDetail(DifficultyDetailContent(kind,selected));
+  page.Focus(selected);return true;
  }
  // 底部详情文案与旧 DrawDifficultySelection 完全一致，数值都来自真实规则。
  Gxdl.Modules.DungeonDetailView.DetailContent DifficultyDetailContent(int kind,int tier){
   var stage=Stages.Dungeon(kind,tier);bool first=tier>Rules.Save.dungeonClears[kind],open=GuxuStageRules.CanEnter(stage,Rules.Save),attempts=Rules.Save.dungeonClaims[kind]<3;
+  var reward=GuxuStageRules.Reward(stage,first);
+  // 图标口径与 RewardCells 一致：0符 1尘 3铁 4悟 2修为 5石，-1 为宝石。
+  int[] counts={reward.seals,reward.dust,reward.ore,reward.insight,reward.exp,reward.stones,reward.gems},icons={0,1,3,4,2,5,-1};
+  var kinds=new System.Collections.Generic.List<int>();for(int i=0;i<counts.Length;i++)if(counts[i]>0)kinds.Add(icons[i]);
   string condition=open?(attempts?stage.waves+"波试炼 · "+stage.maxRounds+"回合上限":"今日收益次数已满 · 北京时间零点刷新"):(GuxuStageRules.RequiredProgress(stage)>200?"主线通关":"通关主线第"+(GuxuStageRules.RequiredProgress(stage)-1)+"关")+(tier>1?" · 前一难度首通":"");
   return new Gxdl.Modules.DungeonDetailView.DetailContent{Title="难度 "+tier+" · "+(!open?"尚未解锁":!attempts?"今日收益已满":first?"可挑战":"已通关"),
-   RewardState=first?"首次挑战 · 首通奖励":"已首通 · 常规奖励",Rewards=GuxuStageRules.Reward(stage,first).ToString().Split(new[]{"  "},StringSplitOptions.RemoveEmptyEntries),
+   RewardState=first?"首次挑战 · 首通奖励":"已首通 · 常规奖励",Rewards=reward.ToString().Split(new[]{"  "},StringSplitOptions.RemoveEmptyEntries),
+   RewardIconKinds=kinds.ToArray(),RewardGemIndex=reward.gemIndex,
    Condition=condition,ChallengeLabel=!open?"尚未解锁":!attempts?"今日次数已满":"挑战",CanChallenge=open&&attempts,CanSweep=open&&!first&&attempts};
  }
  public void ShowDungeon(int kind){
@@ -49,12 +57,12 @@ public partial class GxdlGame {
   if(difficultySelections[kind]<1)difficultySelections[kind]=Mathf.Clamp(Rules.Save.dungeonClears[kind]+1,1,10);
   Img("",view,0,0,750,view.rect.height,new Color(.035f,.13f,.18f));
   difficultyViewport=Rect("Difficulty Path Viewport",view,0,180,750,view.rect.height-605);var hit=difficultyViewport.gameObject.AddComponent<Image>();hit.color=Color.clear;hit.raycastTarget=true;difficultyViewport.gameObject.AddComponent<RectMask2D>();
-  var content=Rect("Difficulty Path Content",difficultyViewport,0,0,750,808);difficultyPath=Art(GuxuUiArt.Optional("difficulty-path"),content,0,0,750,808,false).rectTransform;
+  var content=Rect("Difficulty Path Content",difficultyViewport,0,0,750,DungeonPathHeight);difficultyPath=Art(GuxuUiArt.Optional("difficulty-path"),content,0,0,750,DungeonPathHeight,false).rectTransform;
   difficultyScroll=difficultyViewport.gameObject.AddComponent<ScrollRect>();difficultyScroll.viewport=difficultyViewport;difficultyScroll.content=content;difficultyScroll.horizontal=false;difficultyScroll.movementType=ScrollRect.MovementType.Clamped;difficultyScroll.scrollSensitivity=75;difficultyScroll.decelerationRate=.06f;
   int lastOpen=0;for(int i=1;i<=10;i++)if(GuxuStageRules.CanEnter(Stages.Dungeon(kind,i),Rules.Save))lastOpen=i;
-  if(lastOpen<10){float bottom=lastOpen==0?808:(difficultyPlatforms[lastOpen-1].y+difficultyPlatforms[lastOpen].y)*.5f;var shade=Rect("Difficulty Locked Path",content,0,0,750,bottom).gameObject.AddComponent<GuxuPathShade>();shade.raycastTarget=false;shade.color=new Color(.015f,.045f,.065f,.52f);difficultyShade=shade.rectTransform;difficultyShadeBottom=bottom;}
+  if(lastOpen<10){float bottom=lastOpen==0?DungeonPathHeight:(difficultyPlatforms[lastOpen-1].y+difficultyPlatforms[lastOpen].y)*.5f;var shade=Rect("Difficulty Locked Path",content,0,0,750,bottom).gameObject.AddComponent<GuxuPathShade>();shade.raycastTarget=false;shade.color=new Color(.015f,.045f,.065f,.52f);difficultyShade=shade.rectTransform;difficultyShadeBottom=bottom;}
   for(int tier=1;tier<=10;tier++)DrawDifficultyNode(content,tier);
-  Img("",view,0,0,750,180,new Color(.025f,.10f,.14f));SealButton("‹ 返回秘境",view,14,22,177,52,ShowDungeons).name="Difficulty Back";
+  Img("",view,0,0,750,180,new Color(.025f,.10f,.14f));SealButton("返回",view,14,22,177,52,ShowDungeons).name="Difficulty Back";
   Txt(GuxuStageRules.DungeonNames[kind],view,193,19,400,63,43,gold).name="Difficulty Name";Art(GuxuUiArt.Optional(DungeonPortalKeys[kind]),view,633,8,100,100);
   Txt("今日剩余 "+(3-Rules.Save.dungeonClaims[kind])+" 次 · 失败不扣次数",view,60,95,630,34,25,cream).name="Difficulty Attempts";
   Txt("已通关难度可速通",view,40,137,420,30,22,cream);RewardHistoryButton(view,"dungeon",495,127,225);

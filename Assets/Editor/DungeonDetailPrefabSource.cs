@@ -7,28 +7,27 @@ using UnityEngine.UI;
 namespace Gxdl.EditorTools
 {
     /// <summary>
-    /// 秘境详情 prefab 生成器。十层难度节点的坐标按旧版难度路径预先摆好，
-    /// 可用 / 通关 / 选中状态与底部详情由 DungeonDetailView.Apply 按存档填入。
+    /// 秘境详情 prefab 生成器（换皮批次 chapter-dungeon-20261126 + map-20261126）。
+    /// 十层难度节点用高铭牌三态切片，坐标与宿主 difficultyPlatforms、
+    /// DungeonDetailView.TierPoints 三方同源（左右蛇形排布）。
+    /// 已通/当前/锁定铭牌、速通钮、收益页签与底部详情由 DungeonDetailView.Apply 按存档填入。
     /// </summary>
     [InitializeOnLoad]
     public static class DungeonDetailPrefabSource
     {
         public const string PrefabPath = "Assets/Resources/" + UiScreens.DungeonDetail + ".prefab";
+        const string SkinPath = "Assets/Resources/Game/Guxu/Expansion/UI/";
 
         const float HeaderHeight = 180f;
         const float DetailHeight = 425f;
-        const float ContentHeight = 808f;
-
-        // 十层节点中心坐标，照旧版难度路径点位。
-        static readonly Vector2[] Platforms =
-        {
-            new Vector2(364f, 694f), new Vector2(538f, 590f), new Vector2(202f, 510f),
-            new Vector2(547f, 436f), new Vector2(205f, 372f), new Vector2(517f, 307f),
-            new Vector2(244f, 250f), new Vector2(489f, 192f), new Vector2(281f, 141f),
-            new Vector2(446f, 91f)
-        };
+        const float PlaqueWidth = 150f;
+        const float PlaqueHeight = 250f;
 
         static readonly Color Ink = new Color(0.12f, 0.25f, 0.28f);
+        static readonly Color NumberInk = new Color(0.18f, 0.25f, 0.3f);
+        static readonly Color ChallengeInk = new Color(0.42f, 0.26f, 0.03f);
+        // P1-3：页头实时文字用的深墨（浅色花枝/天光底上可读），比面板墨色略暖。
+        static readonly Color HeaderInk = new Color(0.25f, 0.17f, 0.07f);
 
         static DungeonDetailPrefabSource()
         {
@@ -42,6 +41,23 @@ namespace Gxdl.EditorTools
             if (path != null) EditorUtility.DisplayDialog("生成完成", "已生成\n" + path, "确定");
         }
 
+        static Sprite Skin(string key)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + key + ".png");
+            if (sprite == null) Debug.LogError("[DungeonDetail] 缺少换皮切片：" + SkinPath + key + ".png");
+            return sprite;
+        }
+
+        static Image SkinImage(UiPrefabBuilder builder, string parent, string name,
+            float x, float y, float width, float height, string key, bool raycast = false)
+        {
+            var image = builder.Node(parent, name, x, y, width, height).gameObject.AddComponent<Image>();
+            image.sprite = Skin(key);
+            image.enabled = image.sprite != null;
+            image.raycastTarget = raycast;
+            return image;
+        }
+
         public static string Build()
         {
             using (var builder = new UiPrefabBuilder("DungeonDetailView",
@@ -51,10 +67,13 @@ namespace Gxdl.EditorTools
                 AnchorUtility.Apply(root, AnchorPreset.Stretch, Vector2.zero, Vector2.zero);
                 ScreenPrefabKit.AddRootComponents(root);
 
+                // 功能页整页底图，与商城/图鉴同规格（ui-bg-fullscreen）。
                 var background = builder.AnchoredNode("", "Background", AnchorPreset.Stretch, Vector2.zero)
                     .gameObject.AddComponent<Image>();
-                background.color = new Color(0.035f, 0.13f, 0.18f);
+                background.sprite = Skin("ui-bg-fullscreen");
+                background.color = background.sprite != null ? Color.white : new Color(0.035f, 0.13f, 0.18f);
                 background.raycastTarget = false;
+                background.gameObject.AddComponent<UiViewportBackground>();
 
                 BuildPath(builder);
                 BuildHeader(builder);
@@ -69,7 +88,7 @@ namespace Gxdl.EditorTools
 
         static void BuildPath(UiPrefabBuilder builder)
         {
-            // 视口夹在头部 180 与底部详情 425 之间。
+            // 视口夹在头部 180 与底部详情 425 之间，内容高度与宿主 DungeonPathHeight 一致。
             var viewport = builder.AnchoredNode("", "Difficulty Path Viewport", AnchorPreset.Stretch,
                 new Vector2(0f, -HeaderHeight - DetailHeight), new Vector2(0f, HeaderHeight));
             viewport.offsetMin = new Vector2(0f, DetailHeight);
@@ -80,7 +99,8 @@ namespace Gxdl.EditorTools
             hit.raycastTarget = true;
             viewport.gameObject.AddComponent<RectMask2D>();
 
-            var content = builder.Node("Difficulty Path Viewport", "Difficulty Path Content", 0f, 0f, 750f, ContentHeight);
+            var contentHeight = DungeonDetailView.ContentHeight;
+            var content = builder.Node("Difficulty Path Viewport", "Difficulty Path Content", 0f, 0f, 720f, contentHeight);
             var scroll = viewport.gameObject.AddComponent<ScrollRect>();
             scroll.viewport = viewport;
             scroll.content = content;
@@ -90,26 +110,32 @@ namespace Gxdl.EditorTools
             scroll.scrollSensitivity = 75f;
             scroll.decelerationRate = 0.06f;
 
-            // 未开层遮罩：高度在运行时按最后一个可达层设置。
-            var shade = builder.Node("Difficulty Path Viewport/Difficulty Path Content", "Locked Shade", 0f, 0f, 750f, ContentHeight);
+            // 未开层遮罩：高度在运行时按最后一个可达层设置（自内容顶向下盖）。
+            var shade = builder.Node("Difficulty Path Viewport/Difficulty Path Content", "Locked Shade", 0f, 0f, 720f, contentHeight);
             shade.gameObject.AddComponent<Image>().color = new Color(0.015f, 0.045f, 0.065f, 0.52f);
             shade.gameObject.SetActive(false);
+
+            // P2-2：锁定罩下沿的渐变淡出带（消除横贯全页的硬切线）。
+            // 渐变贴图由 DungeonDetailView.Apply 运行时生成挂上（Sprite.Create 不入 prefab），
+            // 节点默认隐藏、无 sprite，不参与序列化引用。
+            var shadeFade = builder.Node("Difficulty Path Viewport/Difficulty Path Content", "Locked Shade Fade", 0f, 0f, 720f, 130f);
+            var fadeImage = shadeFade.gameObject.AddComponent<Image>();
+            fadeImage.color = new Color(0.015f, 0.045f, 0.065f, 0.52f);
+            fadeImage.enabled = false;
+            shadeFade.gameObject.SetActive(false);
 
             for (var i = 0; i < 10; i++) BuildNode(builder, i + 1);
         }
 
         static void BuildNode(UiPrefabBuilder builder, int tier)
         {
-            var point = Platforms[tier - 1];
-            var width = tier <= 2 ? 140f : tier <= 5 ? 120f : 104f;
-            var height = width * 0.75f;
-            // 节点底部对齐平台点下方一点，与旧版锚点公式一致。
-            var left = point.x - width * 0.5f;
-            var top = point.y - height * 0.875f;
+            var point = DungeonDetailView.TierPoints[tier - 1];
             var parent = "Difficulty Path Viewport/Difficulty Path Content";
             var name = "Node " + tier;
+            var left = point.x - PlaqueWidth * 0.5f;
+            var top = point.y - PlaqueHeight * 0.5f;
 
-            var button = builder.Node(parent, name, left, top, width, height + 10f);
+            var button = builder.Node(parent, name, left, top, PlaqueWidth + 20f, PlaqueHeight + 20f);
             var buttonImage = button.gameObject.AddComponent<Image>();
             buttonImage.color = new Color(0f, 0f, 0f, 0.001f);
             buttonImage.raycastTarget = true;
@@ -117,45 +143,53 @@ namespace Gxdl.EditorTools
             selectable.targetGraphic = buttonImage;
             selectable.transition = Selectable.Transition.None;
 
-            var plate = builder.ImageNode(parent + "/" + name, "Plate", 0f, 0f, width, height,
-                new Color(0.28f, 0.40f, 0.42f, 0.95f));
+            // 铭牌三态由运行时切换（dungeon-node-cleared/current/locked），默认挂当前态占位。
+            var plate = builder.ImageNode(parent + "/" + name, "Plate", 10f, 10f, PlaqueWidth, PlaqueHeight, Color.white);
             plate.name = "Plate";
+            plate.sprite = Skin("dungeon-node-current");
+            plate.enabled = plate.sprite != null;
 
-            var ring = builder.Node(parent + "/" + name, "Selection", -8f, -8f, width + 16f, height + 16f);
-            ring.gameObject.AddComponent<Image>().color = new Color(1f, 0.78f, 0.31f, 0.55f);
+            // 选中态：金椭圆光晕垫在铭牌底部（沿用 mockup 的平台光晕语言），运行时按选中切换。
+            var ring = builder.Node(parent + "/" + name, "Selection", -20f, PlaqueHeight - 30f, PlaqueWidth + 40f, 90f);
+            var ringImage = ring.gameObject.AddComponent<Image>();
+            ringImage.sprite = Skin("map-deco-halo");
+            ringImage.raycastTarget = false;
+            ringImage.enabled = ringImage.sprite != null;
             ring.gameObject.SetActive(false);
 
-            builder.TextNode(parent + "/" + name, "Number", 12f, height * (tier <= 2 ? 0.15f : 0.10f),
-                width - 24f, tier <= 2 ? 44f : 36f, tier.ToString(), tier <= 2 ? 32 : 27,
-                ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            // 圆形铭心放层数，下部横牌放状态文字，坐标按 382x634 铭牌比例折算。
+            builder.TextNode(parent + "/" + name, "Number", 15f, 72f, PlaqueWidth - 30f, 46f,
+                tier.ToString(), 38, NumberInk, TextAnchor.MiddleCenter);
 
-            builder.TextNode(parent + "/" + name, "State", width * 0.5f - 14f, height - (tier <= 2 ? 44f : 34f),
-                28f, 30f, string.Empty, 18, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            builder.TextNode(parent + "/" + name, "State", 15f, 168f, PlaqueWidth - 30f, 34f,
+                string.Empty, 22, Ink, TextAnchor.MiddleCenter);
         }
 
         static void BuildHeader(UiPrefabBuilder builder)
         {
-            var header = builder.Node("", "Header", 0f, 0f, 750f, HeaderHeight);
-            header.gameObject.AddComponent<Image>().color = new Color(0.025f, 0.10f, 0.14f);
+            var header = builder.Node("", "Header", 0f, 0f, 720f, HeaderHeight);
+            header.gameObject.AddComponent<Image>().color = Color.clear;
 
-            var back = builder.Node("Header", "Back", 14f, 22f, 177f, 52f);
-            var backImage = back.gameObject.AddComponent<Image>();
-            backImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
-            backImage.raycastTarget = true;
-            back.gameObject.AddComponent<Button>().targetGraphic = backImage;
-            builder.TextNode("Header/Back", "Label", 0f, 0f, 177f, 52f, "‹ 返回秘境", 24, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            var back = SkinImage(builder, "Header", "Back", 16f, 22f, 177f, 52f, "map-btn-back", true);
+            if (back != null) back.type = Image.Type.Sliced;
+            back.gameObject.AddComponent<Button>().targetGraphic = back;
+            builder.TextNode("Header/Back", "Label", 0f, 0f, 177f, 52f, "返回", 24, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
 
-            builder.TextNode("Header", "Name", 193f, 19f, 400f, 63f, string.Empty, 43, ScreenPrefabKit.Gold);
-            builder.ImageNode("Header", "Portal", 633f, 8f, 100f, 100f, new Color(0.10f, 0.22f, 0.28f, 0.95f));
-            builder.TextNode("Header", "Attempts", 60f, 95f, 630f, 34f, string.Empty, 25, ScreenPrefabKit.Cream);
-            builder.TextNode("Header", "Hint", 40f, 137f, 420f, 30f, "已通关难度可速通", 22, ScreenPrefabKit.Cream);
+            var plate = SkinImage(builder, "Header", "Name Plate", 140f, 10f, 440f, 84f, "map-title-plate");
+            if (plate != null) plate.type = Image.Type.Sliced;
+            builder.TextNode("Header", "Name", 150f, 19f, 420f, 64f, string.Empty, 40, ScreenPrefabKit.Gold, TextAnchor.MiddleCenter);
 
-            var history = builder.Node("Header", "History", 495f, 127f, 225f, 44f);
-            var historyImage = history.gameObject.AddComponent<Image>();
-            historyImage.color = new Color(0.15f, 0.38f, 0.35f, 0.0f);
-            historyImage.raycastTarget = true;
-            history.gameObject.AddComponent<Button>().targetGraphic = historyImage;
-            builder.TextNode("Header/History", "Label", 0f, 0f, 225f, 44f, "收益记录", 22, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            // 页头 Portal 槽：portal v2 原生高 340-367 远超页头 180 且不得缩放（批次裁定），
+            // 本批不挂页头 Portal，节点移除；秘境主题由详情区与总览四门表达。
+            // P1-3 返工：页头"今日剩余次数/已通关难度"落在整页底图浅色花枝/天光上，改深墨字保证可读。
+            builder.TextNode("Header", "Attempts", 45f, 100f, 630f, 34f, string.Empty, 24, HeaderInk);
+            builder.TextNode("Header", "Hint", 25f, 140f, 420f, 30f, "已通关难度可速通", 21, HeaderInk);
+
+            // 收益记录页签：tab-record 切片底板，文字实时。
+            var history = SkinImage(builder, "Header", "History", 477f, 124f, 240f, 52f, "dungeon-tab-record", true);
+            if (history != null) history.type = Image.Type.Sliced;
+            history.gameObject.AddComponent<Button>().targetGraphic = history;
+            builder.TextNode("Header/History", "Label", 0f, 0f, 240f, 52f, "收益记录", 22, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
         }
 
         static void BuildDetail(UiPrefabBuilder builder)
@@ -163,35 +197,37 @@ namespace Gxdl.EditorTools
             var detail = builder.AnchoredNode("", "Detail", AnchorPreset.StretchBottom,
                 new Vector2(0f, DetailHeight), Vector2.zero);
             detail.sizeDelta = new Vector2(0f, DetailHeight);
-            detail.gameObject.AddComponent<Image>().color = new Color(0.055f, 0.12f, 0.16f, 0.96f);
+            detail.gameObject.AddComponent<Image>().color = Color.clear;
 
-            builder.ImageNode("Detail", "Plate", 16f, 0f, 718f, 415f, new Color(0.06f, 0.14f, 0.17f, 0.98f));
-            builder.TextNode("Detail", "Title", 180f, 14f, 390f, 46f, string.Empty, 28, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
-            builder.TextNode("Detail", "Reward State", 60f, 62f, 630f, 36f, string.Empty, 26, Ink);
+            var plate = SkinImage(builder, "Detail", "Plate", 11f, 5f, 698f, 415f, "map-panel-detail");
+            if (plate != null) plate.type = Image.Type.Sliced;
+
+            builder.TextNode("Detail", "Title", 185f, 20f, 360f, 44f, string.Empty, 28, ScreenPrefabKit.Gold, TextAnchor.MiddleCenter);
+            builder.TextNode("Detail", "Reward State", 60f, 78f, 630f, 36f, string.Empty, 25, ScreenPrefabKit.Cream);
 
             for (var i = 0; i < 4; i++)
             {
-                var slot = builder.Node("Detail", "Reward " + i, 61f + i * 157f, 112f, 150f, 47f);
-                builder.ImageNode("Detail/Reward " + i, "Icon", 0f, 0f, 47f, 47f, new Color(0.66f, 0.52f, 0.28f, 0.9f));
-                builder.TextNode("Detail/Reward " + i, "Value", 50f, 0f, 100f, 47f, string.Empty, 23, Ink);
+                var slotName = "Reward " + i;
+                var slot = builder.Node("Detail", slotName, 58f + i * 160f, 118f, 124f, 129f);
+                SkinImage(builder, "Detail/" + slotName, "Icon Slot", 0f, 0f, 124f, 129f, "map-slot-reward-0" + (i + 1));
+                var icon = builder.ImageNode("Detail/" + slotName, "Icon", 32f, 12f, 60f, 62f, Color.white);
+                icon.name = "Icon";
+                builder.TextNode("Detail/" + slotName, "Value", 4f, 80f, 116f, 44f, string.Empty, 19, Ink, TextAnchor.MiddleCenter);
                 slot.gameObject.SetActive(false);
             }
 
-            builder.TextNode("Detail", "Condition", 55f, 208f, 640f, 52f, string.Empty, 23, Ink);
+            builder.TextNode("Detail", "Condition", 55f, 256f, 640f, 52f, string.Empty, 22, ScreenPrefabKit.Cream);
 
-            var challenge = builder.Node("Detail", "Challenge", 68f, 292f, 345f, 80f);
-            var challengeImage = challenge.gameObject.AddComponent<Image>();
-            challengeImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
-            challengeImage.raycastTarget = true;
-            challenge.gameObject.AddComponent<Button>().targetGraphic = challengeImage;
-            builder.TextNode("Detail/Challenge", "Label", 0f, 0f, 345f, 80f, "挑战", 32, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            var challenge = SkinImage(builder, "Detail", "Challenge", 68f, 306f, 345f, 86f, "map-btn-challenge", true);
+            if (challenge != null) challenge.type = Image.Type.Sliced;
+            challenge.gameObject.AddComponent<Button>().targetGraphic = challenge;
+            builder.TextNode("Detail/Challenge", "Label", 0f, 0f, 345f, 86f, "挑战", 32, ChallengeInk, TextAnchor.MiddleCenter);
 
-            var sweep = builder.Node("Detail", "Sweep", 443f, 292f, 235f, 80f);
-            var sweepImage = sweep.gameObject.AddComponent<Image>();
-            sweepImage.color = new Color(0.42f, 0.34f, 0.16f, 0.94f);
-            sweepImage.raycastTarget = true;
-            sweep.gameObject.AddComponent<Button>().targetGraphic = sweepImage;
-            builder.TextNode("Detail/Sweep", "Label", 0f, 0f, 235f, 80f, "速通", 32, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            // 速通钮：批次速通切片（棕底云纹，九宫格 60/40）。
+            var sweep = SkinImage(builder, "Detail", "Sweep", 443f, 306f, 245f, 86f, "dungeon-btn-speed", true);
+            if (sweep != null) sweep.type = Image.Type.Sliced;
+            sweep.gameObject.AddComponent<Button>().targetGraphic = sweep;
+            builder.TextNode("Detail/Sweep", "Label", 0f, 0f, 245f, 86f, "速通", 30, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
         }
 
         static void Bind(string prefabPath)
@@ -204,6 +240,9 @@ namespace Gxdl.EditorTools
                 if (view == null) view = contents.AddComponent<DungeonDetailView>();
 
                 var so = new SerializedObject(view);
+                Set(so, "tierClearedSprite", AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "dungeon-node-cleared.png"));
+                Set(so, "tierCurrentSprite", AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "dungeon-node-current.png"));
+                Set(so, "tierLockedSprite", AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "dungeon-node-locked.png"));
                 Set(so, "backButton", Find(contents, "Header/Back")?.GetComponent<Button>());
                 Set(so, "nameText", Find(contents, "Header/Name")?.GetComponent<Text>());
                 Set(so, "attemptsText", Find(contents, "Header/Attempts")?.GetComponent<Text>());
@@ -211,11 +250,12 @@ namespace Gxdl.EditorTools
                 Set(so, "scroll", Find(contents, "Difficulty Path Viewport")?.GetComponent<ScrollRect>());
                 Set(so, "content", Find(contents, "Difficulty Path Viewport/Difficulty Path Content"));
                 Set(so, "lockedShade", Find(contents, "Difficulty Path Viewport/Difficulty Path Content/Locked Shade")?.GetComponent<Image>());
+                Set(so, "lockedShadeFade", Find(contents, "Difficulty Path Viewport/Difficulty Path Content/Locked Shade Fade")?.GetComponent<Image>());
                 Set(so, "detailTitleText", Find(contents, "Detail/Title")?.GetComponent<Text>());
                 Set(so, "detailRewardStateText", Find(contents, "Detail/Reward State")?.GetComponent<Text>());
                 Set(so, "conditionText", Find(contents, "Detail/Condition")?.GetComponent<Text>());
                 Set(so, "challengeButton", Find(contents, "Detail/Challenge")?.GetComponent<Button>());
-                Set(so, "challengeText", Find(contents, "Detail/Challenge/Label")?.GetComponent<Text>());
+                Set(so, "challengeText", FindText(contents, "Detail/Challenge/Label")?.GetComponent<Text>());
                 Set(so, "sweepButton", Find(contents, "Detail/Sweep")?.GetComponent<Button>());
 
                 var buttons = new List<Button>();
@@ -241,14 +281,17 @@ namespace Gxdl.EditorTools
 
                 var slots = new List<GameObject>();
                 var slotLabels = new List<Text>();
+                var slotIcons = new List<Image>();
                 for (var i = 0; i < 4; i++)
                 {
                     slots.Add(Find(contents, "Detail/Reward " + i)?.gameObject);
                     slotLabels.Add(Find(contents, "Detail/Reward " + i + "/Value")?.GetComponent<Text>());
+                    slotIcons.Add(Find(contents, "Detail/Reward " + i + "/Icon")?.GetComponent<Image>());
                 }
 
                 SetArray(so, "detailSlots", slots);
                 SetArray(so, "detailSlotLabels", slotLabels);
+                SetArray(so, "detailSlotIcons", slotIcons);
                 so.ApplyModifiedPropertiesWithoutUndo();
 
                 PrefabUtility.SaveAsPrefabAsset(contents, prefabPath);
@@ -266,10 +309,18 @@ namespace Gxdl.EditorTools
             return root.transform.Find(path);
         }
 
+        static Text FindText(GameObject root, string path) => Find(root, path)?.GetComponent<Text>();
+
+        static Image ImageOf(GameObject root, string path) => Find(root, path)?.GetComponent<Image>();
+
         static void Set(SerializedObject so, string field, Object value)
         {
             var property = so.FindProperty(field);
-            if (property == null || value == null) return;
+            if (property == null || value == null)
+            {
+                if (property == null) Debug.LogError("[DungeonDetail] Bind 字段缺失：" + field);
+                return;
+            }
             property.objectReferenceValue = value;
         }
 

@@ -68,7 +68,7 @@ public static class GuxuAccountChecks {
   var tap=UnityEngine.Object.FindObjectsOfType<Button>().Single(b=>b.name=="Account Tap Login");
   Require(tap.interactable,"Tap button can be clicked");tap.onClick.Invoke();
   var game=GxdlGame.Instance;var account=game.GetComponent<GuxuAccountSession>();
-  Require(account.CanPlay&&account.SaveScope==GuxuAccountConfig.Hash("editor:tap-preview"),"test identity selected");
+  Require(account.CanPlay&&account.SaveScope==GuxuExperienceAccounts.Scope("high"),"default high experience identity selected");
   Require(game.EntryStage==GuxuEntryStage.Loading&&!game.CanPlay&&UnityEngine.Object.FindObjectOfType<GuxuLoadingScreen>(),"actual button starts real Loading");
   Directory.CreateDirectory("Logs/accounts");File.WriteAllText("Logs/accounts/tap-preview.txt","RUNNING");
   new GameObject("Tap Login Check").AddComponent<GuxuAccountCheckRunner>().StartCoroutine(CheckTapLogin(game,account,PlayerPrefs.GetInt(GxdlGame.OpeningStoryKey,0)==0));
@@ -83,7 +83,7 @@ public static class GuxuAccountChecks {
    var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
    foreach(string name in new[]{"sdkReady","hasComplianceSession","initCallbackRegistered"})Require(!(bool)typeof(GuxuAccountSession).GetField(name,flags).GetValue(account),"no SDK initialization: "+name);
    Require(UnityEngine.Object.FindObjectOfType<GuxuLoadingScreen>()==null&&GameObject.Find("Seeker Character Layer"),"loading removed and Home visible");
-   File.WriteAllText("Logs/accounts/tap-preview.txt","PASS: clicked actual Account Tap Login; isolated Editor test account; production Loading; "+(first?"natural first opening; ":"previously watched account replays complete opening in Editor; ")+"Home visible; no SDK initialization or compliance session. "+DateTime.Now.ToString("O"));
+   File.WriteAllText("Logs/accounts/tap-preview.txt","PASS: clicked actual default login button; existing high experience account scope; production Loading; "+(first?"natural first opening; ":"previously watched account replays complete opening in Editor; ")+"Home visible; no SDK initialization or compliance session. "+DateTime.Now.ToString("O"));
   }catch(Exception error){File.WriteAllText("Logs/accounts/tap-preview.txt","FAIL: "+error);Debug.LogException(error);}
  }
  static void Monitor(){if(!SessionState.GetBool(QaKey,false)||running||!EditorApplication.isPlaying||!GxdlGame.Instance)return;running=true;new GameObject("Account QA").AddComponent<GuxuAccountCheckRunner>().StartCoroutine(Check());}

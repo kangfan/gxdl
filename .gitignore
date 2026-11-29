@@ -13,7 +13,7 @@
 # 参考素材与缓存：非工程必需，长期积累体积巨大
 /Reference/
 /ResourceCache/
-/Server/
+# 服务器源码入库；凭据、数据库及依赖由 Server/.gitignore 排除
 
 # 重构期间快照：仅本地保留，不入库
 /Backup/

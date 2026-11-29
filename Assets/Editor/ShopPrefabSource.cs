@@ -67,6 +67,7 @@ namespace Gxdl.EditorTools
                     .gameObject.AddComponent<Image>();
                 background.sprite = BgSprite();
                 background.raycastTarget = false;
+                background.gameObject.AddComponent<UiViewportBackground>();
 
                 BuildHeader(builder);
                 for (var i = 0; i < 4; i++) BuildRow(builder, i);
@@ -84,7 +85,7 @@ namespace Gxdl.EditorTools
             // 返回钮：图集切片，古墟文字实时。
             var back = SkinImage(builder, "", "Back", 30f, 28f, 150f, 58f, "shop-back", true);
             back.gameObject.AddComponent<Button>().targetGraphic = back;
-            builder.TextNode("Back", "Label", 20f, 12f, 110f, 34f, "古墟", 24, BackInk, TextAnchor.MiddleCenter);
+            builder.TextNode("Back", "Label", 20f, 12f, 110f, 34f, "返回", 24, BackInk, TextAnchor.MiddleCenter);
 
             // 书法标题美术字保留烘焙。
             SkinImage(builder, "", "Title Art", 210f, 36f, 160f, 64f, "shop-title-art");
@@ -94,8 +95,8 @@ namespace Gxdl.EditorTools
             builder.TextNode("Subtitle", "Label", 0f, 2f, 216f, 30f, "以灵尘兑换养成资源", 17, SubtitleInk,
                 TextAnchor.MiddleCenter);
 
-            // 货币栏：灵尘图标与加号已烘焙，数量实时。
-            SkinImage(builder, "", "Currency", 596f, 18f, 132f, 44f, "shop-currency");
+            // 货币栏：灵尘图标与加号已烘焙，数量实时（720 宽右缘收至 702）。
+            SkinImage(builder, "", "Currency", 570f, 18f, 132f, 44f, "shop-currency");
             builder.TextNode("Currency", "Coin Balance", 40f, 6f, 82f, 32f, string.Empty, 24,
                 new Color(0.95f, 0.97f, 1f), TextAnchor.MiddleRight);
         }
@@ -121,7 +122,7 @@ namespace Gxdl.EditorTools
 
         static void BuildNote(UiPrefabBuilder builder)
         {
-            SkinImage(builder, "", "Note Bar", 220f, 1246f, 310f, 42f, "shop-footer-bar");
+            SkinImage(builder, "", "Note Bar", 205f, 1232f, 310f, 42f, "shop-footer-bar");
             builder.TextNode("Note Bar", "Note", 0f, 4f, 310f, 34f, "首版验证价格，平衡确认后调整", 16, NoteInk,
                 TextAnchor.MiddleCenter);
         }

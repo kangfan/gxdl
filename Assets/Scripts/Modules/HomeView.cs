@@ -24,6 +24,8 @@ namespace Gxdl.Modules
         [Header("顶栏")]
         [SerializeField] Button portraitButton;
         [SerializeField] Text identityText;
+        [SerializeField] Text levelText;
+        [SerializeField] Button settingsButton;
         [SerializeField] Text powerText;
         [SerializeField] Text realmText;
         [SerializeField] Image sealTokenIcon;
@@ -47,12 +49,13 @@ namespace Gxdl.Modules
 
         [Header("破封区")]
         [SerializeField] Button unsealButton;
-        [SerializeField] Image unsealArt;
         [SerializeField] Text unsealLabel;
         [SerializeField] Image sealCostIcon;
         [SerializeField] Text sealCostText;
         [SerializeField] Button autoButton;
         [SerializeField] Image autoTrack;
+        [SerializeField] Sprite autoOnSprite;
+        [SerializeField] Sprite autoOffSprite;
         [SerializeField] RectTransform autoThumb;
         [SerializeField] Text autoLabel;
         [SerializeField] Button retentionButton;
@@ -76,8 +79,27 @@ namespace Gxdl.Modules
         [Header("底部导航")]
         [SerializeField] Button[] navButtons;
         [SerializeField] Image navPanel;
+        [SerializeField] RectTransform navBacking;
         [SerializeField] Image[] navIcons;
+        readonly Vector3[] viewportCorners = new Vector3[4];
 
+        void LateUpdate()
+        {
+            if (!navPanel || !navBacking) return;
+            var page = (RectTransform)transform;
+            var canvas = GetComponentInParent<Canvas>();
+            if (!canvas) return;
+            ((RectTransform)canvas.rootCanvas.transform).GetWorldCorners(viewportCorners);
+            var bottomLeft = page.InverseTransformPoint(viewportCorners[0]);
+            var topRight = page.InverseTransformPoint(viewportCorners[2]);
+            var offset = bottomLeft.y - page.rect.yMin;
+            navPanel.rectTransform.anchoredPosition = new Vector2(0f, offset + 9f);
+            navBacking.anchoredPosition = new Vector2(0f, offset);
+            navBacking.sizeDelta = new Vector2(topRight.x - bottomLeft.x - page.rect.width, 110f);
+        }
+
+        public Button Settings => settingsButton;
+        public void BindSettings(System.Action settings) => Bind(settingsButton, settings);
         public Button Portrait => portraitButton;
         public Button Cultivation => cultivationButton;
         public Button Account => accountButton;
@@ -164,6 +186,7 @@ namespace Gxdl.Modules
             ApplyArt(snapshot);
 
             if (identityText != null) identityText.text = snapshot.Identity;
+            if (levelText != null) levelText.text = snapshot.Level;
             if (powerText != null) powerText.text = snapshot.Power;
             if (realmText != null) realmText.text = snapshot.Realm;
             if (sealTokenText != null) sealTokenText.text = snapshot.SealTokens;
@@ -180,18 +203,18 @@ namespace Gxdl.Modules
         {
             if (background != null)
             {
-                background.sprite = GuxuUiArt.Optional("home-bg") ?? GuxuUiArt.Optional("screen-home");
                 background.color = Color.white;
                 GuxuParticleFx.Sort(background.transform, -40);
             }
 
-            if (sealTokenIcon != null) sealTokenIcon.sprite = GuxuUiArt.Navigation(GuxuUiArt.Icon.SealToken);
-            if (spiritStoneIcon != null) spiritStoneIcon.sprite = GuxuUiArt.Navigation(GuxuUiArt.Icon.SpiritDust);
-            if (sealCostIcon != null) sealCostIcon.sprite = GuxuUiArt.Navigation(GuxuUiArt.Icon.SealToken);
+            if (sealTokenIcon != null && sealTokenIcon.sprite == null) sealTokenIcon.sprite = GuxuUiArt.Navigation(GuxuUiArt.Icon.SealToken);
+            if (spiritStoneIcon != null && spiritStoneIcon.sprite == null) spiritStoneIcon.sprite = GuxuUiArt.Navigation(GuxuUiArt.Icon.SpiritDust);
+            if (sealCostIcon != null && sealCostIcon.sprite == null) sealCostIcon.sprite = GuxuUiArt.Navigation(GuxuUiArt.Icon.SealToken);
 
             SetEntryArt(appraisalArt, "home-entry-appraisal", GuxuUiArt.Icon.Codex);
             SetEntryArt(shopArt, "home-entry-shop", GuxuUiArt.Icon.Sect);
             SetEntryArt(dungeonArt, "home-entry-dungeons", GuxuUiArt.Icon.Explore);
+            if (dungeonButton != null) dungeonButton.gameObject.SetActive(snapshot.ShowDungeons);
             SetEntryArt(bagArt, "home-entry-bag", GuxuUiArt.Icon.Inventory);
             if (accountIcon != null)
             {
@@ -205,15 +228,6 @@ namespace Gxdl.Modules
                 if (accountArt != null) accountArt.gameObject.SetActive(false);
             }
 
-            if (unsealArt != null)
-            {
-                var sprite = unsealArt.sprite != null ? unsealArt.sprite : GuxuUiArt.Optional("hud-unseal-button", true);
-                unsealArt.sprite = sprite;
-                unsealArt.type = sprite != null && sprite.border.sqrMagnitude > 0 ? Image.Type.Sliced : Image.Type.Simple;
-                unsealArt.pixelsPerUnitMultiplier = 0.8f;
-                unsealArt.enabled = sprite != null;
-            }
-
             if (navPanel != null && navPanel.sprite == null)
             {
                 var sprite = GuxuUiArt.Optional("ui23-panel-dark", true);
@@ -225,14 +239,14 @@ namespace Gxdl.Modules
 
             var icons = new[]
             {
-                GuxuUiArt.Icon.Sect, GuxuUiArt.Icon.Cultivation, GuxuUiArt.Icon.Ruins,
+                GuxuUiArt.Icon.Inventory, GuxuUiArt.Icon.Cultivation, GuxuUiArt.Icon.Ruins,
                 GuxuUiArt.Icon.Codex, GuxuUiArt.Icon.Companion
             };
             if (navIcons != null)
             {
                 for (var i = 0; i < navIcons.Length && i < icons.Length; i++)
                 {
-                    if (navIcons[i] != null) navIcons[i].sprite = GuxuUiArt.Navigation(icons[i]);
+                    if (navIcons[i] != null && navIcons[i].sprite == null) navIcons[i].sprite = GuxuUiArt.Navigation(icons[i]);
                 }
             }
 
@@ -285,7 +299,7 @@ namespace Gxdl.Modules
             if (autoLabel != null) autoLabel.text = snapshot.Auto ? "停止自动" : "自动破封";
             if (autoTrack != null)
             {
-                autoTrack.sprite = GuxuUiArt.Optional(snapshot.Auto ? "hud-toggle-on" : "hud-toggle-off");
+                autoTrack.sprite = (snapshot.Auto ? autoOnSprite : autoOffSprite) ?? GuxuUiArt.Optional(snapshot.Auto ? "hud-toggle-on" : "hud-toggle-off");
                 autoTrack.color = Color.white;
             }
             if (autoThumb != null && autoTrack != null)
@@ -298,6 +312,9 @@ namespace Gxdl.Modules
                 autoThumb.anchoredPosition = track.anchoredPosition + new Vector2(x, y);
             }
             if (retentionButton != null) retentionButton.interactable = snapshot.Interactable;
+            foreach (var button in new[] { portraitButton, cultivationButton, settingsButton, accountButton, shopButton, appraisalButton, dungeonButton, bagButton })
+                if (button != null) button.interactable = snapshot.Interactable;
+            if (navButtons != null) foreach (var button in navButtons) if (button != null) button.interactable = snapshot.Interactable;
         }
 
         /// <summary>
@@ -402,6 +419,7 @@ namespace Gxdl.Modules
         public struct HomeSnapshot
         {
             public string Identity;
+            public string Level;
             public string Power;
             public string Realm;
             public string SealTokens;
@@ -413,6 +431,7 @@ namespace Gxdl.Modules
             public bool Auto;
             public bool Interactable;
             public bool ShowAccount;
+            public bool ShowDungeons;
             public bool HasPendingRelic;
             public bool ShowQuest;
             public string QuestTitle;
@@ -421,13 +440,15 @@ namespace Gxdl.Modules
             public RelicCell Relic;
 
             /// <summary>从真实存档组装一份完整快照。Busy 由控制器传入，View 不感知流程状态。</summary>
-            public static HomeSnapshot Capture(GameRules rules, string nickname, bool auto, bool busy, bool showAccount)
+            public static HomeSnapshot Capture(GameRules rules, string nickname, bool auto, bool busy, bool showAccount, bool showDungeons = false)
             {
                 var snapshot = CaptureSeal(rules, auto, busy);
                 if (rules == null) return snapshot;
 
                 var save = rules.Save;
-                snapshot.Identity = "等级" + save.level + "  " + (string.IsNullOrWhiteSpace(nickname) ? "寻墟者" : nickname);
+                snapshot.Identity = string.IsNullOrWhiteSpace(nickname) ? "寻墟者" : nickname;
+                snapshot.Level = "等级" + save.level;
+                snapshot.ShowDungeons = showDungeons;
                 snapshot.Power = "基础战力  " + rules.Attributes.Power;
                 snapshot.Realm = rules.Realm.displayName;
                 snapshot.SealTokens = save.peaches.ToString();
@@ -464,7 +485,7 @@ namespace Gxdl.Modules
                     HasPendingRelic = hasPendingRelic,
                     CanUnseal = hasTokens && !hasPendingRelic && !busy,
                     UnsealLabel = hasTokens ? "破  封" : "破封符不足",
-                    SealCostLabel = hasTokens ? "消耗 ×1" : "消耗 ×1 · 不足",
+                    SealCostLabel = hasTokens ? "破封符 ×1" : "破封符 ×1 · 不足",
                     Auto = auto,
                     Interactable = !busy,
                 };

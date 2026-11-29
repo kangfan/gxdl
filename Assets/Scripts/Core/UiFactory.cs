@@ -8,12 +8,12 @@ namespace Gxdl.Core
     /// <summary>
     /// UGUI 构建原语集合。承接原先散落在 GxdlGame 上的 Rect/Txt/Btn/Img/Art 等方法，
     /// 但持有自己的字体与贴图缓存，不再依赖任何界面实例状态。
-    /// 设计基准分辨率固定为 750 x 1334，所有界面坐标沿用该参考系。
+    /// 设计基准分辨率固定为 720 x 1280，所有界面坐标沿用该参考系。
     /// </summary>
     public sealed class UiFactory
     {
-        public const float DesignWidth = 750f;
-        public const float DesignHeight = 1334f;
+        public const float DesignWidth = 720f;
+        public const float DesignHeight = 1280f;
 
         public static readonly Color Cream = new Color(0.94f, 0.94f, 0.87f);
         public static readonly Color Ink = new Color(0.16f, 0.24f, 0.22f);
@@ -166,7 +166,7 @@ namespace Gxdl.Core
         }
 
         /// <summary>
-        /// 把 750 x 1334 的页面按画布实际尺寸等比缩放并居中，
+        /// 把 720 x 1280 的页面按画布实际尺寸等比缩放并居中，
         /// 替代原先 GxdlGame.FitPage 的逐帧重算逻辑。
         /// </summary>
         public void FitPage(RectTransform page)

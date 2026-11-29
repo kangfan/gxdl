@@ -17,7 +17,9 @@ public static class GuxuExperienceAccounts {
   return null;
  }
  public static string Profile(string scope){
+#if !UNITY_EDITOR
   if(!GuxuPhoneTestLogin.Enabled)return null;
+#endif
   foreach(string profile in new[]{"new","mid","high"})if(Scope(profile)==scope)return profile;
   return null;
  }

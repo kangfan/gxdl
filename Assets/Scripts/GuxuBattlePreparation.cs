@@ -106,7 +106,7 @@ public partial class GxdlGame {
  }
  // prefab 版战前准备。宿主未就绪或 prefab 缺失时返回 false，回退旧弹窗。
  bool DrawBattlePreparationPrefab(GuxuStage stage){  CloseModal();
-  var page=OpenScreen<Gxdl.Modules.BattlePrepView>(Gxdl.Modules.UiScreens.BattlePrep);
+  var page=OpenScreen<Gxdl.Modules.BattlePrepView>(Gxdl.Modules.UiScreens.BattlePrep,true);
   if(page==null)return false;
   // 选技能只重刷技能区，不重建整页，避免图标闪烁。
   page.BindSkillCallbacks(skill=>{

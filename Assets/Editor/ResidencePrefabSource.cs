@@ -69,14 +69,15 @@ namespace Gxdl.EditorTools
                 background.sprite = Skin("residence-bg");
                 background.enabled = background.sprite != null;
                 background.raycastTarget = false;
+                background.gameObject.AddComponent<UiViewportBackground>();
 
                 // 全屏背景之下不再透出主界面，遮罩节点吞掉残余点击。
                 var blocker = builder.AnchoredNode("", "Blocker", AnchorPreset.Stretch, Vector2.zero)
                     .gameObject.AddComponent<UiRaycast>();
                 blocker.raycastTarget = true;
 
-                // 图集对象切片 578x480，按效果图比例显示 700x640（纵向 +10% 轻微拉伸），居中。
-                var panel = SkinImage(builder, "", "Panel", 25f, 347f, 700f, 640f, "residence-panel", true);
+                // 图集对象切片 578x480，按效果图比例显示 700x640（纵向 +10% 轻微拉伸），720 宽下居中。
+                var panel = SkinImage(builder, "", "Panel", 10f, 347f, 700f, 640f, "residence-panel", true);
 
                 // 标题铭牌（擦字实时渲染），盖面板左上，文字居铭牌米白带。
                 SkinImage(builder, "Panel", "Title Plaque", 78f, 6f, 360f, 66f, "residence-plaque-title");

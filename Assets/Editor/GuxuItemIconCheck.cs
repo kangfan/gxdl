@@ -53,7 +53,7 @@ public static class GuxuItemIconCheck {
  static RectTransform Rect(Transform parent,string name,float x,float y,float w,float h){var go=new GameObject(name,typeof(RectTransform));var r=(RectTransform)go.transform;r.SetParent(parent,false);r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;}
  static IEnumerator Gallery(bool frames=false){
   var canvas=new GameObject("Item Icon Gallery",typeof(Canvas),typeof(CanvasScaler));var c=canvas.GetComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceOverlay;c.sortingOrder=500;
-  var scaler=canvas.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(750,1334);
+  var scaler=canvas.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(720,1280);
   try{
    Rect(canvas.transform,"Background",0,0,750,1334).gameObject.AddComponent<Image>().color=new Color(.025f,.055f,.09f);
    var font=UnityEngine.Object.FindObjectsOfType<Text>().First().font;
@@ -85,7 +85,7 @@ public static class GuxuItemIconCheck {
    PlayerPrefs.SetInt(GxdlGame.OpeningStoryKey,1);PlayerPrefs.SetInt(GxdlGame.FirstUnsealStoryKey,1);g.SkipStory();float deadline=Time.realtimeSinceStartup+4;while(g.IsStoryPlaying&&Time.realtimeSinceStartup<deadline)yield return null;Require(!g.IsStoryPlaying,"story finished");
    var r=new GameRules(original.Config,new SaveData{stage=201,level=40,equipmentSchema=1,coins=50000,forgeOre=3000,insight=1000,breakthroughStones=50});r.EnsureExpansion();for(int i=0;i<24;i++)r.Save.gemInventory[i]=9;
    typeof(GameRules).GetField("storagePath",Private).SetValue(r,Path.GetFullPath(Output+"/fixture-save.json"));property.SetValue(g,r);
-   SetSize(750,1334);yield return null;yield return null;g.Home();yield return null;
+   SetSize(720,1280);yield return null;yield return null;g.Home();yield return null;
    Require(GuxuUiArt.Navigation(GuxuUiArt.Icon.SealToken).name=="resource-seal","wallet seal");Require(GuxuUiArt.Navigation(GuxuUiArt.Icon.SpiritDust).name=="resource-dust","wallet dust");
    Require(GuxuItemIcons.Gem(0)==null&&GuxuItemIcons.Gem(25)==null,"empty and invalid gems");
    yield return Gallery();yield return Gallery(true);yield return Capture("01-home");

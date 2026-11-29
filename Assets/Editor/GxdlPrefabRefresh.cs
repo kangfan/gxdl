@@ -22,7 +22,8 @@ internal static class GxdlPrefabRefresh
                      typeof(HomePrefabSource), typeof(ResidencePrefabSource), typeof(BagPrefabSource),
                      typeof(ShopPrefabSource), typeof(RankPrefabSource), typeof(GrowthHubPrefabSource),
                      typeof(CodexPrefabSource), typeof(TowerPrefabSource), typeof(WorldMapPrefabSource),
-                     typeof(LoadoutPrefabSource), typeof(BattlePrepPrefabSource)})
+                     typeof(LoadoutPrefabSource), typeof(BattlePrepPrefabSource),
+                     typeof(ChapterMapPrefabSource), typeof(DungeonDetailPrefabSource)})
             System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(type.TypeHandle);
         Tick();
     }
@@ -50,6 +51,17 @@ internal static class GxdlPrefabRefresh
         Build(report, "WorldMap", WorldMapPrefabSource.Build, "UI/WorldMapView", "WorldMapView");
         Build(report, "Loadout", LoadoutPrefabSource.Build, "UI/LoadoutView", "LoadoutView");
         Build(report, "BattlePrep", BattlePrepPrefabSource.Build, "UI/BattlePrepView", "BattlePrepView");
+        Build(report, "ChapterMap", ChapterMapPrefabSource.Build, "UI/ChapterMapView", "ChapterMapView");
+        Build(report, "DungeonDetail", DungeonDetailPrefabSource.Build, "UI/DungeonDetailView", "DungeonDetailView");
+        // 分辨率统一改造补录：其余注册生成器一并纳入批量重建（避免逐菜单弹窗）。
+        Build(report, "Dungeons", DungeonsPrefabSource.Build, "UI/DungeonsView", "DungeonsView");
+        Build(report, "BattleHud", BattleHudPrefabSource.Build, "UI/BattleHudView", "BattleHudView");
+        Build(report, "Difficulty", DifficultyPrefabSource.Build, "UI/DifficultyView", "DifficultyView");
+        Build(report, "Gems", GemsPrefabSource.Build, "UI/GemsView", "GemsView");
+        Build(report, "Talents", TalentsPrefabSource.Build, "UI/TalentsView", "TalentsView");
+        Build(report, "Forge", ForgePrefabSource.Build, "UI/ForgeView", "ForgeView");
+        Build(report, "Settlement", SettlementPrefabSource.Build, "UI/SettlementView", "SettlementView");
+        Build(report, "Login", LoginPrefabSource.Build, "UI/LoginView", "LoginView");
         var text = report.ToString();
         // 刷新中构建可能返回 null 或把脚本引用序列化丢掉（写坏 prefab）。
         // 任一失败：保留触发器 3 秒后整轮重试，全部通过才消费并写报告。
@@ -82,6 +94,16 @@ internal static class GxdlPrefabRefresh
         Build(report, "WorldMap", WorldMapPrefabSource.Build, "UI/WorldMapView", "WorldMapView");
         Build(report, "Loadout", LoadoutPrefabSource.Build, "UI/LoadoutView", "LoadoutView");
         Build(report, "BattlePrep", BattlePrepPrefabSource.Build, "UI/BattlePrepView", "BattlePrepView");
+        Build(report, "ChapterMap", ChapterMapPrefabSource.Build, "UI/ChapterMapView", "ChapterMapView");
+        Build(report, "DungeonDetail", DungeonDetailPrefabSource.Build, "UI/DungeonDetailView", "DungeonDetailView");
+        Build(report, "Dungeons", DungeonsPrefabSource.Build, "UI/DungeonsView", "DungeonsView");
+        Build(report, "BattleHud", BattleHudPrefabSource.Build, "UI/BattleHudView", "BattleHudView");
+        Build(report, "Difficulty", DifficultyPrefabSource.Build, "UI/DifficultyView", "DifficultyView");
+        Build(report, "Gems", GemsPrefabSource.Build, "UI/GemsView", "GemsView");
+        Build(report, "Talents", TalentsPrefabSource.Build, "UI/TalentsView", "TalentsView");
+        Build(report, "Forge", ForgePrefabSource.Build, "UI/ForgeView", "ForgeView");
+        Build(report, "Settlement", SettlementPrefabSource.Build, "UI/SettlementView", "SettlementView");
+        Build(report, "Login", LoginPrefabSource.Build, "UI/LoginView", "LoginView");
         var text = report.ToString();
         if (text.Contains("-> null") || text.Contains("异常"))
         {
