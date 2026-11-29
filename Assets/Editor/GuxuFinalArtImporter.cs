@@ -32,6 +32,10 @@ public sealed class GuxuFinalArtImporter:AssetPostprocessor {
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/ui23-"))t.maxTextureSize=assetPath.EndsWith("ui23-panel-modal.png")?512:256;
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/chapter-"))t.maxTextureSize=assetPath.EndsWith("chapter-map-segment.png")?1024:512;
   string name=Path.GetFileNameWithoutExtension(assetPath);
+  if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/RawStoneUpgrade/")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;
+   t.maxTextureSize=name=="raw-stone-panel"?1024:256;
+  }
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/ShopReskin/")){
    t.maxTextureSize=name=="shop-row"||name=="shop-canopy"?1024:name=="shop-title"||name=="shop-balance"?512:256;
   }

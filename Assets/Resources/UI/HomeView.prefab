@@ -793,7 +793,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 1734ae6aef494d678b59b8b6dc8bddb4, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f7057f16b7dec5c459fd1ade9fd853fe, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -5427,7 +5427,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: d734a57083fc0e341af27a7d8319a29a, type: 3}
-    m_FontSize: 21
+    m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -5438,7 +5438,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u9274\u5B9D\u53F0"
+  m_Text: "\u539F\u77F3\u5347\u7EA7"
 --- !u!114 &7271291560660627733
 MonoBehaviour:
   m_ObjectHideFlags: 0

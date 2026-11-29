@@ -39,23 +39,71 @@ public partial class GxdlGame {
   SealButton("槽位锻造",p,45,height-105,275,65,()=>{CloseModal();ShowForge(slot);},true);SealButton("灵玉镶嵌",p,360,height-105,275,65,()=>{CloseModal();ShowGems(slot);});
  }
  void TreeUpgrade(){
-  if(busy)return;auto=false;
-  // C2 补齐：旧 handbook-panel 皮肤覆盖撤除，回归 OpenModal 新骨架（relic-modal-panel + close.png）。
-  var p=OpenModal("鉴宝台升级",740);
-  int index=Mathf.Clamp(Rules.Save.treeLevel-1,0,Rules.Config.trees.Length-1);int cost=Rules.TreeUpgradeCost;bool capped=index>=Rules.Config.trees.Length-1;
-  Art(GuxuUiArt.Navigation(GuxuUiArt.Icon.Codex),p,62,111,84,84);Txt("鉴宝台 "+Rules.Save.treeLevel+" 级",p,168,114,430,43,32,ink,TextAnchor.MiddleLeft);Txt("修复鉴宝台，提升高品质遗宝的鉴出概率",p,168,163,430,40,22,ink,TextAnchor.MiddleLeft);
-  var current=Rules.QualityChances(Rules.Save.treeLevel);var next=Rules.QualityChances(Rules.Save.treeLevel+1);
-  Txt("品质",p,67,233,175,34,23,ink,TextAnchor.MiddleLeft);Txt("当前",p,265,233,150,34,23,ink);Txt("→",p,411,233,36,34,25,ink);Txt(capped?"已达上限":"下一级",p,451,233,150,34,23,ink);
-  Img("",p,58,272,564,1,new Color(.44f,.39f,.25f,.45f));
-  for(int i=0;i<5;i++){
-   float y=284+i*48;var tag=GuxuUiArt.Optional("handbook-stat-tag",true);if(tag){var image=Art(tag,p,55,y,188,43,false);image.pixelsPerUnitMultiplier=2;}
-   Img("",p,90,y+11,4,22,GuxuUiArt.QualityColor(i+1));Txt(quality[i+1],p,103,y,136,43,23,ink,TextAnchor.MiddleLeft);
-   Txt(current[i].ToString("0.#")+"%",p,265,y,150,43,25,ink).name="Appraisal Current "+i;
-   Txt(next[i].ToString("0.#")+"%",p,451,y,150,43,25,next[i]>current[i]?new Color(.13f,.42f,.31f):ink).name="Appraisal Next "+i;
-   Img("",p,58,y+47,564,1,new Color(.44f,.39f,.25f,.16f));
+  if(busy)return;
+  auto=false;
+  RefreshHomeBalances();
+  int level=Rules.Save.treeLevel;
+  bool capped=level>=Rules.Config.trees.Length;
+  var current=Rules.QualityChances(level);
+  var next=capped?null:Rules.QualityChances(level+1);
+  var p=OpenModal("原石升级",816);
+  var paper=p.Find("Modal Paper").GetComponent<Image>();
+  paper.sprite=GuxuUiArt.Optional("RawStoneUpgrade/raw-stone-panel");
+  paper.type=Image.Type.Simple;
+  paper.color=paper.sprite?Color.white:new Color(.95f,.92f,.82f);
+  var header=p.Find("Modal Header").GetComponent<Text>();
+  header.rectTransform.anchoredPosition=new Vector2(44,-28);
+  header.fontSize=38;
+  if(paper.sprite)header.color=new Color(.98f,.88f,.67f);
+  p.Find("Modal Separator").gameObject.SetActive(false);
+  var close=(RectTransform)p.Find("Close Modal");
+  close.anchoredPosition=new Vector2(572,-19);
+  close.sizeDelta=new Vector2(88,88);
+  close.GetComponent<Image>().preserveAspect=true;
+
+  Art(GuxuUiArt.Optional("RawStoneUpgrade/raw-stone-icon")??GuxuUiArt.Navigation(GuxuUiArt.Icon.Codex),p,65,85,163,163);
+  Txt("原石 "+level+" 级",p,253,110,357,51,36,ink,TextAnchor.MiddleLeft).name="Raw Stone Level";
+  Txt("提高破封获得高品质装备的概率",p,253,168,357,54,23,ink,TextAnchor.MiddleLeft);
+
+  var teal=new Color(.12f,.30f,.27f);
+  var gain=new Color(.10f,.40f,.27f);
+  Img("",p,62,271,556,42,teal);
+  Txt("品质",p,78,271,178,42,23,cream,TextAnchor.MiddleLeft);
+  Txt("当前",p,268,271,124,42,23,cream);
+  Txt(capped?"已满级":"下一级",p,459,271,124,42,23,cream);
+  for(int i=0;i<current.Length;i++){
+   float y=317+i*51;
+   Img("",p,62,y,556,48,i%2==0?new Color(.17f,.32f,.28f,.09f):new Color(1f,1f,1f,.13f));
+   Img("",p,77,y+11,6,26,GuxuUiArt.QualityColor(i+1));
+   Txt(quality[i+1],p,94,y,175,48,24,ink,TextAnchor.MiddleLeft);
+   Txt(current[i].ToString("0.#")+"%",p,268,y,124,48,27,ink).name="Appraisal Current "+i;
+   Txt(capped?"—":"→",p,409,y,31,48,21,teal);
+   Txt(capped?"—":next[i].ToString("0.#")+"%",p,459,y,124,48,27,!capped&&next[i]>current[i]?gain:ink).name="Appraisal Next "+i;
   }
-  Art(GuxuItemIcons.Get("resource-dust"),p,65,554,42,42);Txt("升级消耗 "+cost+" 灵尘   /   拥有 "+Rules.Save.coins,p,122,554,500,42,24,ink,TextAnchor.MiddleLeft).name="Appraisal Cost";
-  var upgrade=SealButton(capped?"已达本地版本上限":Rules.Save.coins<cost?"灵尘不足":"升级鉴宝台",p,135,623,410,68,()=>{if(!Rules.UpgradeTree()){Home();TreeUpgrade();Notify("灵尘不足或已达上限");return;}Rules.Store();Home();TreeUpgrade();Notify("鉴宝台升级成功");},true);upgrade.name="Appraisal Upgrade";upgrade.interactable=Rules.CanUpgradeTree;
+
+  Art(GuxuItemIcons.Get("resource-dust"),p,68,596,40,40);
+  Txt(capped?"升级消耗 —":"升级消耗 "+Rules.TreeUpgradeCost.ToString("N0")+" 灵尘",p,118,590,490,32,24,ink,TextAnchor.MiddleLeft).name="Appraisal Cost";
+  Txt("持有 "+Rules.Save.coins.ToString("N0")+" 灵尘",p,118,625,490,32,24,ink,TextAnchor.MiddleLeft).name="Appraisal Balance";
+  var upgrade=SealButton(capped?"已达满级":Rules.CanUpgradeTree?"升级原石":"灵尘不足",p,166,680,348,88,()=>{
+   bool upgraded=Rules.UpgradeTree();
+   if(upgraded)Rules.Store();
+   TreeUpgrade();
+   Notify(upgraded?"原石升级成功":capped?"原石已达满级":"灵尘不足");
+  },true);
+  upgrade.name="Appraisal Upgrade";
+  var buttonSprite=GuxuUiArt.Optional("RawStoneUpgrade/raw-stone-button",true);
+  if(buttonSprite){
+   var buttonArt=(Image)upgrade.targetGraphic;
+   buttonArt.sprite=buttonSprite;
+   buttonArt.type=Image.Type.Sliced;
+   buttonArt.pixelsPerUnitMultiplier=1;
+  }
+  var label=upgrade.GetComponentInChildren<Text>();
+  label.alignment=TextAnchor.MiddleCenter;
+  label.rectTransform.anchorMin=Vector2.zero;
+  label.rectTransform.anchorMax=Vector2.one;
+  label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
+  upgrade.interactable=Rules.CanUpgradeTree;
  }
  public void ShowCodex(){
   if(busy)return;auto=false;

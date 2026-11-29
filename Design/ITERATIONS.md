@@ -709,3 +709,11 @@ WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快�
 - 证据与验收见 Reference/ShopRedesign20261129-r01/DESIGN-AND-ACCEPTANCE.md，资源批次 ResourceCache/ShopRedesign20261129-r01。
 - 概念已审核，九张无字透明素材通过来源、切片和 Unity 贴图检查。隔离工程编译和四尺寸测试通过，实际购买四种商品与购买失败均通过，独立体验完成购买、返回主页、由背包兑换重入以及 375 宽预览。
 - 用户原编辑器自行退出 Play 后定向接入，Unity 自动导入新版预制体并验证五个居中按钮。原六存档和五项偏好比对匹配，保留期间正常游玩的新增文件。交付见 Reference/ShopRedesign20261129-r01/DELIVERY.md，构建未申请。
+
+## RAW-STONE-UPGRADE-20261129：原石升级与界面优化
+
+- delivered，范围为编辑器。用户明确将鉴宝台升级改为原石升级，强调古石破封获得装备的因果并优化界面。设计和独立体验归 /root/raw_stone_upgrade，开发与 Unity 技术自测归其下 implementation，视觉由其下 art 制作。构建、安装和真机验证未申请。
+- 范围含主界面入口、升级弹窗、同系统升级通知和相关叙事。现有掉落规则由 `GameRules.RollQuality` 读取 `Save.treeLevel`，已有等级、费用、品质曲线和上限继续使用。当前五档、下一级、灵尘余额与状态从同一现有规则取得。
+- 批次 ResourceCache/RawStoneUpgrade20261129-r01，验收见 Reference/RawStoneUpgrade20261129-r01/DESIGN-AND-ACCEPTANCE.md。指定双参考、图片来源、透明图集、实际接入及独立体验分别验证。
+- 2026-11-29 17:24 隔离验收：跨四尺寸核对当前与下一级概率、弹窗可读性及真实射线点击。9→10 精确支付 15,000 灵尘，刷新等级、余额与概率并持久化，余额不足和满级禁用再点不动账。固定种子生产破封证明继续按当前原石等级抽取品质。独立验证另通过主界面原石入口、关闭重开及 375 宽状态，详技术记录和 EXPERIENCE-FINAL.md。
+- 18:08 主工程接入：原 Unity 自行退出 Play 后正式导入三张切片并定向替换 Home 入口，主 AssetDatabase 验证 Sprite、入口名/图标、原 prefab GUID，16/16 件生产文件哈希匹配验收工程。主档和五偏好不变，唯一变化是正常退出 Play 时轮换的 high 备档，保留新备档。主 Unity 保留最新 Edit 状态。详 DELIVERY.md。

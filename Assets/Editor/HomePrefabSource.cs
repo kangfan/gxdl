@@ -122,7 +122,7 @@ namespace Gxdl.EditorTools
 
         static void BuildSideEntries(UiPrefabBuilder builder)
         {
-            SideEntry(builder, "Entry 鉴宝台", "鉴宝台", 607f, 330f, "formal-entry-appraisal");
+            SideEntry(builder, "Entry 鉴宝台", "原石升级", 607f, 330f, "RawStoneUpgrade/raw-stone-icon");
             SideEntry(builder, "Entry 资源秘境", "资源秘境", 607f, 439f, "formal-entry-dungeon");
         }
 
