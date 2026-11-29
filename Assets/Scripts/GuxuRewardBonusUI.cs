@@ -19,15 +19,16 @@ public partial class GxdlGame {
  // 行卡原生 673×162 单列，每页 5→4 行（原生尺寸放不下 5 行）。
  void ShowRewardHistory(string source,int page){
   var rows=Rules.Save.rewardReceipts?.Where(r=>RewardMatches(r,source)).Reverse().OrderBy(r=>r.doubled).ToArray()??new GuxuRewardReceipt[0];int pages=Math.Max(1,(rows.Length+3)/4);page=Mathf.Clamp(page,0,pages-1);
-  var p=OpenRewardModal("奖励记录 · "+(page+1)+" / "+pages,920);
+  var p=OpenRewardModal("奖励记录",920);
   Txt("基础奖励已到账 · 双倍入口当前点击即领",p,44,122,612,36,20,new Color(.82f,.88f,.94f)).name="Reward History Hint";
   if(rows.Length==0)Txt("暂无可加倍的奖励记录",p,44,380,612,60,28,new Color(.82f,.88f,.94f));
   foreach(var r in rows.Skip(page*4).Take(4).Select((value,index)=>new{value,index})){
    string id=r.value.id;
    var row=RewardRowCard(p,13,152+r.index*168,r.value.doubled,()=>ShowRewardReceipt(id,()=>ShowRewardHistory(source,page)));row.name="Reward Receipt "+r.index;
    // R6：normal/claimed 两态切片按存档真实领取态切换；claimed 银卷轴心仍为深绿，文字保持浅色。
-   Txt(r.value.label,row.transform,30,14,613,84,26,cream,TextAnchor.MiddleLeft).name="Row Label";
-   var state=Txt(r.value.doubled?"已领取双倍奖励":"▷ 额外领取一份",row.transform,30,100,613,52,22,r.value.doubled?new Color(.85f,.92f,.95f):new Color(1f,.88f,.58f),TextAnchor.MiddleLeft);state.name="Row State";
+   // 文本居中且收进卷轴安全区（避开两端轴头装饰约 75px）。
+   Txt(r.value.label,row.transform,75,14,523,84,26,cream,TextAnchor.MiddleCenter).name="Row Label";
+   var state=Txt(r.value.doubled?"已领取双倍奖励":"▷ 额外领取一份",row.transform,75,64,523,52,22,r.value.doubled?new Color(.85f,.92f,.95f):new Color(1f,.88f,.58f),TextAnchor.MiddleCenter);state.name="Row State";
    if(!r.value.doubled){var outline=state.gameObject.AddComponent<UnityEngine.UI.Outline>();outline.effectColor=new Color(0f,0f,0f,.6f);outline.effectDistance=new Vector2(1.2f,-1.2f);}
   }
   var previous=RewardPagingButton("‹ 上页",p,60,836,()=>ShowRewardHistory(source,page-1));previous.name="Reward Previous";previous.interactable=page>0;
@@ -53,7 +54,7 @@ public partial class GxdlGame {
   shade.rectTransform.anchorMin=shade.rectTransform.anchorMax=shade.rectTransform.pivot=new Vector2(.5f,.5f);shade.rectTransform.anchoredPosition=Vector2.zero;FitModalShade();
   float y=(1334-height)*.5f;var panel=Rect(title,modal,25,y,700,height);
   var art=RewardArt("reward-modal-panel",panel,0,0,700,height);art.name="Modal Paper";art.type=Image.Type.Sliced;art.pixelsPerUnitMultiplier=2.5f;
-  var header=Txt(title,panel,44,64,612,48,30,cream,TextAnchor.MiddleCenter);
+  var header=Txt(title,panel,44,50,612,48,30,cream,TextAnchor.MiddleCenter);
   header.name="Modal Header";
   var outline=header.gameObject.AddComponent<UnityEngine.UI.Outline>();
   outline.effectColor=new Color(0f,0f,0f,.65f);outline.effectDistance=new Vector2(1.5f,-1.5f);

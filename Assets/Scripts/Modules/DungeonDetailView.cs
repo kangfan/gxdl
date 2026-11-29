@@ -11,13 +11,13 @@ namespace Gxdl.Modules
     {
         public override string ModuleId => "DungeonDetailView";
 
-        /// <summary>十层节点中心坐标（内容左上原点，y 向下）。prefab 生成器与宿主锁定罩共用同一份（720 宽口径）。</summary>
+        /// <summary>十层节点中心坐标（页面左上原点，y 向下）。v4 紧凑网格：2×5 直排、一屏全见、无滚动。</summary>
         public static readonly Vector2[] TierPoints =
         {
-            new Vector2(195f, 1380f), new Vector2(525f, 1265f), new Vector2(195f, 1120f),
-            new Vector2(525f, 1005f), new Vector2(195f, 860f), new Vector2(525f, 745f),
-            new Vector2(195f, 600f), new Vector2(525f, 485f), new Vector2(195f, 340f),
-            new Vector2(525f, 225f)
+            new Vector2(195f, 254f), new Vector2(525f, 254f), new Vector2(195f, 418f),
+            new Vector2(525f, 418f), new Vector2(195f, 582f), new Vector2(525f, 582f),
+            new Vector2(195f, 746f), new Vector2(525f, 746f), new Vector2(195f, 910f),
+            new Vector2(525f, 910f)
         };
 
         /// <summary>路径内容总高，与生成器 ContentHeight、宿主锁定罩口径一致。</summary>

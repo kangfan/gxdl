@@ -693,3 +693,13 @@ WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快�
 - 设计师独立：实际raycast指针改名/搜索申请/接受、12汉字显示、r2世界/私聊150ms发送与对方接收通过；720×1280/720×1600正常朝向截图通过。错误方向截图与旧尺寸辅助函数435×774采样不纳最终视觉证据。
 - 恢复：最终19:55:08原存档/偏好/GameView/测试开关恢复，4/4既有存档SHA独立匹配，编辑器停止且场景clean。所有本轮Node进程退出记录随DELIVERY归档。
 - 证据：Reference/ClientServerIntegration20261127/DELIVERY.md、EXPERIENCE-FINAL.md、DEVELOPMENT-DELIVERY.md、run-20261127-194900/client-tests.txt、designer-r2。登录、部署、打包/真机、真实供应商认证均未处理；普通高级预览沿原登录，社交复跑走文档明确的体验账号菜单/本机服务。
+
+## DUNGEON-DETAIL-RESKIN-20261129：秘境详情页 v4 紧凑网格重设计 — delivered（验收通过）
+
+- 用户目标：DungeonDetailView（秘境详情，例"淬兵遗窟"）重新设计交互与 UI。v1/V2 蛇形滚动+大面板被用户否定（滚动撕裂、风格不协调、运行观感差），v3 中央预览+选层条被否，用户裁决 v4「紧凑网格一屏全见」通过并接入。
+- 最终布局：页头 170（返回/透明背景标题文本/收益记录页签/两行说明）→ 2×5 十牌网格一屏全见（105×148，TierPoints 195/525×254~910 直排，零滚动零遮罩）→ 底部动作窄条 250（panel-detail 横幅：标签行+奖励槽单行垂直居中+条件行右上+挑战钮 300×76 板内垂直居中；速通钮与面板小标题按用户裁定移除）。
+- 关键改动：Assets/Editor/DungeonDetailPrefabSource.cs（v4 重排）、Assets/Scripts/Modules/DungeonDetailView.cs（TierPoints 网格坐标，Focus/shade 走 null 防御）、Assets/Editor/GuxuFinalArtImporter.cs（dungeon-detail- 前缀 Sprite 导入分支，修复 textureType=Default 导致 sprite 全 null）、23 件切片+bg-full 拷入 Expansion/UI（dungeon-detail- 前缀）。
+- 资源：ResourceCache/dungeon-detail-20261129（V2 效果图概念、v3/v4 概念合成、26 切片 processed）；双附件规范（main-ui.webp 风格参考+真实截图）经 API 链路（gpt-image-2.6-sunburst，720×1280）。
+- 验收：两轮设计师体验验收（首轮 P1×2 返工：页签深墨字、底条内容入板 → 复核关闭）+ 用户增量裁定落地复核（状态词居中对齐牌宽、奖励区重排、挑战钮板内垂直居中、标签避雕饰带）全部关闭。flowcheck 回归 PASS（25 断言，Dungeons 专项 N3/N4/A2/F1 全过）。运行截图 Logs/qa/shots/25-Dungeon-0.png。
+- 已知限制：概念合成图存在标注压字（接入版已按真实布局修正）；tab-back/tab-record 切片切坏沿用旧切片；条件行迁右后左侧下部留白偏大（未阻断）。
+- 范围：已接入+技术自测（主会话 unity-tools 通道）+体验验收（设计师）；打包/真机/提交 git 未做。工作空间 E:\workspace\gxdl。

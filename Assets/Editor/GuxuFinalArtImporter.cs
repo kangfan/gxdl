@@ -18,6 +18,10 @@ public sealed class GuxuFinalArtImporter:AssetPostprocessor {
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/HomeReskin/")){
    t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.maxTextureSize=1024;t.spritePixelsPerUnit=100;
   }
+  // 秘境详情换皮切片（dungeon-detail-20261129 批次）：prefab 生成器按 Sprite 引用。
+  if(Path.GetFileNameWithoutExtension(assetPath).StartsWith("dungeon-detail-")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=2048;
+  }
   // 洞府/背包换皮切片：prefab 生成器按 Sprite 引用，必须以 Sprite 类型导入。
   string lowerAsset=assetPath.ToLowerInvariant();
   if(lowerAsset.Contains("/residence-")||lowerAsset.Contains("/relic-")||lowerAsset.Contains("/bag-")||lowerAsset.Contains("/gear-detail-")||lowerAsset.Contains("/gear-btn-")||lowerAsset.Contains("/shop-")||lowerAsset.Contains("/codex-")||lowerAsset.Contains("/growth-")||lowerAsset.Contains("/ruins-")||lowerAsset.Contains("/prep-")){
