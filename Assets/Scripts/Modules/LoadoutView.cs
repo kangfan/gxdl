@@ -20,6 +20,9 @@ namespace Gxdl.Modules
         [SerializeField] Text[] skillNames;
         [SerializeField] Image[] skillEquippedFlags;
         [SerializeField] Button[] skillButtons;
+        [SerializeField] Sprite[] skillSprites;
+        [SerializeField] Color normalNameColor = new Color(.12f, .24f, .25f);
+        [SerializeField] Color selectedNameColor = new Color(.34f, .18f, .04f);
 
         [Header("选中详情")]
         [SerializeField] Image selectedIcon;
@@ -32,6 +35,9 @@ namespace Gxdl.Modules
         [SerializeField] Button autoButton;
         [SerializeField] Text autoLabel;
         [SerializeField] Text autoDetail;
+        [SerializeField] Image autoToggle;
+        [SerializeField] Sprite autoOnSprite;
+        [SerializeField] Sprite autoOffSprite;
 
         [Header("底部")]
         [SerializeField] Button returnButton;
@@ -61,8 +67,10 @@ namespace Gxdl.Modules
             {
                 var card = snapshot.Skills[i];
                 Set(skillNames, i, card.Name);
+                if (skillNames[i] != null) skillNames[i].color = i == selected ? selectedNameColor : normalNameColor;
                 if (skillIcons != null && i < skillIcons.Length && skillIcons[i] != null)
-                    skillIcons[i].sprite = GuxuUiArt.BattlePrepSkill(i);
+                    skillIcons[i].sprite = skillSprites != null && i < skillSprites.Length && skillSprites[i] != null
+                        ? skillSprites[i] : GuxuUiArt.BattlePrepSkill(i);
                 Select(skillRings, i, i == selected);
                 Select(skillEquippedFlags, i, card.Equipped);
             }
@@ -77,8 +85,13 @@ namespace Gxdl.Modules
             if (equipLabel != null) equipLabel.text = snapshot.EquipLabel;
             if (equipButton != null) equipButton.interactable = snapshot.CanEquip;
 
-            if (autoLabel != null) autoLabel.text = snapshot.AutoLabel;
+            if (autoLabel != null)
+            {
+                autoLabel.text = snapshot.AutoLabel;
+                autoLabel.alignment = TextAnchor.MiddleCenter;
+            }
             if (autoDetail != null) autoDetail.text = snapshot.AutoDetail;
+            if (autoToggle != null) autoToggle.sprite = snapshot.AutoEnabled ? autoOnSprite : autoOffSprite;
         }
 
         static void Wire(Button[] target, System.Action<int> handler)
@@ -127,6 +140,7 @@ namespace Gxdl.Modules
             public bool CanEquip;
             public string AutoLabel;
             public string AutoDetail;
+            public bool AutoEnabled;
         }
     }
 }

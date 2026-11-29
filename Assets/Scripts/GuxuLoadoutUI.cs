@@ -62,7 +62,7 @@ public partial class GxdlGame {
   bool equipped=Rules.Save.activeSkill==loadoutSelected;
   return new Gxdl.Modules.LoadoutView.LoadoutSnapshot{Skills=cells,SelectedIndex=loadoutSelected,
    EquipLabel=equipped?"已装备":"装备此技能",CanEquip=!equipped,
-   AutoLabel=Rules.Save.autoSkill?"自动释放 · 开":"自动释放 · 关",
+   AutoLabel=Rules.Save.autoSkill?"开启":"关闭",AutoEnabled=Rules.Save.autoSkill,
    AutoDetail=Rules.Save.autoSkill?"自动模式按当前技能规则\n择机释放。":"手动模式可保留技能\n等待关键回合释放"};
  }
 }
