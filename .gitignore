@@ -19,6 +19,7 @@
 /Backup/
 
 # Codely 与协作工具的本地包缓存
+/.com-unity-codely.json
 /.codely.packages/
 /.codex/
 

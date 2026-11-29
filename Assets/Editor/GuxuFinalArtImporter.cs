@@ -32,11 +32,6 @@ public sealed class GuxuFinalArtImporter:AssetPostprocessor {
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/ui23-"))t.maxTextureSize=assetPath.EndsWith("ui23-panel-modal.png")?512:256;
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/chapter-"))t.maxTextureSize=assetPath.EndsWith("chapter-map-segment.png")?1024:512;
   string name=Path.GetFileNameWithoutExtension(assetPath);
-  if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/LoadoutReskin/")){
-   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;
-   t.maxTextureSize=name=="loadout-detail"?1024:name=="loadout-title"||name.StartsWith("loadout-card")||name=="loadout-divider"?512:256;
-   if(name=="loadout-detail")t.spriteBorder=new Vector4(64,126,64,58);
-  }
   if(name.StartsWith("codex-quality-")){
    t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;
    t.maxTextureSize=name=="codex-quality-panel"?1024:name=="codex-quality-title"||name=="codex-quality-separator"?512:256;
