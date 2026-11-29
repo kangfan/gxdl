@@ -34,7 +34,7 @@ public partial class GxdlGame {
  Header();
 
  var settings=HudAction("Home Settings",view,681,20,52,52,ShowHomeSettings);Art(FormalHomeArt("settings"),settings.transform,8,8,34,34);
- FinalSideEntry("鉴宝台","home-entry-appraisal",GuxuUiArt.Icon.Codex,630,356,TreeUpgrade);
+ FinalSideEntry("原石升级","home-entry-appraisal",GuxuUiArt.Icon.Codex,630,356,TreeUpgrade);
  if(HomeDungeonsUnlocked())FinalSideEntry("资源秘境","home-entry-dungeons",GuxuUiArt.Icon.Explore,630,492,ShowDungeons);
 
  unsealButton=HudAction("Unseal",view,195,790,360,92,Chop);
@@ -82,7 +82,11 @@ public partial class GxdlGame {
   return true;
  }
  void FinalSideEntry(string label,string key,GuxuUiArt.Icon icon,float x,float y,Action action){
-  var root=Rect("Entry "+label,view,x,y,108,130);var formal=FormalHomeArt(key=="home-entry-appraisal"?"entry-appraisal":"entry-dungeon");var sprite=formal?formal:GuxuUiArt.Optional(key);
+  bool rawStone=key=="home-entry-appraisal";
+  var root=Rect("Entry "+label,view,x,y,108,130);
+  var sprite=rawStone?GuxuUiArt.Optional("RawStoneUpgrade/raw-stone-icon"):null;
+  if(!sprite)sprite=FormalHomeArt(rawStone?"entry-appraisal":"entry-dungeon");
+  if(!sprite)sprite=GuxuUiArt.Optional(key);
   if(sprite)Art(sprite,root,12,8,84,84,true);else Art(GuxuUiArt.Navigation(icon),root,12,10,84,84);
   Art(FormalHomeArt("text-underlay"),root,0,96,108,34,false);
   var text=Txt(label,root,2,99,104,30,22,cream);var outline=text.gameObject.AddComponent<Outline>();outline.effectColor=new Color(.04f,.13f,.18f,.95f);outline.effectDistance=new Vector2(1,-1);Btn("",root,0,0,108,130,action,null,Color.clear).name=label;

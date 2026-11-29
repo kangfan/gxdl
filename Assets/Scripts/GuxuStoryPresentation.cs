@@ -77,9 +77,9 @@ public static class GuxuStoryData {
   new Shot("opening-world",1,4,"天门开启 · 魔潮入侵","旁白","人们推开天门，等来的却是无尽魔潮。",1,new Vector3(16,-10,1.06f),new Vector3(-25,42,1.18f),new Vector2(.52f,.28f)),
   new Shot("opening-world",2,4,"仙宫崩落 · 古石封存","旁白","仙宫坠落，传承断绝。万千遗宝，封入古石。",2,new Vector3(-22,35,1.15f),new Vector3(18,-26,1.07f)),
   new Shot("opening-world",3,4,"千年之后 · 遗址重现","旁白","千年之后，一位寻墟者，踏入了这片遗址。",0,new Vector3(0,-25,1.05f),new Vector3(14,20,1.12f)),
-  new Shot("opening-seeker",0,4,"师父留信 · 符光指路","师父 · 留信","若我未归，便去沉剑遗庭。\n修好鉴宝台，那里有我留下的线索。",4,new Vector3(20,0,1.06f),new Vector3(-38,12,1.15f),new Vector2(.83f,.49f)),
+  new Shot("opening-seeker",0,4,"师父留信 · 符光指路","师父 · 留信","若我未归，便去沉剑遗庭。\n试着解开古石的封印，那是我留下的线索。",4,new Vector3(20,0,1.06f),new Vector3(-38,12,1.15f),new Vector2(.83f,.49f)),
   new Shot("opening-seeker",1,5,"遗墟相遇 · 阿篆苏醒","阿篆 / 寻墟者","阿篆：总算有人来了。你师父青崖呢？\n寻墟者：我来找他。",0,new Vector3(24,-12,1.08f),new Vector3(-24,18,1.12f)),
-  new Shot("opening-seeker",2,5,"鉴宝台 · 古石初鸣","阿篆","这是他留给你的古石。\n贴上符咒，试着解开他留下的秘密吧。",4,new Vector3(16,-15,1.05f),new Vector3(-20,25,1.14f),new Vector2(.66f,.33f))
+  new Shot("opening-seeker",2,5,"遗庭 · 古石初鸣","阿篆","这是他留给你的古石。\n贴上符咒，试着解开他留下的秘密吧。",4,new Vector3(16,-15,1.05f),new Vector3(-20,25,1.14f),new Vector2(.66f,.33f))
  };
  public static readonly Shot[] FirstSeal={
   new Shot("opening-seeker",2,1.5f,"贴符破封","","符文亮起，飞剑沿石面运行。",4),

@@ -694,12 +694,26 @@ WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快�
 - 恢复：最终19:55:08原存档/偏好/GameView/测试开关恢复，4/4既有存档SHA独立匹配，编辑器停止且场景clean。所有本轮Node进程退出记录随DELIVERY归档。
 - 证据：Reference/ClientServerIntegration20261127/DELIVERY.md、EXPERIENCE-FINAL.md、DEVELOPMENT-DELIVERY.md、run-20261127-194900/client-tests.txt、designer-r2。登录、部署、打包/真机、真实供应商认证均未处理；普通高级预览沿原登录，社交复跑走文档明确的体验账号菜单/本机服务。
 
-## DUNGEON-DETAIL-RESKIN-20261129：秘境详情页 v4 紧凑网格重设计 — delivered（验收通过）
+## GROWTH-HUB-REDESIGN-20261129：修行总览优化
 
-- 用户目标：DungeonDetailView（秘境详情，例"淬兵遗窟"）重新设计交互与 UI。v1/V2 蛇形滚动+大面板被用户否定（滚动撕裂、风格不协调、运行观感差），v3 中央预览+选层条被否，用户裁决 v4「紧凑网格一屏全见」通过并接入。
-- 最终布局：页头 170（返回/透明背景标题文本/收益记录页签/两行说明）→ 2×5 十牌网格一屏全见（105×148，TierPoints 195/525×254~910 直排，零滚动零遮罩）→ 底部动作窄条 250（panel-detail 横幅：标签行+奖励槽单行垂直居中+条件行右上+挑战钮 300×76 板内垂直居中；速通钮与面板小标题按用户裁定移除）。
-- 关键改动：Assets/Editor/DungeonDetailPrefabSource.cs（v4 重排）、Assets/Scripts/Modules/DungeonDetailView.cs（TierPoints 网格坐标，Focus/shade 走 null 防御）、Assets/Editor/GuxuFinalArtImporter.cs（dungeon-detail- 前缀 Sprite 导入分支，修复 textureType=Default 导致 sprite 全 null）、23 件切片+bg-full 拷入 Expansion/UI（dungeon-detail- 前缀）。
-- 资源：ResourceCache/dungeon-detail-20261129（V2 效果图概念、v3/v4 概念合成、26 切片 processed）；双附件规范（main-ui.webp 风格参考+真实截图）经 API 链路（gpt-image-2.6-sunburst，720×1280）。
-- 验收：两轮设计师体验验收（首轮 P1×2 返工：页签深墨字、底条内容入板 → 复核关闭）+ 用户增量裁定落地复核（状态词居中对齐牌宽、奖励区重排、挑战钮板内垂直居中、标签避雕饰带）全部关闭。flowcheck 回归 PASS（25 断言，Dungeons 专项 N3/N4/A2/F1 全过）。运行截图 Logs/qa/shots/25-Dungeon-0.png。
-- 已知限制：概念合成图存在标注压字（接入版已按真实布局修正）；tab-back/tab-record 切片切坏沿用旧切片；条件行迁右后左侧下部留白偏大（未阻断）。
-- 范围：已接入+技术自测（主会话 unity-tools 通道）+体验验收（设计师）；打包/真机/提交 git 未做。工作空间 E:\workspace\gxdl。
+- 状态 delivered，范围为编辑器。设计与独立体验由 /root/growth_hub_redesign 负责，开发与技术自测由 /root/growth_hub_redesign/growth_implementation 负责，美术由其下 growth_art 实际生成。构建未申请。
+- 范围为 GrowthHubView 及其绑定和生成器，解决首屏留白、卡中文字越界、按钮与资源层级及小屏阅读。四项养成、三项底栏数据和现有导航沿用真实规则。
+- 验收和原图哈希见 Reference/GrowthHubRedesign20261129-r01/DESIGN-AND-ACCEPTANCE.md。资源批次为 ResourceCache/GrowthHubRedesign20261129-r01。
+- 交付：指定双参考概念及无字透明图集，14 片已导入。首卡前收紧空白，四卡按语义排版，底栏三项真实数值完整，七按钮主标签全拉伸、零偏移、居中。只替换目标视觉内容。
+- 验证：编译零错误零警告，四尺寸和十位数文本及七入口真实点击通过。独立验收含 375 宽预览、境界、秘境、主页、战前往返，原运行数据、六存档哈希、五偏好项和原修行页 Play 均恢复。证据 Reference/GrowthHubRedesign20261129-r01/DELIVERY.md。未打包或真机验证。
+
+## SHOP-REDESIGN-20261129：商城界面优化
+
+- 用户目标为优化 ShopView。本轮 delivered，范围为编辑器。设计与体验由 /root/shop_redesign 负责，接入与技术自测由 /root/shop_redesign/shop_implementation 负责，美术由其下 shop_art 实际生成。
+- 使用真实配置绑定四商品的单次奖励数量与价格，突出灵尘余额和不足提示，保留既有购买与返回行为。
+- 证据与验收见 Reference/ShopRedesign20261129-r01/DESIGN-AND-ACCEPTANCE.md，资源批次 ResourceCache/ShopRedesign20261129-r01。
+- 概念已审核，九张无字透明素材通过来源、切片和 Unity 贴图检查。隔离工程编译和四尺寸测试通过，实际购买四种商品与购买失败均通过，独立体验完成购买、返回主页、由背包兑换重入以及 375 宽预览。
+- 用户原编辑器自行退出 Play 后定向接入，Unity 自动导入新版预制体并验证五个居中按钮。原六存档和五项偏好比对匹配，保留期间正常游玩的新增文件。交付见 Reference/ShopRedesign20261129-r01/DELIVERY.md，构建未申请。
+
+## RAW-STONE-UPGRADE-20261129：原石升级与界面优化
+
+- delivered，范围为编辑器。用户明确将鉴宝台升级改为原石升级，强调古石破封获得装备的因果并优化界面。设计和独立体验归 /root/raw_stone_upgrade，开发与 Unity 技术自测归其下 implementation，视觉由其下 art 制作。构建、安装和真机验证未申请。
+- 范围含主界面入口、升级弹窗、同系统升级通知和相关叙事。现有掉落规则由 `GameRules.RollQuality` 读取 `Save.treeLevel`，已有等级、费用、品质曲线和上限继续使用。当前五档、下一级、灵尘余额与状态从同一现有规则取得。
+- 批次 ResourceCache/RawStoneUpgrade20261129-r01，验收见 Reference/RawStoneUpgrade20261129-r01/DESIGN-AND-ACCEPTANCE.md。指定双参考、图片来源、透明图集、实际接入及独立体验分别验证。
+- 2026-11-29 17:24 隔离验收：跨四尺寸核对当前与下一级概率、弹窗可读性及真实射线点击。9→10 精确支付 15,000 灵尘，刷新等级、余额与概率并持久化，余额不足和满级禁用再点不动账。固定种子生产破封证明继续按当前原石等级抽取品质。独立验证另通过主界面原石入口、关闭重开及 375 宽状态，详技术记录和 EXPERIENCE-FINAL.md。
+- 18:08 主工程接入：原 Unity 自行退出 Play 后正式导入三张切片并定向替换 Home 入口，主 AssetDatabase 验证 Sprite、入口名/图标、原 prefab GUID，16/16 件生产文件哈希匹配验收工程。主档和五偏好不变，唯一变化是正常退出 Play 时轮换的 high 备档，保留新备档。主 Unity 保留最新 Edit 状态。详 DELIVERY.md。

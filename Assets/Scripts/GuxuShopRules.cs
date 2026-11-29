@@ -18,6 +18,8 @@ namespace Gxdl
             public string Icon;
             public int Price;
             public GuxuReward Reward;
+            // Each shop good exchanges a single resource type.
+            public int Quantity => Reward.seals + Reward.ore + Reward.insight + Reward.stones;
         }
 
         public static readonly ShopGood[] ShopGoods =
