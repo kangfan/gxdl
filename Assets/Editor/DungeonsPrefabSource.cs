@@ -34,12 +34,14 @@ namespace Gxdl.EditorTools
         // Portal v2 原生尺寸（batchc-20261126 styleanchor-v4，不得缩放）：
         // 四门按「底边台阶落地线」对齐，2×2 双列总宽 735/761 略超 720，
         // 以门侧云雾留白少量相叠 + 左右出血消化，门体互不遮挡（批次裁定的布局适配方式）。
+        // R6：四组 y 各 +21，为页头行距让位（Refresh 底 148 与 forge 门顶 186 净距 38）；
+        // 行间 gap 与底部留白基本不变。
         static readonly float[][] PortalRects =
         {
-            new[] { -8f, 165f, 362f, 340f },   // forge  玄铁
-            new[] { 347f, 160f, 373f, 345f },  // gems   灵玉
-            new[] { -20f, 581f, 372f, 359f },  // insight 悟道点
-            new[] { 331f, 573f, 389f, 367f },  // spirit 修为/突破石
+            new[] { -8f, 186f, 362f, 340f },   // forge  玄铁
+            new[] { 347f, 181f, 373f, 345f },  // gems   灵玉
+            new[] { -20f, 602f, 372f, 359f },  // insight 悟道点
+            new[] { 331f, 594f, 389f, 367f },  // spirit 修为/突破石
         };
 
         static readonly string[] PortalKeys = { "dungeon-portal-forge", "dungeon-portal-gems", "dungeon-portal-insight", "dungeon-portal-spirit" };
@@ -77,9 +79,11 @@ namespace Gxdl.EditorTools
             // R5：删除页头深色板硬切（原 Heading backing 横贯盖花枝立绘），标题组改深色描边直排。
             GoldButtonPrefabSource.Create(builder.Root, "Back", 18f, 20f, 124f, 52f, "返回", 24);
 
-            Outline(builder.TextNode("", "Title", 170f, 14f, 390f, 60f, "资源秘境", 40, ScreenPrefabKit.Gold));
-            Outline(builder.TextNode("", "Subtitle", 65f, 80f, 590f, 34f, "每类每日3次收益 · 首通后可速通", 24, ScreenPrefabKit.Cream));
-            Outline(builder.TextNode("", "Refresh", 185f, 118f, 350f, 26f, "北京时间零点刷新", 18, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter));
+            // R6：页头三行拉开行距（Title 12..66 / Subtitle 78..110 / Refresh 124..148），
+            // 修复 Subtitle 与 Refresh 净距仅 4px 低分辨率糊叠影，Refresh 底与门体顶相贴。
+            Outline(builder.TextNode("", "Title", 170f, 12f, 390f, 54f, "资源秘境", 40, ScreenPrefabKit.Gold));
+            Outline(builder.TextNode("", "Subtitle", 65f, 78f, 590f, 32f, "每类每日3次收益 · 首通后可速通", 24, ScreenPrefabKit.Cream));
+            Outline(builder.TextNode("", "Refresh", 185f, 124f, 350f, 24f, "北京时间零点刷新", 18, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter));
         }
 
         /// <summary>浅色山水背景上的文字可读性描边（深青 65% 1.5px）。</summary>
@@ -106,24 +110,15 @@ namespace Gxdl.EditorTools
                 var portalSprite = Skin(PortalKeys[i]);
                 if (portalSprite != null) portal.sprite = portalSprite;
 
-                // R5：删除门名深条与门前奖励标签深色板/灰绿占位块（横切门体、旧占位回潮），
-                // 文字改深色描边直排在门体上。
-                Outline(builder.TextNode(name, "Name", 10f, 6f, rect[2] - 20f, 42f, GuxuStageRules.DungeonNames[i], 28, ScreenPrefabKit.Gold, TextAnchor.MiddleCenter));
-
-                if (i == 3)
-                {
-                    Outline(builder.TextNode(name, "Reward A", (rect[2] - 254f) * .5f + 20f, 57f, 214f, 32f, "修为 / 突破石", 20, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter));
-                }
-                else
-                {
-                    var label = i == 0 ? "玄铁" : i == 1 ? "灵玉" : "悟道点";
-                    Outline(builder.TextNode(name, "Reward A", (rect[2] - 254f) * .5f + 20f, 57f, 214f, 32f, label, 23, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter));
-                }
-
+                // R6：删除门楣区 Name 直排与 Reward A 分支（金配金压门楣拱饰、两组字与门楣互打），
+                // 产出信息由秘境详情页头部承担，总览页门体只留美术；门名进底部状态板。
                 builder.TextNode(name, "Lock", (rect[2] - 48f) * .5f, 130f, 48f, 60f, "锁", 32, new Color(0.93f, 0.87f, 0.69f), TextAnchor.MiddleCenter);
-                builder.ImageNode(name, "State Panel", (rect[2] - 266f) * .5f, rect[3] - 72f, 266f, 64f, PanelDark);
-                builder.TextNode(name, "Progress", (rect[2] - 248f) * .5f, rect[3] - 68f, 248f, 30f, string.Empty, 21, ScreenPrefabKit.Cream);
-                builder.TextNode(name, "Attempts", (rect[2] - 248f) * .5f, rect[3] - 36f, 248f, 30f, string.Empty, 21, ScreenPrefabKit.Cream);
+                builder.ImageNode(name, "State Panel", (rect[2] - 266f) * .5f, rect[3] - 104f, 266f, 98f, PanelDark);
+                // Name 必须在 State Panel 之后创建：同层后建者 sibling 靠后，渲染在板之上。
+                // 三行均布核定：板占 [rect[3]-104, rect[3]-6] 高 98，三行各 30，四间隙各 2px。
+                Outline(builder.TextNode(name, "Name", (rect[2] - 248f) * .5f, rect[3] - 102f, 248f, 30f, GuxuStageRules.DungeonNames[i], 24, ScreenPrefabKit.Gold, TextAnchor.MiddleCenter));
+                builder.TextNode(name, "Progress", (rect[2] - 248f) * .5f, rect[3] - 70f, 248f, 30f, string.Empty, 21, ScreenPrefabKit.Cream);
+                builder.TextNode(name, "Attempts", (rect[2] - 248f) * .5f, rect[3] - 38f, 248f, 30f, string.Empty, 21, ScreenPrefabKit.Cream);
 
                 GoldButtonPrefabSource.Create(gate, "Enter", (rect[2] - 200f) * .5f, rect[3] + 4f, 200f, 50f, "进入 ›", 24);
 

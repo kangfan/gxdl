@@ -24,11 +24,11 @@ public partial class GxdlGame {
   // 顺序沿用旧页：锻造、境界、天赋、灵玉。
   hub.BindEntryCallbacks(i=>{switch(i){case 0:ShowForge();break;case 1:ShowRealmPage();break;case 2:ShowTalents();break;case 3:ShowGems();break;}});
   var entries=new GrowthHubView.EntryCell[4];
-  entries[0]=new GrowthHubView.EntryCell{Title="槽位锻造",Detail="12部位槽位锻造 · 换装继承等级",Balance="玄铁 "+Rules.Save.forgeOre,Enabled=true};
-  entries[1]=new GrowthHubView.EntryCell{Title="境界修炼",Detail="修为 "+Rules.Save.exp+" / "+Rules.ExpNeeded+" · 突破石 "+Rules.Save.breakthroughStones,Balance=Rules.Realm.displayName,Enabled=true};
+  entries[0]=new GrowthHubView.EntryCell{Title="槽位锻造",Detail="12部位槽位锻造\n换装继承等级",Balance="玄铁 "+Rules.Save.forgeOre,Enabled=true};
+  entries[1]=new GrowthHubView.EntryCell{Title="境界修炼",Detail="修为 "+Rules.Save.exp+" / "+Rules.ExpNeeded+"\n突破石 "+Rules.Save.breakthroughStones,Balance=Rules.Realm.displayName,Enabled=true};
   entries[2]=new GrowthHubView.EntryCell{Title="三系天赋",Detail="攻伐 / 御守 / 灵息 · 24节点",Balance="可用悟道点 "+Rules.Save.insight,Enabled=true};
-  entries[3]=new GrowthHubView.EntryCell{Title="灵玉镶嵌",Detail="4类灵玉 · 6级合成 · 换装继承",Balance="库存 "+Rules.Save.gemInventory.Sum()+" 枚",Enabled=true};
-  hub.Apply(new GrowthHubView.Snapshot{Entries=entries,Tokens="破封符 "+Rules.Save.peaches,Dust="灵尘 "+Rules.Save.coins,Power="基础战力 "+Rules.Attributes.Power});
+  entries[3]=new GrowthHubView.EntryCell{Title="灵玉镶嵌",Detail="4类灵玉 · 6级合成\n换装继承",Balance="库存 "+Rules.Save.gemInventory.Sum()+" 枚",Enabled=true};
+  hub.Apply(new GrowthHubView.Snapshot{Entries=entries,Tokens=Rules.Save.peaches.ToString(),Dust=Rules.Save.coins.ToString(),Power=Rules.Attributes.Power.ToString()});
   return true;
  }
  void DrawGrowthHub(){

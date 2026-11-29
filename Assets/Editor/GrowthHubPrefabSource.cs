@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System;
 using Gxdl.Modules;
 using UnityEditor;
 using UnityEngine;
@@ -6,245 +6,178 @@ using UnityEngine.UI;
 
 namespace Gxdl.EditorTools
 {
-    /// <summary>
-    /// 成长总览 prefab 生成器。
-    /// 骨架照 GuxuGrowthHub.DrawGrowthHub 的 940 x 1672 版面还原，
-    /// 四行入口的说明、余额与底部资源栏由 GrowthHubView.Apply 在运行时填入。
-    /// </summary>
     [InitializeOnLoad]
     public static class GrowthHubPrefabSource
     {
         public const string PrefabPath = "Assets/Resources/" + UiScreens.GrowthHub + ".prefab";
-        const string ArtFolder = "Game/Guxu/Expansion/UI/";
-        const string SkinPath = "Assets/Resources/Game/Guxu/Expansion/UI/";
-        const float BoardWidth = 940f;
-        const float BoardHeight = 1672f;
-        const string Board = "Growth Hub";
-
-        static readonly float[] RowY = { 380f, 631f, 882f, 1133f };
+        const string ArtRoot = "Assets/Resources/Game/Guxu/Expansion/UI/";
+        const string Content = "Growth Content";
+        static readonly Vector2 DesignSize = new Vector2(UiRootLayout.DesignWidth, UiRootLayout.DesignHeight);
         static readonly string[] RowKeys = { "Forge", "Realm", "Talents", "Gems" };
-        static readonly string[] RowTitles = { "槽位锻造", "境界修炼", "三系天赋", "灵玉镶嵌" };
-        static readonly string[] RowCardKeys = { "growth-card-forge", "growth-card-realm", "growth-card-talents", "growth-card-gems" };
+        static readonly string[] IconKeys = { "growth-forge", "growth-realm", "growth-talents", "growth-gems" };
+        static readonly Color TitleInk = new Color32(65, 39, 18, 255);
+        static readonly Color BodyInk = new Color32(60, 52, 43, 255);
+        static readonly Color JadeInk = new Color32(29, 65, 54, 255);
+        static readonly Color Cream = new Color32(255, 245, 216, 255);
+        static readonly Color Gold = new Color32(255, 223, 155, 255);
 
-        // 效果图采样
-        static readonly Color SubtitleInk = FromHex(0x28323B);
-        static readonly Color EntryTitleInk = FromHex(0x472004);
-        static readonly Color EntryDetailInk = FromHex(0x4A403F);
-        static readonly Color BtnLabelInk = FromHex(0xFDFDF6);
-        static readonly Color DungeonLabelInk = FromHex(0x8A6A3C);
-        static readonly Color FooterInk = FromHex(0xFEFEFD);
-
-        static Color FromHex(long value) => new Color(
-            ((value >> 16) & 0xFF) / 255f, ((value >> 8) & 0xFF) / 255f, (value & 0xFF) / 255f);
-
-        static Sprite Skin(string key) => AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + key + ".png");
-
-        static Image SkinImage(UiPrefabBuilder builder, string parent, string name,
-            float x, float y, float width, float height, string key, bool raycast = false)
-        {
-            var image = builder.Node(parent, name, x, y, width, height).gameObject.AddComponent<Image>();
-            image.sprite = Skin(key);
-            image.enabled = image.sprite != null;
-            image.raycastTarget = raycast;
-            return image;
-        }
-
-        static GrowthHubPrefabSource()
-        {
-            ScreenPrefabKit.Register("GrowthHub", Build);
-        }
+        static GrowthHubPrefabSource() => ScreenPrefabKit.Register("GrowthHub", Build);
 
         [MenuItem("Gxdl/UI/生成/成长总览", priority = 303)]
-        public static void Generate()
-        {
-            var path = Build();
-            if (path != null) EditorUtility.DisplayDialog("生成完成", "已生成\n" + path, "确定");
-        }
+        public static void Generate() => Build();
 
         public static string Build()
         {
-            using (var builder = new UiPrefabBuilder("GrowthHubView",
-                new Vector2(UiRootLayout.DesignWidth, UiRootLayout.DesignHeight)))
+            using (var builder = new UiPrefabBuilder("GrowthHubView", DesignSize))
             {
-                var root = builder.Root;
-                AnchorUtility.Apply(root, AnchorPreset.Stretch, Vector2.zero, Vector2.zero);
-                ScreenPrefabKit.AddRootComponents(root);
-
+                AnchorUtility.Apply(builder.Root, AnchorPreset.Stretch, Vector2.zero, Vector2.zero);
+                ScreenPrefabKit.AddRootComponents(builder.Root);
                 var backing = builder.AnchoredNode("", "Backing", AnchorPreset.Stretch, Vector2.zero)
                     .gameObject.AddComponent<Image>();
-                backing.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "ui-bg-fullscreen.png");
+                backing.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtRoot + "ui-bg-fullscreen.png");
                 backing.raycastTarget = false;
                 backing.gameObject.AddComponent<UiViewportBackground>();
-
-                // 940 x 1672 的旧版底板按 750 宽等比缩放，避免在 prefab 根尺寸下溢出错位。
-                var frame = builder.Node("", "Board Frame", 0f, 0f, BoardWidth, BoardHeight);
-                frame.localScale = Vector3.one * (UiRootLayout.DesignWidth / BoardWidth);
-
-                builder.Node("Board Frame", Board, 0f, 0f, BoardWidth, BoardHeight);
-
-                BuildHeader(builder);
-                BuildEntries(builder);
-                BuildBottom(builder);
-
-                var path = builder.Save(PrefabPath);
-                AssetDatabase.SaveAssets();
-                if (path != null) Bind(path);
-                return path;
+                BuildContent(builder);
+                Bind(builder.Root.gameObject);
+                return builder.Save(PrefabPath);
             }
         }
 
-        static void BuildHeader(UiPrefabBuilder builder)
+        [MenuItem("Gxdl/UI/Upgrade Growth Hub Skin")]
+        public static void UpgradeSkin()
         {
-            var p = "Board Frame/" + Board;
-            GoldButtonPrefabSource.Create(builder.Root.Find(p), "Back", 46f, 29f, 205f, 66f, "返回", 30);
-            builder.TextNode(p, "Subtitle", 284f, 95f, 420f, 34f,
-                "装备、境界、天赋、灵玉共同决定战斗表现", 24, SubtitleInk);
-        }
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Stop Play before upgrading Growth Hub.");
+            var stage = UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage();
+            if (stage != null && stage.assetPath == PrefabPath)
+                throw new InvalidOperationException("Save and close the Growth Hub prefab stage first.");
 
-        static void BuildEntries(UiPrefabBuilder builder)
-        {
-            var p = "Board Frame/" + Board;
-            for (var i = 0; i < RowY.Length; i++)
+            using (var builder = new UiPrefabBuilder("Growth Hub Source", DesignSize))
             {
-                var y = RowY[i];
-                var row = "Entry " + RowKeys[i];
-                builder.Node(p, row, 50f, y, 777f, 205f);
-                var rowPath = p + "/" + row;
-
-                SkinImage(builder, rowPath, "Card", 0f, 0f, 777f, 205f, RowCardKeys[i]);
-
-                builder.TextNode(rowPath, "Title", 290f, 42f, 240f, 50f, RowTitles[i], 34, EntryTitleInk);
-                builder.TextNode(rowPath, "Detail", 290f, 100f, 340f, 38f, string.Empty, 24, EntryDetailInk);
-                builder.TextNode(rowPath, "Balance", 290f, 142f, 340f, 40f, string.Empty, 26, EntryDetailInk);
-
-                // 按钮底板先建，文字后建，避免“修习”被底板遮住。
-                var hit = SkinImage(builder, rowPath, "Hit", 636f, 76f, 123f, 66f, "growth-btn-blue", true);
-                hit.gameObject.AddComponent<Button>().targetGraphic = hit;
-                builder.TextNode(rowPath, "Action", 636f, 86f, 123f, 48f, "修习", 26, BtnLabelInk,
-                    TextAnchor.MiddleCenter);
+                BuildContent(builder);
+                var contents = PrefabUtility.LoadPrefabContents(PrefabPath);
+                try
+                {
+                    foreach (string name in new[] { "Board Frame", Content })
+                    {
+                        var old = contents.transform.Find(name);
+                        if (old != null) UnityEngine.Object.DestroyImmediate(old.gameObject);
+                    }
+                    var content = UnityEngine.Object.Instantiate(builder.Root.Find(Content), contents.transform, false);
+                    content.name = Content;
+                    Bind(contents);
+                    if (PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath) == null)
+                        throw new InvalidOperationException("Could not save the Growth Hub prefab.");
+                }
+                finally { PrefabUtility.UnloadPrefabContents(contents); }
             }
         }
 
-        static void BuildBottom(UiPrefabBuilder builder)
+        static void BuildContent(UiPrefabBuilder builder)
         {
-            var p = "Board Frame/" + Board;
-            var bottom = p + "/Bottom";
-            builder.Node(p, "Bottom", 0f, 0f, 0f, 0f);
+            builder.Node("", Content, 0, 0, DesignSize.x, DesignSize.y);
+            Art(builder, Content, "Title Banner", 169, 22, 382, 78, "growth-title");
+            builder.TextNode(Content + "/Title Banner", "Title", 61, 6, 260, 66, "修 行", 41, Cream, TextAnchor.MiddleCenter);
+            BuildButton(builder, Content, "Back", 24, 14, 138, 88, 56, "growth-button-jade", "返回", Cream, 27);
+            for (int i = 0; i < RowKeys.Length; i++) BuildEntry(builder, i);
 
-            var dungeons = SkinImage(builder, bottom, "Dungeons", 96f, 1364f, 355f, 82f, "growth-btn-gold-off", true);
-            dungeons.gameObject.AddComponent<Button>().targetGraphic = dungeons;
-            builder.TextNode(bottom, "Dungeons Label", 96f, 1379f, 355f, 52f, "前往资源秘境", 28, DungeonLabelInk,
-                TextAnchor.MiddleCenter);
+            var bottom = Content + "/Bottom";
+            builder.Node(Content, "Bottom", 24, 959, 672, 263);
+            BuildButton(builder, bottom, "Dungeons", 0, 0, 326, 92, 74, "growth-nav-gold", "前往资源秘境", TitleInk, 29);
+            BuildButton(builder, bottom, "Loadout", 346, 0, 326, 92, 74, "growth-nav-jade", "战前技能", Cream, 29);
 
-            var loadout = SkinImage(builder, bottom, "Loadout", 501f, 1362f, 301f, 79f, "growth-btn-blue-wide", true);
-            loadout.gameObject.AddComponent<Button>().targetGraphic = loadout;
-            builder.TextNode(bottom, "Loadout Label", 501f, 1377f, 301f, 50f, "战前技能", 30, BtnLabelInk,
-                TextAnchor.MiddleCenter);
-
-            builder.TextNode(bottom, "Tokens", 84f, 1590f, 175f, 44f, string.Empty, 26, FooterInk);
-            builder.TextNode(bottom, "Dust", 347f, 1590f, 121f, 44f, string.Empty, 26, FooterInk);
-            builder.TextNode(bottom, "Power", 585f, 1590f, 184f, 44f, string.Empty, 26, FooterInk);
+            Art(builder, bottom, "Resources", 0, 112, 672, 116, "growth-resource-bar", false);
+            var resources = bottom + "/Resources";
+            BuildResource(builder, resources, "Tokens", "破封符", "growth-resource-seal", 0);
+            BuildResource(builder, resources, "Dust", "灵尘", "growth-resource-dust", 232);
+            BuildResource(builder, resources, "Power", "基础战力", "growth-resource-power", 448);
         }
 
-        static readonly Color PaleGoldTint = new Color(1f, 0.89f, 0.62f);
+        static void BuildEntry(UiPrefabBuilder builder, int index)
+        {
+            var name = "Entry " + RowKeys[index];
+            var path = Content + "/" + name;
+            builder.Node(Content, name, 24, 150 + index * 200, 672, 183);
+            Art(builder, path, "Card", 0, 0, 672, 183, "growth-card", false);
+            Art(builder, path, "Icon", 24, 20, 143, 143, IconKeys[index]);
+            Art(builder, path, "Status Plate", 179, 130, 305, 39, "growth-status", false);
+            builder.TextNode(path, "Title", 188, 13, 323, 46, "", 33, TitleInk, TextAnchor.MiddleLeft);
+            var detail = builder.TextNode(path, "Detail", 188, 57, 312, 67, "", 24, BodyInk, TextAnchor.MiddleLeft);
+            detail.lineSpacing = 1.08f;
+            BestFit(builder.TextNode(path, "Balance", 198, 129, 265, 41, "", 23, JadeInk, TextAnchor.MiddleLeft), 19);
+            BuildButton(builder, path, "Hit", 507, 47, 148, 88, 61, "growth-button-jade", "修习", Cream, 27);
+        }
 
-        static Color PaleGold() => new Color(0.16f, 0.13f, 0.09f);
+        static void BuildResource(UiPrefabBuilder builder, string path, string name, string heading, string icon, float x)
+        {
+            Art(builder, path, name + " Icon", x + 20, 26, 58, 65, icon);
+            builder.TextNode(path, name + " Heading", x + 78, 17, 128, 38, heading, 24, Cream, TextAnchor.MiddleLeft);
+            BestFit(builder.TextNode(path, name, x + 78, 53, 128, 43, "", 29, Gold, TextAnchor.MiddleLeft), 19);
+        }
 
-        static RectTransform TextButton(UiPrefabBuilder builder, string parent, string name,
-            float x, float y, float width, float height, string label, float r, float g, float b)
+        static void BestFit(Text text, int minimum)
+        {
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = minimum;
+            text.resizeTextMaxSize = text.fontSize;
+        }
+
+        static Image Art(UiPrefabBuilder builder, string parent, string name, float x, float y,
+            float width, float height, string key, bool keepAspect = true)
+        {
+            var image = builder.CenteredNode(parent, name, x + width * .5f, y + height * .5f, width, height)
+                .gameObject.AddComponent<Image>();
+            image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtRoot + "GrowthHubRedesign/" + key + ".png")
+                ?? throw new InvalidOperationException("Missing Growth Hub sprite: " + key);
+            image.preserveAspect = keepAspect;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        static void BuildButton(UiPrefabBuilder builder, string parent, string name, float x, float y,
+            float width, float height, float artHeight, string key, string label, Color ink, int fontSize)
         {
             var rect = builder.Node(parent, name, x, y, width, height);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = new Color(r, g, b, 0.94f);
-            image.raycastTarget = true;
-            rect.gameObject.AddComponent<Button>().targetGraphic = image;
-            if (!string.IsNullOrEmpty(label))
-            {
-                builder.TextNode(parent + "/" + name, "Label", 0f, 0f, width, height, label, 26,
-                    ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
-            }
-
-            return rect;
+            rect.gameObject.AddComponent<UiRaycast>();
+            var path = parent + "/" + name;
+            var art = Art(builder, path, "Art", 0, (height - artHeight) * .5f, width, artHeight, key);
+            rect.gameObject.AddComponent<Button>().targetGraphic = art;
+            var text = builder.TextNode(path, "Label", 0, 0, width, height, label, fontSize, ink, TextAnchor.MiddleCenter);
+            var labelRect = text.rectTransform;
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
         }
 
-        static Sprite Load(string key)
+        static void Bind(GameObject root)
         {
-            var path = key.StartsWith("Game/") ? key : ArtFolder + key;
-            var texture = Resources.Load<Texture2D>(path);
-            if (texture == null) return null;
-            return Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+            var view = root.GetComponent<GrowthHubView>() ?? root.AddComponent<GrowthHubView>();
+            var serialized = new SerializedObject(view);
+            Set<Button>(serialized, root, "backButton", Content + "/Back");
+            Set<Button>(serialized, root, "dungeonsButton", Content + "/Bottom/Dungeons");
+            Set<Button>(serialized, root, "loadoutButton", Content + "/Bottom/Loadout");
+            Set<Text>(serialized, root, "tokensText", Content + "/Bottom/Resources/Tokens");
+            Set<Text>(serialized, root, "dustText", Content + "/Bottom/Resources/Dust");
+            Set<Text>(serialized, root, "powerText", Content + "/Bottom/Resources/Power");
+            BindEntries<Button>(serialized, root, "entryButtons", "Hit");
+            BindEntries<Text>(serialized, root, "entryTitles", "Title");
+            BindEntries<Text>(serialized, root, "entryDetails", "Detail");
+            BindEntries<Text>(serialized, root, "entryBalances", "Balance");
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void Bind(string prefabPath)
+        static void Set<T>(SerializedObject serialized, GameObject root, string field, string path) where T : Component =>
+            serialized.FindProperty(field).objectReferenceValue = Required<T>(root, path);
+
+        static void BindEntries<T>(SerializedObject serialized, GameObject root, string field, string childName) where T : Component
         {
-            var contents = PrefabUtility.LoadPrefabContents(prefabPath);
-            if (contents == null) return;
-            try
-            {
-                var view = contents.GetComponent<GrowthHubView>();
-                if (view == null) view = contents.AddComponent<GrowthHubView>();
-
-                var so = new SerializedObject(view);
-                var board = "Board Frame/" + Board;
-                Set(so, "backButton", Component<Button>(contents, board + "/Back"));
-                Set(so, "dungeonsButton", Component<Button>(contents, board + "/Bottom/Dungeons"));
-                Set(so, "loadoutButton", Component<Button>(contents, board + "/Bottom/Loadout"));
-                Set(so, "tokensText", Text(contents, board + "/Bottom/Tokens"));
-                Set(so, "dustText", Text(contents, board + "/Bottom/Dust"));
-                Set(so, "powerText", Text(contents, board + "/Bottom/Power"));
-
-                var buttons = new List<Button>();
-                var titles = new List<Text>();
-                var details = new List<Text>();
-                var balances = new List<Text>();
-                for (var i = 0; i < RowKeys.Length; i++)
-                {
-                    var row = board + "/Entry " + RowKeys[i];
-                    buttons.Add(Component<Button>(contents, row + "/Hit"));
-                    titles.Add(Text(contents, row + "/Title"));
-                    details.Add(Text(contents, row + "/Detail"));
-                    balances.Add(Text(contents, row + "/Balance"));
-                }
-
-                SetArray(so, "entryButtons", buttons);
-                SetArray(so, "entryTitles", titles);
-                SetArray(so, "entryDetails", details);
-                SetArray(so, "entryBalances", balances);
-                so.ApplyModifiedPropertiesWithoutUndo();
-
-                PrefabUtility.SaveAsPrefabAsset(contents, prefabPath);
-                AssetDatabase.SaveAssets();
-                Debug.Log("[GrowthHub] 已生成并绑定 " + prefabPath);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(contents);
-            }
+            var array = serialized.FindProperty(field);
+            array.arraySize = RowKeys.Length;
+            for (int i = 0; i < RowKeys.Length; i++)
+                array.GetArrayElementAtIndex(i).objectReferenceValue = Required<T>(root, Content + "/Entry " + RowKeys[i] + "/" + childName);
         }
 
-        static Transform Find(GameObject root, string path) => root.transform.Find(path);
-
-        static T Component<T>(GameObject root, string path) where T : Component
-        {
-            var node = Find(root, path);
-            return node != null ? node.GetComponent<T>() : null;
-        }
-
-        static Text Text(GameObject root, string path) => Component<Text>(root, path);
-
-        static void Set(SerializedObject so, string field, Object value)
-        {
-            var property = so.FindProperty(field);
-            if (property == null || value == null) return;
-            property.objectReferenceValue = value;
-        }
-
-        static void SetArray<T>(SerializedObject so, string field, List<T> values) where T : Object
-        {
-            var property = so.FindProperty(field);
-            if (property == null) return;
-            property.arraySize = values.Count;
-            for (var i = 0; i < values.Count; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
-        }
+        static T Required<T>(GameObject root, string path) where T : Component =>
+            root.transform.Find(path)?.GetComponent<T>() ?? throw new InvalidOperationException("Unbound Growth Hub component: " + path);
     }
 }

@@ -18,6 +18,7 @@ namespace Gxdl.Modules
         [SerializeField] Text[] goodNames;
         [SerializeField] Text[] goodDescs;
         [SerializeField] Text[] goodPrices;
+        [SerializeField] Text[] buyLabels;
         [SerializeField] Button[] buyButtons;
 
         public Button Back => backButton;
@@ -40,12 +41,13 @@ namespace Gxdl.Modules
             public string Desc;
             public string Icon;
             public int Price;
+            public int Quantity;
             public bool Affordable;
         }
 
         public void Apply(int coins, GoodCell[] goods)
         {
-            if (coinText != null) coinText.text = coins.ToString();
+            if (coinText != null) coinText.text = coins.ToString("N0");
             if (goods == null) return;
             for (var i = 0; i < goods.Length; i++)
             {
@@ -54,9 +56,12 @@ namespace Gxdl.Modules
                 {
                     goodIcons[i].sprite = GuxuItemIcons.Get(cell.Icon);
                 }
-                if (goodNames != null && i < goodNames.Length && goodNames[i] != null) goodNames[i].text = cell.Name;
+                if (goodNames != null && i < goodNames.Length && goodNames[i] != null)
+                    goodNames[i].text = cell.Name + " ×" + cell.Quantity;
                 if (goodDescs != null && i < goodDescs.Length && goodDescs[i] != null) goodDescs[i].text = cell.Desc;
                 if (goodPrices != null && i < goodPrices.Length && goodPrices[i] != null) goodPrices[i].text = cell.Price + " 灵尘";
+                if (buyLabels != null && i < buyLabels.Length && buyLabels[i] != null)
+                    buyLabels[i].text = cell.Affordable ? "购买" : "灵尘不足";
                 if (buyButtons != null && i < buyButtons.Length && buyButtons[i] != null)
                 {
                     buyButtons[i].interactable = cell.Affordable;

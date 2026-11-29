@@ -693,3 +693,19 @@ WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快�
 - 设计师独立：实际raycast指针改名/搜索申请/接受、12汉字显示、r2世界/私聊150ms发送与对方接收通过；720×1280/720×1600正常朝向截图通过。错误方向截图与旧尺寸辅助函数435×774采样不纳最终视觉证据。
 - 恢复：最终19:55:08原存档/偏好/GameView/测试开关恢复，4/4既有存档SHA独立匹配，编辑器停止且场景clean。所有本轮Node进程退出记录随DELIVERY归档。
 - 证据：Reference/ClientServerIntegration20261127/DELIVERY.md、EXPERIENCE-FINAL.md、DEVELOPMENT-DELIVERY.md、run-20261127-194900/client-tests.txt、designer-r2。登录、部署、打包/真机、真实供应商认证均未处理；普通高级预览沿原登录，社交复跑走文档明确的体验账号菜单/本机服务。
+
+## GROWTH-HUB-REDESIGN-20261129：修行总览优化
+
+- 状态 delivered，范围为编辑器。设计与独立体验由 /root/growth_hub_redesign 负责，开发与技术自测由 /root/growth_hub_redesign/growth_implementation 负责，美术由其下 growth_art 实际生成。构建未申请。
+- 范围为 GrowthHubView 及其绑定和生成器，解决首屏留白、卡中文字越界、按钮与资源层级及小屏阅读。四项养成、三项底栏数据和现有导航沿用真实规则。
+- 验收和原图哈希见 Reference/GrowthHubRedesign20261129-r01/DESIGN-AND-ACCEPTANCE.md。资源批次为 ResourceCache/GrowthHubRedesign20261129-r01。
+- 交付：指定双参考概念及无字透明图集，14 片已导入。首卡前收紧空白，四卡按语义排版，底栏三项真实数值完整，七按钮主标签全拉伸、零偏移、居中。只替换目标视觉内容。
+- 验证：编译零错误零警告，四尺寸和十位数文本及七入口真实点击通过。独立验收含 375 宽预览、境界、秘境、主页、战前往返，原运行数据、六存档哈希、五偏好项和原修行页 Play 均恢复。证据 Reference/GrowthHubRedesign20261129-r01/DELIVERY.md。未打包或真机验证。
+
+## SHOP-REDESIGN-20261129：商城界面优化
+
+- 用户目标为优化 ShopView。本轮 delivered，范围为编辑器。设计与体验由 /root/shop_redesign 负责，接入与技术自测由 /root/shop_redesign/shop_implementation 负责，美术由其下 shop_art 实际生成。
+- 使用真实配置绑定四商品的单次奖励数量与价格，突出灵尘余额和不足提示，保留既有购买与返回行为。
+- 证据与验收见 Reference/ShopRedesign20261129-r01/DESIGN-AND-ACCEPTANCE.md，资源批次 ResourceCache/ShopRedesign20261129-r01。
+- 概念已审核，九张无字透明素材通过来源、切片和 Unity 贴图检查。隔离工程编译和四尺寸测试通过，实际购买四种商品与购买失败均通过，独立体验完成购买、返回主页、由背包兑换重入以及 375 宽预览。
+- 用户原编辑器自行退出 Play 后定向接入，Unity 自动导入新版预制体并验证五个居中按钮。原六存档和五项偏好比对匹配，保留期间正常游玩的新增文件。交付见 Reference/ShopRedesign20261129-r01/DELIVERY.md，构建未申请。

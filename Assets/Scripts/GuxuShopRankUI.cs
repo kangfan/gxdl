@@ -33,6 +33,7 @@ namespace Gxdl
                     Desc = good.Desc,
                     Icon = good.Icon,
                     Price = good.Price,
+                    Quantity = good.Quantity,
                     Affordable = Rules.CanBuyShopGood(i)
                 };
             }
@@ -52,7 +53,8 @@ namespace Gxdl
             Rules.Store();
             RefreshHomeBalances();
             RefreshShopPage(activeModule as Gxdl.Modules.ShopView);
-            Notify("已购买 " + GameRules.ShopGoods[index].Name);
+            var good = GameRules.ShopGoods[index];
+            Notify("已购买 " + good.Name + " ×" + good.Quantity);
         }
 
         public void ShowShop()
@@ -68,7 +70,7 @@ namespace Gxdl
                 var index = i;
                 var good = GameRules.ShopGoods[index];
                 float y = 165 + index * 110;
-                Txt(good.Name + " · " + good.Price + " 灵尘", p, 45, y, 380, 90, 27, ink);
+                Txt(good.Name + " ×" + good.Quantity + " · " + good.Price + " 灵尘", p, 45, y, 380, 90, 27, ink);
                 var buy = SealButton(good.Price + " 灵尘", p, 440, y + 10, 200, 64, () => { BuyShopItem(index); CloseModal(); });
                 if (buy) buy.interactable = Rules.CanBuyShopGood(index);
             }
