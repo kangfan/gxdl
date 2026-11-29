@@ -34,6 +34,10 @@ namespace Gxdl.EditorTools
             ScreenPrefabKit.Register("Talents", Build);
         }
 
+        // C4 控件切片化：裸色块按钮换已验收族切片（九宫格拉伸豁免）。
+        const string SkinPath = "Assets/Resources/Game/Guxu/Expansion/UI/";
+        static Sprite Skin(string key) => AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + key + ".png");
+
         [MenuItem("Gxdl/UI/生成/天赋树", priority = 304)]
         public static void Generate()
         {
@@ -53,7 +57,8 @@ namespace Gxdl.EditorTools
                 var backdrop = builder.ImageNode("", "Backdrop", 0f, 0f,
                     UiRootLayout.DesignWidth, UiRootLayout.DesignHeight, new Color(0.02f, 0.06f, 0.08f));
                 backdrop.raycastTarget = false;
-                var environment = Load("talent-environment");
+                backdrop.gameObject.AddComponent<UiViewportBackground>();
+                var environment = Skin("talent-environment");
                 if (environment != null)
                 {
                     backdrop.sprite = environment;
@@ -74,7 +79,7 @@ namespace Gxdl.EditorTools
 
         static void BuildHeader(UiPrefabBuilder builder)
         {
-            var back = SealButton(builder, "", "Talent Back", 16f, 24f, 174f, 52f, "‹ 返回修行", 24);
+            var back = SealButton(builder, "", "Talent Back", 16f, 24f, 174f, 52f, "返回", 24);
             back.name = "Talent Back";
 
             var titleBacking = builder.ImageNode("", "Talent Title Backing", 232f, 16f, 486f, 68f,
@@ -90,7 +95,7 @@ namespace Gxdl.EditorTools
 
         static void BuildTabs(UiPrefabBuilder builder)
         {
-            var tabs = builder.Node("", "Talent Branches", 27f, 160f, 750f, 52f);
+            var tabs = builder.Node("", "Talent Branches", 22f, 160f, 720f, 52f);
             tabs.name = "Talent Branches";
 
             for (var i = 0; i < Branches.Length; i++)
@@ -110,19 +115,19 @@ namespace Gxdl.EditorTools
         {
             // 天赋星座区固定高度；三系页并排，切换系别只做整体平移。
             var map = builder.AnchoredNode("", "Talent Constellation", AnchorPreset.StretchBottom,
-                new Vector2(750f, 669f), Vector2.zero);
+                new Vector2(720f, 669f), Vector2.zero);
             map.pivot = new Vector2(0.5f, 0f);
             var mask = map.gameObject.AddComponent<Image>();
             mask.color = Color.clear;
             mask.raycastTarget = false;
             map.gameObject.AddComponent<RectMask2D>();
 
-            var content = builder.Node("Talent Constellation", "Map Content", 0f, 0f, 750f, 669f);
+            var content = builder.Node("Talent Constellation", "Map Content", 0f, 0f, 720f, 669f);
 
             for (var branch = 0; branch < Branches.Length; branch++)
             {
                 var page = builder.Node("Talent Constellation/Map Content", "Branch " + branch,
-                    branch * 750f, 0f, 750f, 669f);
+                    branch * 720f, 0f, 720f, 669f);
                 page.gameObject.SetActive(branch == 0);
 
                 for (var index = 0; index < NodePoints.Length; index++)
@@ -139,6 +144,7 @@ namespace Gxdl.EditorTools
         {
             var parent = "Talent Constellation/Map Content/" + pageName;
             var point = NodePoints[index];
+            point.x -= 15f; // 720 宽口径：星座点整体左移保持居中
             // 旧实现以中心定位且给出 270 x 126 的点击区；节点间的空白也让给可点区域。
             var path = parent + "/Node " + index;
             var button = builder.Node(parent, "Node " + index, point.x - 135f, point.y - 63f, 270f, 126f);
@@ -198,7 +204,9 @@ namespace Gxdl.EditorTools
 
             var train = builder.Node(path, "Train", 65f, 240f, 570f, 80f);
             var trainImage = train.gameObject.AddComponent<Image>();
-            trainImage.color = new Color(0.86f, 0.78f, 0.54f, 0.94f);
+            trainImage.sprite = Skin("btn-gold");
+            if (trainImage.sprite != null) trainImage.type = Image.Type.Sliced;
+            trainImage.enabled = trainImage.sprite != null;
             trainImage.raycastTarget = true;
             train.gameObject.AddComponent<Button>().targetGraphic = trainImage;
             builder.TextNode(path + "/Train", "Train Label", 0f, 0f, 570f, 80f, string.Empty, 30, UiFactory.Ink, TextAnchor.MiddleCenter);
@@ -212,7 +220,10 @@ namespace Gxdl.EditorTools
         {
             var rect = builder.Node(parent, name, x, y, width, height);
             var image = rect.gameObject.AddComponent<Image>();
-            image.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
+            // C4：裸青绿块换 map-btn-secondary 家族切片（返回/分页/副行动同族）。
+            image.sprite = Skin("map-btn-secondary");
+            if (image.sprite != null) image.type = Image.Type.Sliced;
+            image.enabled = image.sprite != null;
             image.raycastTarget = true;
             rect.gameObject.AddComponent<Button>().targetGraphic = image;
             if (!string.IsNullOrEmpty(label))

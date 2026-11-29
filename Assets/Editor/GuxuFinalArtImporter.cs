@@ -32,7 +32,56 @@ public sealed class GuxuFinalArtImporter:AssetPostprocessor {
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/ui23-"))t.maxTextureSize=assetPath.EndsWith("ui23-panel-modal.png")?512:256;
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/chapter-"))t.maxTextureSize=assetPath.EndsWith("chapter-map-segment.png")?1024:512;
   string name=Path.GetFileNameWithoutExtension(assetPath);
+  if(name.StartsWith("codex-quality-")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;
+   t.maxTextureSize=name=="codex-quality-panel"?1024:name=="codex-quality-title"||name=="codex-quality-separator"?512:256;
+  }
+  if(name=="home-bg"||name=="forge-environment"||name=="talent-environment"||name=="gem-workbench"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;}
   if(name=="ui-bg-fullscreen"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=2048;}
+  // 章节地图/秘境详情换皮（批次 chapter-dungeon-20261126 + map-20261126）：Sprite 导入 + 按用途限尺寸 + 九宫格边框。
+  // chapter-bg 在上面 chapter- 通用规则被压到 512，这里按整页底图抬高到 1024（720x1280）。
+  if(name.StartsWith("chapter-bg-")){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=1024;}
+  if(name.StartsWith("map-")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=1024;
+   if(name=="map-title-plate")t.spriteBorder=new Vector4(50,30,50,30);
+   if(name=="map-panel-detail")t.spriteBorder=new Vector4(60,60,60,60);
+   if(name=="map-btn-back")t.spriteBorder=new Vector4(30,18,30,18);
+   if(name=="map-btn-secondary")t.spriteBorder=new Vector4(30,18,30,18);
+   if(name=="map-btn-challenge")t.spriteBorder=new Vector4(40,30,40,30);
+  }
+  // 古塔/排行榜换皮（批次 tower-rank-20261126）：楼层铭牌异形切片 512、面板 1024 + 九宫格边框。
+  // 注意 tower-tier 是运行时 Texture2D 立绘，沿用上面第 64 行规则，不进本分支。
+  if(name.StartsWith("tower-floor-")){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=512;}
+  if(name.StartsWith("tower-panel-")){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=1024;
+   if(name=="tower-panel-side-list")t.spriteBorder=new Vector4(40,60,40,60);
+   // 两端卷云饰实宽约 160px，边框必须完整包住饰件，否则拉伸时切花卷云（已实拍踩坑）。
+   if(name=="tower-panel-detail-wide")t.spriteBorder=new Vector4(170,40,170,40);
+  }
+  // 古塔页 Boss 标记与选中光晕需在 prefab 生成器里持久引用，转 Sprite 导入；
+  // 运行时 GuxuUiArt.Optional 仍按 Texture2D 读取，类型变更不影响旧轨。
+  if(name=="chapter-node-boss"||name=="state-selected"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;}
+  // 批次 lockplate-20261126（P2-1 锁定态铭牌）：异形切片原比例 Sprite 导入，最大边 512 已覆盖 338x200。
+  if(name.StartsWith("chapter-node-lock-")){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=512;}
+  // 批次 batchc-20261126 C0 图集切片：prep-/reward- 新键按原生尺寸 Sprite 导入（无缩放规则），
+  // 面板/横幅/行卡设九宫格边框；prep- 通用规则(256)之上按用途抬升上限。
+  if(name.StartsWith("prep-")||name.StartsWith("reward-")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;
+   if(name=="prep-modal-panel"){t.maxTextureSize=1024;t.spriteBorder=new Vector4(60,80,60,90);}
+   else if(name=="prep-stat-bar"){t.maxTextureSize=1024;t.spriteBorder=new Vector4(60,20,60,20);}
+   else if(name=="prep-skill-card"){t.maxTextureSize=1024;t.spriteBorder=new Vector4(40,26,40,30);}
+   else if(name=="prep-skill-card-active"){t.maxTextureSize=1024;t.spriteBorder=new Vector4(40,34,40,30);}
+   else if(name=="prep-power-plate"){t.maxTextureSize=1024;t.spriteBorder=new Vector4(70,24,70,24);}
+   else if(name=="prep-chip"){t.maxTextureSize=256;t.spriteBorder=new Vector4(40,16,40,16);}
+   else if(name=="prep-btn-close"||name=="prep-toggle-on"||name=="prep-toggle-off"||name=="prep-assess-line"){t.maxTextureSize=256;}
+   else if(name.StartsWith("reward-")){t.maxTextureSize=1024;}
+   if(name=="reward-modal-panel")t.spriteBorder=new Vector4(60,80,60,90);
+   if(name=="reward-row-card"||name=="reward-row-card-claimed")t.spriteBorder=new Vector4(70,30,70,30);
+   if(name=="reward-btn-scroll")t.spriteBorder=new Vector4(80,40,80,40);
+   if(name=="reward-btn-claim")t.spriteBorder=new Vector4(80,36,80,36);
+  }
+  if(name.StartsWith("dungeon-node-")){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=512;}
+  if(name=="dungeon-btn-speed"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=256;t.spriteBorder=new Vector4(60,40,60,40);}
+  if(name=="dungeon-tab-record"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=256;t.spriteBorder=new Vector4(40,24,40,24);}
   if(name=="shop-card"||name=="shop-footer-bar"||name=="codex-panel"||name=="codex-wide-card"||name=="codex-banner"||name.StartsWith("growth-card")||name.StartsWith("ruins-ch-")||name=="ruins-nav-bar"||name=="ruins-divider"||name=="prep-card"||name=="prep-divider"||name=="prep-title"){
    if(t.maxTextureSize<1024)t.maxTextureSize=1024;
   }
@@ -51,6 +100,14 @@ public sealed class GuxuFinalArtImporter:AssetPostprocessor {
  if(name.StartsWith("residence-btn-"))t.maxTextureSize=512;
  if(name.StartsWith("relic-btn-"))t.maxTextureSize=256;
  if(name=="relic-close")t.maxTextureSize=128;
+ if(name=="close"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=128;}
+ // 结算页换皮（批次 batchc1-20261126）：面板九宫格 border 64、统计框一图四用 border 30，其余原生尺寸显示。
+ if(name=="panel-settlement"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=1024;t.spriteBorder=new Vector4(64,64,64,64);}
+ if(name=="panel-stat-frame"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=256;t.spriteBorder=new Vector4(30,30,30,30);}
+ if(name=="emblem-victory"||name=="emblem-defeat"||name=="title-result-victory"||name=="title-result-defeat"||name=="title-stage-scroll"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=1024;}
+ if(name=="title-section"||name=="bg-unlock-banner"||name=="bg-double-banner"||name=="panel-chip-advice"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=256;}
+ if(name=="btn-gold"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=256;t.spriteBorder=new Vector4(40,20,40,20);}
+ if(name=="prep-btn-gold"){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=256;t.spriteBorder=new Vector4(44,28,44,28);}
  if(name=="residence-panel"||name=="relic-modal-panel")t.maxTextureSize=1024;
  if(name=="residence-bg")t.maxTextureSize=2048;
  if(name=="residence-window"||name=="residence-plaque-title")t.maxTextureSize=512;
@@ -60,7 +117,9 @@ public sealed class GuxuFinalArtImporter:AssetPostprocessor {
  if(name=="bag-slot"||name=="bag-badge"||name=="bag-divider"||name=="gear-detail-header")t.maxTextureSize=128;
  if(name=="bag-close"||name=="gear-detail-close")t.maxTextureSize=128;
  if(name.StartsWith("bag-btn-")||name.StartsWith("gear-btn-")||name=="bag-title"||name=="bag-header"||name=="gear-detail-iconbox")t.maxTextureSize=256;
-  if(name.StartsWith("combat-")||name.StartsWith("settlement-")||name=="handbook-panel"||name.StartsWith("dungeon-portal-"))t.maxTextureSize=512;
+  if(name.StartsWith("combat-")||name.StartsWith("settlement-")||name=="handbook-panel")t.maxTextureSize=512;
+  // Portal v2（批次 batchc-20261126）：保 GUID 覆盖旧 384x384 内容，新原生 340-367 高需 Sprite 导入供 prefab 引用。
+  if(name.StartsWith("dungeon-portal-")){t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=512;}
   if(name=="combat-skill-seal"||name=="combat-bar-frame"||name.StartsWith("state-")||name=="handbook-stat-tag"||name=="handbook-residence-insert")t.maxTextureSize=256;
   // Video 帧在上面已单独设 ASTC 1024/质量 100，不再覆盖。
   if(!assetPath.StartsWith("Assets/Resources/Game/Guxu/Vfx/Actions/Video/"))ApplyBuildCompression(t);

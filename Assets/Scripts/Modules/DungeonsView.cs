@@ -16,6 +16,7 @@ namespace Gxdl.Modules
 
         [Header("四个秘境入口")]
         [SerializeField] Button[] gateButtons;
+        [SerializeField] Button[] gateEntryButtons;
         [SerializeField] Image[] gatePortals;
         [SerializeField] Text[] gateNames;
         [SerializeField] GameObject[] gateLocks;
@@ -41,6 +42,11 @@ namespace Gxdl.Modules
                 var index = i;
                 gateButtons[i].onClick.RemoveAllListeners();
                 gateButtons[i].onClick.AddListener(() => handler(index));
+                if (gateEntryButtons != null && i < gateEntryButtons.Length && gateEntryButtons[i] != null)
+                {
+                    gateEntryButtons[i].onClick.RemoveAllListeners();
+                    gateEntryButtons[i].onClick.AddListener(() => handler(index));
+                }
             }
         }
 
@@ -66,6 +72,8 @@ namespace Gxdl.Modules
             {
                 var gate = gates[i];
                 if (gateButtons[i] != null) gateButtons[i].interactable = gate.Unlocked;
+                if (gateEntryButtons != null && i < gateEntryButtons.Length && gateEntryButtons[i] != null)
+                    gateEntryButtons[i].interactable = gate.Unlocked;
 
                 if (gatePortals != null && i < gatePortals.Length && gatePortals[i] != null)
                 {

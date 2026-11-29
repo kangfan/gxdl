@@ -11,6 +11,18 @@ namespace Gxdl.Modules
     {
         public override string ModuleId => "DungeonDetailView";
 
+        /// <summary>十层节点中心坐标（内容左上原点，y 向下）。prefab 生成器与宿主锁定罩共用同一份（720 宽口径）。</summary>
+        public static readonly Vector2[] TierPoints =
+        {
+            new Vector2(195f, 1380f), new Vector2(525f, 1265f), new Vector2(195f, 1120f),
+            new Vector2(525f, 1005f), new Vector2(195f, 860f), new Vector2(525f, 745f),
+            new Vector2(195f, 600f), new Vector2(525f, 485f), new Vector2(195f, 340f),
+            new Vector2(525f, 225f)
+        };
+
+        /// <summary>路径内容总高，与生成器 ContentHeight、宿主锁定罩口径一致。</summary>
+        public const float ContentHeight = 1530f;
+
         [Header("头部")]
         [SerializeField] Button backButton;
         [SerializeField] Text nameText;
@@ -21,11 +33,18 @@ namespace Gxdl.Modules
         [SerializeField] ScrollRect scroll;
         [SerializeField] RectTransform content;
         [SerializeField] Image lockedShade;
+        [SerializeField] Image lockedShadeFade;
         [SerializeField] Button[] tierButtons;
         [SerializeField] Image[] tierPlates;
         [SerializeField] GameObject[] tierSelections;
         [SerializeField] Text[] tierNumbers;
         [SerializeField] Text[] tierStates;
+
+        [Header("换皮（chapter-dungeon-20261126）")]
+        [SerializeField] Sprite tierClearedSprite;
+        [SerializeField] Sprite tierCurrentSprite;
+        [SerializeField] Sprite tierLockedSprite;
+        [SerializeField] Image[] detailSlotIcons;
 
         [Header("底部详情")]
         [SerializeField] Text detailTitleText;
@@ -78,17 +97,36 @@ namespace Gxdl.Modules
             if (attemptsText != null) attemptsText.text = header.Attempts;
             if (historyButton != null) historyButton.gameObject.SetActive(header.ShowHistory);
 
-            // 未开层的路径整体压暗，提示玩家当前可达上限。
+            // 未开层的路径整体压暗：从内容顶部盖到最后一开层与下一层的中点（y 自顶向下）。
             if (lockedShade != null)
             {
                 lockedShade.gameObject.SetActive(header.LockBottom > 0f);
                 if (header.LockBottom > 0f)
                 {
                     var rect = lockedShade.rectTransform;
-                    rect.anchorMin = Vector2.zero;
-                    rect.anchorMax = new Vector2(1f, 0f);
+                    rect.anchorMin = new Vector2(0f, 1f);
+                    rect.anchorMax = new Vector2(1f, 1f);
+                    rect.pivot = new Vector2(0.5f, 1f);
                     rect.sizeDelta = new Vector2(0f, header.LockBottom);
                     rect.anchoredPosition = Vector2.zero;
+                }
+            }
+
+            // P2-2：锁定罩下沿挂渐变淡出带，消除横贯全页的硬切线；淡出带紧贴罩底边。
+            if (lockedShadeFade != null)
+            {
+                lockedShadeFade.gameObject.SetActive(header.LockBottom > 0f);
+                if (header.LockBottom > 0f)
+                {
+                    var fade = lockedShadeFade;
+                    if (fade.sprite == null) fade.sprite = LockedFadeSprite();
+                    fade.enabled = fade.sprite != null;
+                    var fadeRect = fade.rectTransform;
+                    fadeRect.anchorMin = new Vector2(0f, 1f);
+                    fadeRect.anchorMax = new Vector2(1f, 1f);
+                    fadeRect.pivot = new Vector2(0.5f, 1f);
+                    fadeRect.sizeDelta = new Vector2(0f, FadeHeight);
+                    fadeRect.anchoredPosition = new Vector2(0f, -header.LockBottom);
                 }
             }
 
@@ -100,36 +138,54 @@ namespace Gxdl.Modules
         {
             if (tierButtons != null && index < tierButtons.Length && tierButtons[index] != null) tierButtons[index].interactable = tier.Unlocked;
 
+            // 铭牌三态：已通关（左上烤 ✓ 徽记）、当前可挑战（金框）、锁定（锁链暗牌）。
             if (tierPlates != null && index < tierPlates.Length && tierPlates[index] != null)
             {
-                tierPlates[index].color = tier.Unlocked ? Color.white : new Color(0.63f, 0.71f, 0.72f);
+                var plate = tierPlates[index];
+                if (tier.Cleared && tierClearedSprite != null) { plate.sprite = tierClearedSprite; plate.color = Color.white; }
+                else if (tier.Unlocked && tierCurrentSprite != null) { plate.sprite = tierCurrentSprite; plate.color = Color.white; }
+                else if (tierLockedSprite != null) { plate.sprite = tierLockedSprite; plate.color = Color.white; }
             }
 
             if (tierSelections != null && index < tierSelections.Length && tierSelections[index] != null) tierSelections[index].SetActive(tier.Selected);
             if (tierNumbers != null && index < tierNumbers.Length && tierNumbers[index] != null) tierNumbers[index].text = (index + 1).ToString();
 
+            // P2-3：铭牌下横条按真实存档状态填实时字（已通关/可挑战/未解锁），不再留空横条。
+            // ✓ 与锁链已烤进铭牌，文字只作状态补充；颜色随铭牌三态配（青玉牌用墨字、锁链暗牌用米白）。
             if (tierStates != null && index < tierStates.Length && tierStates[index] != null)
             {
                 var state = tierStates[index];
-                if (tier.Cleared)
+                if (tier.Unlocked && !tier.Cleared)
                 {
                     state.gameObject.SetActive(true);
-                    state.text = "✓";
-                    state.color = new Color(1f, 0.93f, 0.65f);
+                    state.text = "可挑战";
+                    state.color = new Color(0.42f, 0.3f, 0.08f);
                 }
-                else if (!tier.Unlocked)
+                else if (tier.Cleared)
                 {
                     state.gameObject.SetActive(true);
-                    state.text = "锁";
-                    state.color = new Color(0.93f, 0.87f, 0.69f);
+                    state.text = "已通关";
+                    state.color = new Color(0.12f, 0.25f, 0.28f);
                 }
                 else
                 {
                     state.gameObject.SetActive(true);
-                    state.text = "可挑战";
-                    state.color = new Color(0.86f, 0.78f, 0.54f);
+                    state.text = "未解锁";
+                    state.color = new Color(0.82f, 0.84f, 0.8f);
                 }
             }
+        }
+
+        /// <summary>把选中/当前档位滚到视口内，长内容打开时定位到玩家可挑战的层。</summary>
+        public void Focus(int tier)
+        {
+            if (scroll == null || content == null || tier < 1 || tier > TierPoints.Length) return;
+            var viewport = scroll.viewport != null ? scroll.viewport.rect.height : 0f;
+            if (viewport <= 0f) return;
+            var limit = Mathf.Max(0f, content.rect.height - viewport);
+            scroll.StopMovement();
+            content.anchoredPosition = new Vector2(0f,
+                Mathf.Clamp(TierPoints[tier - 1].y - viewport * 0.55f, 0f, limit));
         }
 
         /// <summary>只切换选中环，供点选时局部刷新。</summary>
@@ -157,6 +213,21 @@ namespace Gxdl.Modules
                 }
             }
 
+            // 奖励图标与数值同源：IconKind 由宿主按 GuxuReward 组成算好传入，-1 表示宝石。
+            if (detailSlotIcons != null && detail.RewardIconKinds != null)
+            {
+                for (var i = 0; i < detailSlotIcons.Length; i++)
+                {
+                    if (detailSlotIcons[i] == null) continue;
+                    if (i >= detail.RewardIconKinds.Length) { detailSlotIcons[i].enabled = false; continue; }
+                    var kind = detail.RewardIconKinds[i];
+                    detailSlotIcons[i].sprite = kind < 0
+                        ? GuxuItemIcons.Gem(detail.RewardGemIndex + 1)
+                        : GuxuUiArt.BattlePrepReward(kind);
+                    detailSlotIcons[i].enabled = detailSlotIcons[i].sprite != null;
+                }
+            }
+
             if (detailSlotLabels != null)
             {
                 for (var i = 0; i < detailSlotLabels.Length; i++)
@@ -168,6 +239,37 @@ namespace Gxdl.Modules
             if (challengeText != null) challengeText.text = detail.ChallengeLabel;
             if (challengeButton != null) challengeButton.interactable = detail.CanChallenge;
             if (sweepButton != null) sweepButton.interactable = detail.CanSweep;
+        }
+
+        /// <summary>锁定罩下渐变淡出带高度（内容像素）。</summary>
+        const float FadeHeight = 130f;
+
+        static Sprite lockedFadeSprite;
+
+        /// <summary>
+        /// 运行时生成一次的垂直渐变贴图（顶部同罩色不透明、底部全透明）。
+        /// Sprite.Create 引用不入 prefab，仅运行时挂在 Locked Shade Fade 上。
+        /// </summary>
+        static Sprite LockedFadeSprite()
+        {
+            if (lockedFadeSprite != null) return lockedFadeSprite;
+            var texture = new Texture2D(4, 64, TextureFormat.RGBA32, false);
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.filterMode = FilterMode.Bilinear;
+            var pixels = new Color32[4 * 64];
+            for (var y = 0; y < 64; y++)
+            {
+                // v=0 在贴图底部：alpha 自底 0 渐升至顶 1，smoothstep 让淡出更柔和。
+                var t = y / 63f;
+                var alpha = t * t * (3f - 2f * t);
+                var pixel = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+                for (var x = 0; x < 4; x++) pixels[y * 4 + x] = pixel;
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            lockedFadeSprite = Sprite.Create(texture, new Rect(0f, 0f, 4f, 64f), new Vector2(0.5f, 0.5f), 100f);
+            return lockedFadeSprite;
         }
 
         public struct DetailHeader
@@ -190,6 +292,8 @@ namespace Gxdl.Modules
             public string Title;
             public string RewardState;
             public string[] Rewards;
+            public int[] RewardIconKinds;
+            public int RewardGemIndex;
             public string Condition;
             public string ChallengeLabel;
             public bool CanChallenge;

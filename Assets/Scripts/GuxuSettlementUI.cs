@@ -72,7 +72,7 @@ public partial class GxdlGame {
   var stage=simulation.Stage;
   // 与旧路径一致：结算页出现前收起战斗 HUD，只留场景背景。
   if(view!=null)foreach(Transform child in view)if(combatBackdrop==null||(child!=combatBackdrop.transform&&child.GetComponent<GuxuEncounterBackdrop>()==null))child.gameObject.SetActive(false);
-  var page=OpenScreen<Gxdl.Modules.SettlementView>(Gxdl.Modules.UiScreens.Settlement);
+  var page=OpenScreen<Gxdl.Modules.SettlementView>(Gxdl.Modules.UiScreens.Settlement,true);
   if(page==null)return false;
   CloseModal();
   bool finished=simulation.Won&&(stage.mode==0&&stage.id==200||stage.mode==2&&stage.difficulty==100);

@@ -13,8 +13,8 @@ public partial class GxdlGame {
  }
  void DrawForge(int slot){
   auto=false;battle=false;Clear();ExpansionScreen="forge";Rules.EnsureExpansion();forgeBackdrop=null;forgeStage=null;forgeFooter=null;fitExpandedPage=FitForgePage;FitForgePage();
-  forgeBackdrop=Art(GuxuUiArt.Optional("forge-environment"),view,0,0,750,1334,false).rectTransform;
-  SealButton("‹ 返回修行",view,15,24,174,52,ShowGrowthHub).name="返回修行";
+  forgeBackdrop=(PrefabBackground(Gxdl.Modules.UiScreens.Forge,"Background")??Art(GuxuUiArt.Optional("forge-environment"),view,0,0,750,1334,false)).rectTransform;
+  SealButton("返回",view,15,24,174,52,ShowGrowthHub).name="返回";
   Txt("槽位锻造",view,205,14,340,65,42,gold);
   Art(GuxuItemIcons.Get("resource-ore"),view,207,83,32,32);Txt("玄铁 "+Rules.Save.forgeOre,view,241,83,170,32,23,cream,TextAnchor.MiddleLeft).name="Forge Ore Balance";
   Art(GuxuItemIcons.Get("resource-dust"),view,420,83,32,32);Txt("灵尘 "+Rules.Save.coins,view,457,83,230,32,23,cream,TextAnchor.MiddleLeft).name="Forge Dust Balance";

@@ -13,6 +13,8 @@ public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
  public string Message {get;private set;}="请选择登录方式";
  public string SaveScope {get;private set;}="";
  public string DisplayName {get;private set;}="";
+ public string ServerUserId {get;private set;}="";
+ public int SessionVersion=>lifetime;
  public bool IsBusy {get;private set;}
 
  public bool CanPlay=>gate.CanPlay&&!checkingSession;
@@ -45,13 +47,13 @@ public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
  async Task EnsureSdk(){
   RequireConsent();var error=Config.Validate(false);if(error!=null)throw new GuxuAccountException("登录服务暂未开放，请稍后再试");
 #if UNITY_EDITOR
-  throw new GuxuAccountException("实名认证需在 Android 真机验证，编辑器仅预览登录界面");
+  throw new GuxuAccountException("实名认证需在安卓真机验证，编辑器仅预览登录界面");
 #else
-  if(Application.platform!=RuntimePlatform.Android)throw new GuxuAccountException("当前版本的账号认证仅支持 Android");
+  if(Application.platform!=RuntimePlatform.Android)throw new GuxuAccountException("当前版本的账号认证仅支持安卓设备");
   if(sdkReady)return;
   initialization=new TaskCompletionSource<bool>();initCallbackRegistered=true;TapTapSDK.AddInitCallback(this);
   try{
-   TapTapSDK.Init(new TapTapSdkOptions{clientId=Config.clientId,clientToken=Config.clientToken,region=TapTapRegionType.CN,screenOrientation=0,enableLog=false},
+   TapTapSDK.Init(new TapTapSdkOptions{clientId=Config.clientId,clientToken=Config.clientToken,region=TapTapRegionType.CN,preferredLanguage=TapTapLanguageType.zh_Hans,screenOrientation=0,enableLog=false},
     new TapTapSdkBaseOptions[]{new TapTapComplianceOption{showSwitchAccount=true,useAgeRange=false}});
    if(await Task.WhenAny(initialization.Task,Task.Delay(30000))!=initialization.Task)throw new GuxuAccountException("登录服务初始化超时，请重试");
    await initialization.Task;
@@ -66,21 +68,22 @@ public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
 #if UNITY_EDITOR
  public void LoginEditorPreview(){
   if(IsBusy||ending||CanPlay||CanCertify)return;
-  playerId="editor:tap-preview";DisplayName="编辑器测试玩家";
-  SaveScope=GuxuAccountConfig.Hash(playerId);phoneToken=null;
+  const string profile="high";
+  playerId=GuxuExperienceAccounts.Identity(profile);DisplayName=GuxuExperienceAccounts.Label(profile);
+  SaveScope=GuxuExperienceAccounts.Scope(profile);phoneToken=null;
   gate.Begin();gate.Receive(500);Notify("测试登录成功");
  }
 #endif
  public async void LoginTap(){
   if(GuxuPhoneTestLogin.Enabled){Notify("此测试包请使用指定手机号和测试验证码登录");return;}
-  if(IsBusy||ending||CanPlay||CanCertify)return;IsBusy=true;int attempt=lifetime;Notify("正在连接 TapTap……");
+  if(IsBusy||ending||CanPlay||CanCertify)return;IsBusy=true;int attempt=lifetime;Notify("正在连接登录平台……");
   try{
    await EnsureSdk();if(!this||attempt!=lifetime)return;
    var account=await TapTapLogin.Instance.GetCurrentTapAccount();
    if(account==null)account=await TapTapLogin.Instance.LoginWithScopes(new[]{TapTapLogin.TAP_LOGIN_SCOPE_BASIC_INFO});
    if(!this||attempt!=lifetime)return;
    if(account==null||string.IsNullOrWhiteSpace(account.openId))throw new GuxuAccountException("未获取到有效账号，请重试");
-   playerId=account.openId;DisplayName="TapTap 玩家";phoneToken=null;
+   playerId=account.openId;DisplayName="平台玩家";phoneToken=null;
    SaveScope=GuxuAccountConfig.Hash("tap:"+Config.clientId+":"+playerId);StartCertification();
   }catch(TaskCanceledException){if(this&&attempt==lifetime){IsBusy=false;Notify("已取消登录");}}
   catch(Exception error){Fail(error,attempt);}
@@ -125,7 +128,7 @@ public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
    var reply=await GuxuPhoneApi.Request(Config.phoneApiBaseUrl,"sms/login",new{phone,code,challengeId});
    if(!this||attempt!=lifetime)return;
    if(!Guid.TryParse(reply.userId,out _)||string.IsNullOrEmpty(reply.accessToken)||!System.Text.RegularExpressions.Regex.IsMatch(reply.accessToken,@"\A[A-Za-z0-9_-]{43}\z")||reply.expiresInSeconds<=0||reply.expiresInSeconds>86400)throw new GuxuAccountException("账号服务返回异常，请重试");
-   TapTapLogin.Instance.Logout();phoneToken=reply.accessToken;sessionExpiresAt=Time.realtimeSinceStartupAsDouble+reply.expiresInSeconds;
+   TapTapLogin.Instance.Logout();ServerUserId=reply.userId;phoneToken=reply.accessToken;sessionExpiresAt=Time.realtimeSinceStartupAsDouble+reply.expiresInSeconds;
    playerId="phone:"+reply.userId;DisplayName=phone.Substring(0,3)+"****"+phone.Substring(7);challengeId=null;challengePhone=null;
    SaveScope=GuxuAccountConfig.Hash("phone:"+Config.phoneApiBaseUrl.TrimEnd('/')+":"+reply.userId);StartCertification();
   }catch(Exception error){Fail(error,attempt);}
@@ -154,7 +157,7 @@ public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
   hasComplianceSession=false;
  }
  async void RevokePhone(string token){try{await GuxuPhoneApi.Request(Config.phoneApiBaseUrl,"logout",new{},token);}catch{Debug.LogWarning("[Accounts] Remote logout unavailable; local credential cleared.");}}
- void ClearIdentity(){lifetime++;ClearSocialIdentity();gate.Reset();checkingSession=false;playerId=null;phoneToken=null;SaveScope="";DisplayName="";challengeId=null;challengePhone=null;}
+ void ClearIdentity(){lifetime++;ClearSocialIdentity();gate.Reset();checkingSession=false;playerId=null;phoneToken=null;ServerUserId="";SaveScope="";DisplayName="";challengeId=null;challengePhone=null;}
  void Fail(Exception error,int attempt){if(!this||attempt!=lifetime)return;IsBusy=false;gate.Reset();Notify(error is GuxuAccountException?error.Message:"登录失败，请稍后重试");Debug.LogWarning("[Accounts] Request failed: "+error.GetType().Name);}
  void Update(){
   if(gate.Certifying&&Time.realtimeSinceStartupAsDouble>=certifyDeadline){gate.Reset();IsBusy=false;Logout();}

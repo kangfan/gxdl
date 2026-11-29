@@ -21,6 +21,19 @@ namespace Gxdl.EditorTools
             ScreenPrefabKit.Register("Forge", Build);
         }
 
+        // C4 控件切片化：裸色块按钮/背景换已验收族切片（九宫格拉伸豁免）。
+        const string SkinPath = "Assets/Resources/Game/Guxu/Expansion/UI/";
+        static Sprite Skin(string key) => AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + key + ".png");
+
+        static Image SkinnedImage(RectTransform node, string key, bool sliced = false)
+        {
+            var image = node.GetComponent<Image>();
+            image.sprite = Skin(key);
+            if (image.sprite != null && sliced) image.type = Image.Type.Sliced;
+            image.enabled = image.sprite != null;
+            return image;
+        }
+
         [MenuItem("Gxdl/UI/生成/锻造", priority = 311)]
         public static void Generate()
         {
@@ -39,8 +52,10 @@ namespace Gxdl.EditorTools
 
                 var background = builder.AnchoredNode("", "Background", AnchorPreset.Stretch, Vector2.zero)
                     .gameObject.AddComponent<Image>();
-                background.color = new Color(0.015f, 0.045f, 0.065f);
+                background.sprite = Skin("forge-environment");
+                background.color = background.sprite != null ? Color.white : new Color(0.015f, 0.045f, 0.065f);
                 background.raycastTarget = false;
+                background.gameObject.AddComponent<UiViewportBackground>();
 
                 BuildHeader(builder);
                 BuildSlots(builder);
@@ -57,11 +72,12 @@ namespace Gxdl.EditorTools
         static void BuildHeader(UiPrefabBuilder builder)
         {
             var backNode = builder.AnchoredNode("", "Header Back", AnchorPreset.TopLeft, new Vector2(174f, 52f), new Vector2(15f, 24f));
-            var backImage = backNode.gameObject.AddComponent<Image>();
-            backImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
+            backNode.gameObject.AddComponent<Image>();
+            SkinnedImage(backNode, "map-btn-back", sliced: true);
+            var backImage = backNode.GetComponent<Image>();
             backImage.raycastTarget = true;
             backNode.gameObject.AddComponent<Button>().targetGraphic = backImage;
-            builder.TextNode("Header Back", "Label", 0f, 0f, 174f, 52f, "‹ 返回修行", 24, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            builder.TextNode("Header Back", "Label", 0f, 0f, 174f, 52f, "返回", 24, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
 
             builder.TextNode("", "Title", 205f, 14f, 340f, 65f, "槽位锻造", 42, ScreenPrefabKit.Gold);
 
@@ -144,16 +160,18 @@ namespace Gxdl.EditorTools
             builder.TextNode("Forge Footer/Summary", "Dust Cost", 98f, 247f, 552f, 38f, string.Empty, 24, ScreenPrefabKit.Cream);
 
             var upgrade = builder.Node("Forge Footer", "Upgrade", 65f, 344f, 402f, 88f);
-            var upgradeImage = upgrade.gameObject.AddComponent<Image>();
-            upgradeImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
+            upgrade.gameObject.AddComponent<Image>();
+            SkinnedImage(upgrade, "prep-btn-gold", sliced: true);
+            var upgradeImage = upgrade.GetComponent<Image>();
             upgradeImage.raycastTarget = true;
             upgrade.gameObject.AddComponent<Button>().targetGraphic = upgradeImage;
             builder.TextNode("Forge Footer/Upgrade", "Label", 0f, 0f, 402f, 88f, string.Empty, 28,
                 ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
 
             var getMore = builder.Node("Forge Footer", "Get More", 495f, 361f, 195f, 52f);
-            var getMoreImage = getMore.gameObject.AddComponent<Image>();
-            getMoreImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
+            getMore.gameObject.AddComponent<Image>();
+            SkinnedImage(getMore, "map-btn-secondary", sliced: true);
+            var getMoreImage = getMore.GetComponent<Image>();
             getMoreImage.raycastTarget = true;
             getMore.gameObject.AddComponent<Button>().targetGraphic = getMoreImage;
             builder.TextNode("Forge Footer/Get More", "Label", 0f, 0f, 195f, 52f, "获取玄铁", 24,

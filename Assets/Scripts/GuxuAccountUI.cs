@@ -47,11 +47,13 @@ public partial class GxdlGame {
    LoginButton("code","退出 / 切换账号",panel,55,395,550,78,accounts.Logout);
   }else{
 #if UNITY_EDITOR
-   System.Action tapAction=GuxuPhoneTestLogin.Enabled?(System.Action)accounts.LoginTap:accounts.LoginEditorPreview;
+   System.Action tapAction=accounts.LoginEditorPreview;
+   const string tapLabel="高级体验账号登录";
 #else
    System.Action tapAction=accounts.LoginTap;
+   const string tapLabel="平台账号登录";
 #endif
-   var tap=LoginButton("tap","",panel,55,155,550,103,tapAction);tap.name="Account Tap Login";tap.interactable=!accounts.IsBusy;
+   var tap=LoginButton("tap",tapLabel,panel,55,155,550,103,tapAction);tap.name="Account Tap Login";tap.interactable=!accounts.IsBusy;
    if(GuxuPhoneTestLogin.Enabled){
     var mode=Btn(experienceLogin?"体验账号密码  ·  切换手机号 ›":"手机验证码  ·  切换体验账号 ›",panel,55,264,550,42,()=>{experienceLogin=!experienceLogin;RenderAccountState();},null,Color.clear,23);
     mode.name="Account Login Mode";mode.interactable=!accounts.IsBusy;
@@ -78,9 +80,10 @@ public partial class GxdlGame {
   }
   Rect("Account Footer Shade",view,0,1030,750,304).gameObject.AddComponent<GuxuStoryShade>();
   DrawLoginNotices();
-  Txt(GuxuPhoneTestLogin.Enabled?"真机测试包 · 短信与实名验证已跳过":"实名信息由 TapTap 官方认证页面处理",view,65,1235,620,40,20,cream);
 #if UNITY_EDITOR
-  if(!GuxuPhoneTestLogin.Enabled)Txt("编辑器测试 · TapTap 按钮暂时跳过验证",view,45,1290,660,30,18,gold);
+  Txt(GuxuPhoneTestLogin.Enabled?"编辑器体验模式 · 默认高级号，可切换体验账号":"编辑器体验模式 · 默认使用高级体验账号",view,65,1235,620,40,20,cream);
+#else
+  Txt(GuxuPhoneTestLogin.Enabled?"真机测试包 · 短信与实名验证已跳过":"实名信息由登录平台的认证页面处理",view,65,1235,620,40,20,cream);
 #endif
  }
  InputField AccountInput(string name,Transform parent,float x,float y,float width,string hint,int length,bool code){
@@ -108,8 +111,8 @@ public partial class GxdlGame {
   bool primary=kind=="login";var sprite=GuxuUiArt.Optional(primary?"ui23-button-primary":"ui23-button-secondary",true);
   var image=sprite?Art(sprite,parent,x,y,width,height,false):LoginImage(kind+"-normal",parent,x,y,width,height);image.raycastTarget=true;if(sprite)image.pixelsPerUnitMultiplier=sprite.rect.height/height;
   var button=image.gameObject.AddComponent<Button>();button.targetGraphic=image;button.transition=Selectable.Transition.ColorTint;
-  button.onClick.AddListener(()=>action());string text=label.Length>0?label:kind=="tap"?"TapTap 登录":"验证并登录";
-  if(sprite||label.Length>0)Txt(text,image.transform,16,0,width-32,height,size,primary?ink:cream);return button;
+  button.onClick.AddListener(()=>action());string text=label.Length>0?label:kind=="tap"?"平台账号登录":"验证并登录";
+  if(sprite||label.Length>0||kind=="tap")Txt(text,image.transform,16,0,width-32,height,size,primary?ink:cream);return button;
  } void UpdateAccountUI(){MonitorGameEntry();if(accounts&&resendLabel&&resendButton){int remaining=accounts.ResendSeconds;resendLabel.text=remaining>0?remaining+"秒后重发":"获取验证码";resendButton.interactable=!accounts.IsBusy&&remaining==0;}}
  void DrawAccountEntry(){if(accounts&&CanPlay)SealButton("账号",view,590,165,120,45,ShowAccountPanel).name="Account Settings";}
  void ShowAccountPanel(){if(!CanPlay||busy)return;auto=false;var p=OpenModal("账号",410);

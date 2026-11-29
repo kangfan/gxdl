@@ -23,7 +23,7 @@ public partial class GxdlGame {
   var stats=PaperCard(view,"Realm Attributes",55,778,640,250);
   AttributeRow(stats,"攻击力",a.attack.ToString(),"effect-attack",44,24,265);AttributeRow(stats,"生命值",a.hp.ToString(),"effect-health",340,24,265);
   AttributeRow(stats,"防御力",a.defense.ToString(),"effect-defense",44,112,265);AttributeRow(stats,"敏捷度",a.speed.ToString(),"effect-speed",340,112,265);
-  SealButton("获取修为",view,65,1050,290,66,()=>ShowDungeon(3));SealButton("返回修行",view,395,1050,290,66,ShowGrowthHub);
+  SealButton("获取修为",view,65,1050,290,66,()=>ShowDungeon(3));SealButton("返回",view,395,1050,290,66,ShowGrowthHub);
   var adviceShade=Rect("Realm Advice Backing",view,65,1122,620,94).gameObject.AddComponent<GuxuSoftVfx>();adviceShade.raycastTarget=false;adviceShade.color=new Color(.015f,.08f,.10f,.90f);
   Txt("敏捷度决定出手顺序。",stats,40,205,560,35,23,ink);
   Txt(Rules.BreakthroughRequirement+"。",view,65,1132,620,72,24,cream).name="Realm Requirement";
@@ -39,7 +39,9 @@ public partial class GxdlGame {
   SealButton("槽位锻造",p,45,height-105,275,65,()=>{CloseModal();ShowForge(slot);},true);SealButton("灵玉镶嵌",p,360,height-105,275,65,()=>{CloseModal();ShowGems(slot);});
  }
  void TreeUpgrade(){
-  if(busy)return;auto=false;var p=OpenModal("鉴宝台升级",740);var skin=GuxuUiArt.Optional("handbook-panel",true);if(skin){var surface=p.Find("Modal Paper").GetComponent<Image>();surface.sprite=skin;surface.pixelsPerUnitMultiplier=2;var header=p.Find("Modal Header").GetComponent<RectTransform>();header.anchoredPosition=new Vector2(82,-28);header.sizeDelta=new Vector2(482,54);p.Find("Modal Separator").gameObject.SetActive(false);}
+  if(busy)return;auto=false;
+  // C2 补齐：旧 handbook-panel 皮肤覆盖撤除，回归 OpenModal 新骨架（relic-modal-panel + close.png）。
+  var p=OpenModal("鉴宝台升级",740);
   int index=Mathf.Clamp(Rules.Save.treeLevel-1,0,Rules.Config.trees.Length-1);int cost=Rules.TreeUpgradeCost;bool capped=index>=Rules.Config.trees.Length-1;
   Art(GuxuUiArt.Navigation(GuxuUiArt.Icon.Codex),p,62,111,84,84);Txt("鉴宝台 "+Rules.Save.treeLevel+" 级",p,168,114,430,43,32,ink,TextAnchor.MiddleLeft);Txt("修复鉴宝台，提升高品质遗宝的鉴出概率",p,168,163,430,40,22,ink,TextAnchor.MiddleLeft);
   var current=Rules.QualityChances(Rules.Save.treeLevel);var next=Rules.QualityChances(Rules.Save.treeLevel+1);
@@ -91,7 +93,7 @@ public partial class GxdlGame {
   var rows=EquipmentTiers.All;var result=new Gxdl.Modules.CodexView.TierRow[rows.Length];
   for(int i=0;i<rows.Length;i++){
    var row=rows[i];var preview=new Gear{slot=slot,quality=row.quality,level=row.level,lootBand=Rules.Save.gear[slot].lootBand};EquipmentTiers.Apply(preview);
-   result[i]=new Gxdl.Modules.CodexView.TierRow{Label=GuxuUiArt.TierLabel(row.quality,row.level),Attack=preview.attack.ToString(),Hp=preview.hp.ToString(),Defense=preview.defense.ToString()};
+   result[i]=new Gxdl.Modules.CodexView.TierRow{Quality=row.quality,Level=row.level,Label=GuxuUiArt.TierLabel(row.quality,row.level),Attack=preview.attack.ToString(),Hp=preview.hp.ToString(),Defense=preview.defense.ToString()};
   }
   return result;
  }

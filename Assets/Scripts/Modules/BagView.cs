@@ -17,6 +17,7 @@ namespace Gxdl.Modules
         [Header("背包面板")]
         [SerializeField] RectTransform bagPanel;
         [SerializeField] Button closeButton;
+        [SerializeField] Button exchangeButton;
 
         [Header("装备槽")]
         [SerializeField] Button[] slotButtons;
@@ -51,6 +52,8 @@ namespace Gxdl.Modules
             public string Affix;
             public string Desc;
         }
+
+        public void BindExchange(Action exchange) => Bind(exchangeButton, exchange);
 
         public bool IsDetailOpen => detailPanel != null && detailPanel.gameObject.activeSelf;
 

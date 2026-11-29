@@ -10,9 +10,7 @@ public partial class GxdlGame {
   background.name="Loading Background";background.raycastTarget=true;
   background.rectTransform.anchorMin=background.rectTransform.anchorMax=background.rectTransform.pivot=Vector2.one*.5f;
   background.rectTransform.anchoredPosition=Vector2.zero;
-  var logoTexture=Resources.Load<Texture2D>(path+"logo-clean");float logoHeight=logoTexture.height*.82f;
-  var chineseLogo=UnityEngine.Sprite.Create(logoTexture,new Rect(0,logoTexture.height-logoHeight,logoTexture.width,logoHeight),Vector2.one*.5f,100);
-  var logo=Art(chineseLogo,parent,160,65,430,162,false);logo.name="Loading Logo";
+  var logo=Art(Sprite(path+"logo-clean"),parent,160,65,430,162,false);logo.name="Loading Logo";
   var petals=new Image[12];
   for(int i=0;i<petals.Length;i++){
    float size=13+i%4*4;petals[i]=Art(Sprite(path+"petal"),parent,0,0,size,size,false);petals[i].name="Loading Petal "+i;

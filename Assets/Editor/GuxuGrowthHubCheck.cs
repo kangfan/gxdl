@@ -58,7 +58,7 @@ public static class GuxuGrowthHubCheck {
    for(int i=0;i<buttons.Length;i++){g.ShowGrowthHub();yield return new WaitForEndOfFrame();Click(buttons[i]);Require(g.ExpansionScreen==screens[i],"navigation "+buttons[i]);}
    g.ShowGrowthHub();yield return new WaitForEndOfFrame();Click("Growth Forge");yield return new WaitForEndOfFrame();
    int ore=rules.Save.forgeOre,level=rules.Save.forgeLevels[0];Click("Forge Upgrade");Require(rules.Save.forgeLevels[0]==level+1&&rules.Save.forgeOre<ore,"real forge action");
-   yield return new WaitForEndOfFrame();Click("返回修行");yield return new WaitForEndOfFrame();CheckLabels(rules);
+   yield return new WaitForEndOfFrame();Click("返回");yield return new WaitForEndOfFrame();CheckLabels(rules);
    rules.Save.exp=123;rules.Save.insight=4321;rules.Save.breakthroughStones=87;rules.Save.gemInventory[0]=7;rules.Save.gemInventory[6]=8;rules.Save.coins=123456;rules.Save.peaches=76;
    g.ShowGrowthHub();yield return new WaitForEndOfFrame();CheckLabels(rules);yield return Capture("02-updated-resources");
    g.ShowBattlePrep(GuxuStageConfig.Load().stages[0]);yield return new WaitForEndOfFrame();Click("Prep Growth");Require(g.ExpansionScreen=="growth"&&!GameObject.Find("Battle Preparation"),"battle preparation opens growth without stale modal");

@@ -48,9 +48,12 @@ public static class GuxuWorldMapCheck {
     g.Home();g.ShowWorldMap();Require(g.ExpansionScreen=="world","map opened; canPlay="+g.CanPlay+"; story="+g.IsStoryPlaying);yield return new WaitForEndOfFrame();
     Require(g.ExpansionScreen=="world","map survives first render; screen="+g.ExpansionScreen);
     Require(Label("World Progress")=="主线 "+(stage-1)+" / 200 关","live main progress");
-    Require(Label("World Tokens")=="破封符 "+(40+state),"live tokens");
-    Require(Label("World Dust")=="灵尘 "+g.Rules.Save.coins,"live dust");
-    Require(Label("World Power")=="战力 "+g.Rules.Attributes.Power,"live power");
+    var map=UnityEngine.Object.FindObjectOfType<Gxdl.Modules.WorldMapView>();
+    Require(map!=null&&new[]{"Dungeons","Tower","Tokens","Dust","Power"}.All(name=>map.transform.Find(name)==null),"removed footer stays absent");
+    g.Home();yield return new WaitForEndOfFrame();
+    var home=UnityEngine.Object.FindObjectOfType<Gxdl.Modules.HomeView>();
+    Require(home.SealTokenText.text==g.Rules.Save.peaches.ToString()&&home.SpiritStoneText.text==g.Rules.Save.coins.ToString(),"live balances agree on home");
+    g.ShowWorldMap();yield return new WaitForEndOfFrame();
     Require(UnityEngine.Object.FindObjectsOfType<Button>().Count(b=>b.name.StartsWith("Chapter ")&&b.gameObject.activeInHierarchy)==10,"10 chapter hit areas");
     for(int i=1;i<=10;i++){
      Require(FindButton("Chapter "+i).interactable==(i<=last),"chapter lock "+i);
@@ -63,10 +66,10 @@ public static class GuxuWorldMapCheck {
     Require(UnityEngine.Object.FindObjectsOfType<Button>().Count(b=>b.name.StartsWith("Stage ")&&b.gameObject.activeInHierarchy)==20,"20 stages remain accessible");
    }
    // Graphic raycasts need a rendered frame to populate the new CanvasRenderer depth.
-   g.ShowWorldMap();yield return new WaitForEndOfFrame();Click("资源秘境");Require(g.ExpansionScreen=="dungeons","resource dungeons open");
-   g.ShowWorldMap();yield return new WaitForEndOfFrame();Click("通天古塔");Require(g.ExpansionScreen=="tower","tower opens");
-   g.ShowWorldMap();yield return new WaitForEndOfFrame();Click("World Back");Require(g.ExpansionScreen=="home","back opens home");
-   File.WriteAllText(Output+"/ui-check.txt","PASS: imported world skin; 3 progress states (0/40/200 clears); all 10 chapter locks and live progress; live tokens/dust/power; actual pointer raycasts and chapter navigation; 20 stage entries; dungeon/tower/back navigation. Three 750x1334 screenshots. Original player object and story preferences restored; no fixture save written.");
+   g.Home();g.ShowDungeons();yield return new WaitForEndOfFrame();Require(g.ExpansionScreen=="dungeons","resource dungeons open");
+   g.ShowTower();yield return new WaitForEndOfFrame();Require(g.ExpansionScreen=="tower","tower opens");
+   g.ShowWorldMap();yield return new WaitForEndOfFrame();Click("Header Back");Require(g.ExpansionScreen=="home","back opens home");
+   File.WriteAllText(Output+"/ui-check.txt","PASS: imported world skin; 3 progress states (0/40/200 clears); all 10 chapter locks and live progress; removed world footer and live home balances; actual pointer raycasts and chapter navigation; 20 stage entries; dungeon/tower/back navigation. Three 750x1334 screenshots. Original player object and story preferences restored; no fixture save written.");
   }finally{
    g.Rules.Save=previous;
    if(opening<0)PlayerPrefs.DeleteKey(GxdlGame.OpeningStoryKey);else PlayerPrefs.SetInt(GxdlGame.OpeningStoryKey,opening);

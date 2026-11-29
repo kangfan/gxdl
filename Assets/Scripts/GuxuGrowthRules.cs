@@ -19,7 +19,7 @@ public partial class GameRules {
  public static void ValidateSave(SaveData s){
   if(s==null||s.version!=1||s.level<1||s.level>100||s.stage<1||s.stage>201||s.treeLevel<1||s.treeLevel>20||s.skin<0||s.skin>2||s.expansionSchema>1||s.towerFloor<1||s.towerFloor>101)throw new InvalidDataException("Unsupported save");
   if(s.peaches<0||s.coins<0||s.exp<0||s.forgeOre<0||s.insight<0||s.breakthroughStones<0)throw new InvalidDataException("Negative resource balance");
-  CheckArray(s.forgeLevels,12,30);CheckArray(s.talents,24,3);CheckArray(s.gemSlots,24,24);CheckArray(s.gemInventory,24,int.MaxValue);CheckArray(s.dungeonClears,4,10);CheckArray(s.dungeonClaims,4,3);
+  CheckArray(s.forgeLevels,12,30);CheckArray(s.talents,24,TalentMaxLevel);CheckArray(s.gemSlots,24,24);CheckArray(s.gemInventory,24,int.MaxValue);CheckArray(s.dungeonClears,4,10);CheckArray(s.dungeonClaims,4,3);
   ValidateRewardReceipts(s);
  }
  static void CheckArray(int[] array,int length,int max){if(array!=null&&(array.Length!=length||array.Any(x=>x<0||x>max)))throw new InvalidDataException("Invalid growth data");}
@@ -40,13 +40,19 @@ public partial class GameRules {
  public static string Day(DateTime utc)=>utc.ToUniversalTime().AddHours(8).ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture);
  public void RefreshDaily(DateTime utc){EnsureExpansion();string day=Day(utc);if(string.CompareOrdinal(day,Save.rewardDay)>0){Save.rewardDay=day;Array.Clear(Save.dungeonClaims,0,4);}}
  public int ForgeCost(int slot)=>5+Save.forgeLevels[slot]*3;
- public int ForgeDustCost(int slot)=>ForgeCost(slot)*5;
+ // 数值方案 20261126（P1-3 灵尘水槽）：20 级后灵尘费用 ×1.4 复利，12 槽 22→25 总耗约 5.17 万（高级号存量 21.7%），
+ // 相邻级费用比最大 1.47≤1.6；玄铁费用 ForgeCost 不动——玄铁是唯一紧资源，同步加陡会变成硬卡点。
+ public int ForgeDustCost(int slot)=>Save.forgeLevels[slot]<20?ForgeCost(slot)*5:DustCostHigh(Save.forgeLevels[slot]);
+ static int DustCostHigh(int level){int cost=325;for(int l=20;l<level;l++)cost=cost*7/5;return cost;}
  public static Stats ForgeBonus(int level)=>new Stats{attack=level*8,hp=level*60,defense=level*2};
  public bool CanForge(int slot)=>slot>=0&&slot<Save.forgeLevels.Length&&GrowthUnlocked(0)&&Save.forgeLevels[slot]<ForgeLimit&&Save.forgeOre>=ForgeCost(slot)&&Save.coins>=ForgeDustCost(slot);
  public int ForgeLimit=>Math.Min(30,5+HighestClear/8);
  public bool Forge(int slot){EnsureExpansion();if(!CanForge(slot))return false;Save.forgeOre-=ForgeCost(slot);Save.coins-=ForgeDustCost(slot);Save.forgeLevels[slot]++;return true;}
+ // 数值方案 20261126（P1-1 悟道点水槽）：单节点上限 3→9，新增水槽 2,376 点=高级号结余 60.9%；
+ // 前三级费用与节奏完全不变，旧档已修等级语义不变（ValidateSave 上限同步放宽）。
+ public const int TalentMaxLevel = 9;
  public int TalentCost(int node)=>2+node%8+Save.talents[node]*2;
- public bool CanTrainTalent(int node)=>node>=0&&node<24&&GrowthUnlocked(1)&&Save.talents[node]<3&&(node%8==0||Save.talents[node-1]>0)&&Save.insight>=TalentCost(node);
+ public bool CanTrainTalent(int node)=>node>=0&&node<24&&GrowthUnlocked(1)&&Save.talents[node]<TalentMaxLevel&&(node%8==0||Save.talents[node-1]>0)&&Save.insight>=TalentCost(node);
  public bool TrainTalent(int node){EnsureExpansion();if(!CanTrainTalent(node)||Save.insight<TalentCost(node))return false;Save.insight-=TalentCost(node);Save.talents[node]++;return true;}
  public void ResetTalents(){EnsureExpansion();int refund=0;for(int n=0;n<24;n++){for(int r=0;r<Save.talents[n];r++)refund+=2+n%8+r*2;Save.talents[n]=0;}Save.insight=checked(Save.insight+refund);}
  // Each color has six levels; equipment stores inventory index + 1 (zero means empty).
@@ -71,7 +77,7 @@ public partial class GameRules {
   }
  }
  public bool CanClaimChapter(int chapter)=>chapter>=0&&chapter<10&&HighestClear>=(chapter+1)*20&&!Save.chapterChests[chapter];
- public static GuxuReward ChapterReward(int chapter){if(chapter<0||chapter>=10)throw new ArgumentOutOfRangeException(nameof(chapter));return new GuxuReward{seals=25+chapter*5,dust=400+chapter*150,ore=25+chapter*10,insight=15+chapter*5,stones=3+chapter};}
+ public static GuxuReward ChapterReward(int chapter){if(chapter<0||chapter>=10)throw new ArgumentOutOfRangeException(nameof(chapter));return new GuxuReward{seals=25+chapter*5,dust=400+chapter*150,ore=25+chapter*10,insight=15+chapter*5,stones=1+chapter/3};}
  public bool ClaimChapter(int chapter){EnsureExpansion();if(!CanClaimChapter(chapter))return false;GrantRecorded(ChapterReward(chapter),"chapter",chapter,"第"+(chapter+1)+"章任务宝匣");Save.chapterChests[chapter]=true;return true;}
  public void Grant(GuxuReward r){
   ValidateReward(r);

@@ -64,7 +64,7 @@ namespace Gxdl.EditorTools
             hazeImage.color = new Color(0.025f, 0.10f, 0.15f, 0.65f);
             hazeImage.raycastTarget = false;
 
-            var region = builder.TextNode("", "Battle Region", 142f, 8f, 460f, 52f, string.Empty, 27, Gold,
+            var region = builder.TextNode("", "Battle Region", 130f, 8f, 460f, 52f, string.Empty, 27, Gold,
                 TextAnchor.MiddleCenter);
             AddOutline(region);
 
@@ -72,7 +72,7 @@ namespace Gxdl.EditorTools
             AddOutline(builder.TextNode("Battle Exit", "Label", 0f, 8f, 116f, 52f, "‹ 退出", 27, Cream,
                 TextAnchor.MiddleCenter));
 
-            AddAction(builder, "Battle Speed", 606f, 0f, 138f, 88f);
+            AddAction(builder, "Battle Speed", 576f, 0f, 138f, 88f);
             AddOutline(builder.TextNode("Battle Speed", "Label", 0f, 8f, 138f, 52f, "×1 加速", 27, Cream,
                 TextAnchor.MiddleCenter));
 
@@ -80,10 +80,10 @@ namespace Gxdl.EditorTools
                 new Color(0.08f, 0.24f, 0.23f));
             portrait.raycastTarget = false;
 
-            var name = builder.TextNode("", "Battle Enemy Name", 145f, 67f, 550f, 43f, string.Empty, 34, Gold,
+            var name = builder.TextNode("", "Battle Enemy Name", 130f, 67f, 550f, 43f, string.Empty, 34, Gold,
                 TextAnchor.MiddleCenter);
             AddOutline(name);
-            var value = builder.TextNode("", "Enemy Health Value", 145f, 107f, 550f, 34f, string.Empty, 26, Cream,
+            var value = builder.TextNode("", "Enemy Health Value", 130f, 107f, 550f, 34f, string.Empty, 26, Cream,
                 TextAnchor.MiddleCenter);
             AddOutline(value);
 
@@ -95,19 +95,19 @@ namespace Gxdl.EditorTools
             shield.rectTransform.pivot = new Vector2(0f, 0.5f);
             shield.rectTransform.sizeDelta = new Vector2(0f, EnemyBarWidth);
 
-            var status = builder.TextNode("", "Enemy Combat Status", 145f, 174f, 550f, 32f, string.Empty, 23, Cream,
+            var status = builder.TextNode("", "Enemy Combat Status", 130f, 174f, 550f, 32f, string.Empty, 23, Cream,
                 TextAnchor.MiddleCenter);
             AddOutline(status);
 
-            var round = builder.TextNode("", "Battle Round", 130f, 211f, 490f, 38f, string.Empty, 25, Gold,
+            var round = builder.TextNode("", "Battle Round", 115f, 211f, 490f, 38f, string.Empty, 25, Gold,
                 TextAnchor.MiddleCenter);
             AddOutline(round);
 
-            var eventLabel = builder.TextNode("", "Battle Event", 55f, 252f, 640f, 36f, string.Empty, 23, Cream,
+            var eventLabel = builder.TextNode("", "Battle Event", 40f, 252f, 640f, 36f, string.Empty, 23, Cream,
                 TextAnchor.MiddleCenter);
             AddOutline(eventLabel);
 
-            var warning = builder.TextNode("", "Boss Warning", 45f, 291f, 660f, 39f, string.Empty, 25,
+            var warning = builder.TextNode("", "Boss Warning", 30f, 291f, 660f, 39f, string.Empty, 25,
                 new Color(1f, 0.67f, 0.34f), TextAnchor.MiddleCenter);
             AddOutline(warning);
         }
@@ -129,7 +129,7 @@ namespace Gxdl.EditorTools
             bar.type = Image.Type.Filled;
             bar.fillMethod = Image.FillMethod.Horizontal;
 
-            var value = builder.TextNode("Battle Lower HUD", "Player Health Value", 570f, 9f, 174f, 38f, string.Empty, 24,
+            var value = builder.TextNode("Battle Lower HUD", "Player Health Value", 540f, 9f, 174f, 38f, string.Empty, 24,
                 Cream);
             AddOutline(value);
 

@@ -13,7 +13,7 @@
 # 参考素材与缓存：非工程必需，长期积累体积巨大
 /Reference/
 /ResourceCache/
-/Server/
+# 服务器源码入库；凭据、数据库及依赖由 Server/.gitignore 排除
 
 # 重构期间快照：仅本地保留，不入库
 /Backup/
@@ -28,6 +28,14 @@
 *.doc
 *.docx
 *.pdf
+
+# 调试产物与临时备份（2026-11-27）
+/Assets/Screenshots/
+/screenshots/
+/Art/Art.zip
+bash.exe.stackdump
+*.pre-repack-bak
+__pycache__/
 
 # 编辑器与 IDE
 .vs/
@@ -53,3 +61,11 @@ sysinfo.txt
 crashlytics-build.properties
 /[Aa]ssets/[Aa]ssetStoreTools*
 /[Aa]ssets/[Pp]lugins?/[Ee]ditor/JetBrains*
+
+# Debug artifacts and temp backups (2026-11-29)
+/Assets/Screenshots/
+/screenshots/
+/Art/Art.zip
+bash.exe.stackdump
+*.pre-repack-bak
+__pycache__/

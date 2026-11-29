@@ -48,7 +48,12 @@ public sealed class GuxuStoneAnimation : MonoBehaviour {
   rate=sequence.framesPerSecond;impact=sequence.impactFrame;return loaded;
  }
 
- void SetSize(Vector2 size){var rect=image.rectTransform;rect.anchoredPosition+=Vector2.Scale(rect.pivot-new Vector2(.5f,.5f),size-rect.rect.size);rect.sizeDelta=size;}
+ void SetSize(Vector2 size){
+  var rect=image.rectTransform;
+  var center=rect.TransformPoint(rect.rect.center);
+  rect.sizeDelta=size;
+  rect.position+=center-rect.TransformPoint(rect.rect.center);
+ }
  public void ResetIdle(){usingFractureFrames=false;HasFractured=false;elapsed=0;if(!image)return;SetSize(new Vector2(256,256));if(frames!=null)image.sprite=frames[0];}
  public bool BeginFracture(){
   if(frames==null||fractureFrames==null)Initialize();

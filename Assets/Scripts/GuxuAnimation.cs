@@ -82,6 +82,9 @@ public sealed partial class GuxuAnimation : MonoBehaviour {
   // A missing presentation asset must not strand the already-created pending reward.
   if(!sprite){Debug.LogWarning("Stone idle frame unavailable; revealing relic without fragments.",this);return Array.Empty<GuxuStoneShard>();}
   Vector2 size=stone.rectTransform.rect.size;float fit=Mathf.Min(size.x/sprite.rect.width,size.y/sprite.rect.height);size=new Vector2(sprite.rect.width,sprite.rect.height)*fit;
+  var displayX=layer.InverseTransformVector(stone.rectTransform.TransformVector(Vector3.right*size.x));
+  var displayY=layer.InverseTransformVector(stone.rectTransform.TransformVector(Vector3.up*size.y));
+  size=new Vector2(displayX.magnitude,displayY.magnitude);
   Vector2 center=Center(stone.rectTransform);var triangles=FractureTriangles();var pieces=new GuxuStoneShard[triangles.Length];
   for(int i=0;i<pieces.Length;i++){var triangle=triangles[i];Vector2 centroid=Vector2.zero;foreach(var point in triangle)centroid+=point;centroid/=triangle.Length;
    var r=Node("Stone Fragment "+i,center+Vector2.Scale(centroid-new Vector2(.5f,.5f),size),size);

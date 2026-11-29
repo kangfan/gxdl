@@ -77,6 +77,7 @@ namespace Gxdl.EditorTools
                 var blocker = builder.AnchoredNode("", "Blocker", AnchorPreset.Stretch, Vector2.zero)
                     .gameObject.AddComponent<UiRaycast>();
                 blocker.raycastTarget = true;
+                blocker.gameObject.AddComponent<UiViewportBackground>();
 
                 BuildBagPanel(builder);
                 BuildDetailPanel(builder);
@@ -90,8 +91,8 @@ namespace Gxdl.EditorTools
 
         static void BuildBagPanel(UiPrefabBuilder builder)
         {
-            // 图集面板切片 710x587，显示 682x563；分隔线/标题饰带已烘焙，文字实时。
-            var panel = SkinImage(builder, "", "BagPanel", 34f, 368f, 682f, 563f, "bag-panel", true);
+            // 图集面板切片 710x587，显示 682x563；分隔线/标题饰带已烘焙，文字实时（720 宽居中）。
+            var panel = SkinImage(builder, "", "BagPanel", 19f, 368f, 682f, 563f, "bag-panel", true);
 
             Text(builder, "BagPanel", "Title", 96f, 7f, 91f, 53f, "背包", 34, TitleGold, TextAnchor.MiddleCenter);
             var close = SkinImage(builder, "BagPanel", "BtnClose", 598f, 10f, 71f, 72f, "bag-close", true);
@@ -120,14 +121,15 @@ namespace Gxdl.EditorTools
 
             var cloud = SkinImage(builder, "BagPanel", "Cloud", -15f, 430f, 221f, 106f, "bag-cloud");
             cloud.enabled = cloud.sprite != null;
+            GoldButtonPrefabSource.Create(panel.transform, "Dust Exchange", 245f, 470f, 192f, 42f, "灵尘兑换", 22);
             Text(builder, "BagPanel", "Footer Note", 139f, 518f, 384f, 26f, "点击装备查看属性 · 锻造等级随槽位保留", 16,
                 FooterInk, TextAnchor.MiddleCenter);
         }
 
         static void BuildDetailPanel(UiPrefabBuilder builder)
         {
-            // 图集面板切片 655x907，显示 373x516；分段饰线左右对切，中间实时文字。
-            var panel = SkinImage(builder, "", "DetailPanel", 193f, 420f, 373f, 516f, "gear-detail-panel", true);
+            // 图集面板切片 655x907，显示 373x516；分段饰线左右对切，中间实时文字（随 BagPanel 左移 15）。
+            var panel = SkinImage(builder, "", "DetailPanel", 178f, 420f, 373f, 516f, "gear-detail-panel", true);
             panel.gameObject.SetActive(false);
 
             // 关闭按钮用新获得装备图集中的深色圆形 X。
@@ -211,6 +213,7 @@ namespace Gxdl.EditorTools
                 var so = new SerializedObject(view);
                 Set(so, "bagPanel", Find(contents, "BagPanel")?.GetComponent<RectTransform>());
                 Set(so, "closeButton", Find(contents, "BagPanel/BtnClose")?.GetComponent<Button>());
+                Set(so, "exchangeButton", Find(contents, "BagPanel/Dust Exchange")?.GetComponent<Button>());
                 Set(so, "detailPanel", Find(contents, "DetailPanel")?.GetComponent<RectTransform>());
                 Set(so, "detailIcon", Find(contents, "DetailPanel/Icon Box/Icon")?.GetComponent<Image>());
                 Set(so, "detailBadge", Find(contents, "DetailPanel/Icon Box/Badge/Value")?.GetComponent<Text>());

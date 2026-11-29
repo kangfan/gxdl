@@ -31,6 +31,19 @@ namespace Gxdl.EditorTools
             if (path != null) EditorUtility.DisplayDialog("生成完成", "已生成\n" + path, "确定");
         }
 
+        // Portal v2 原生尺寸（batchc-20261126 styleanchor-v4，不得缩放）：
+        // 四门按「底边台阶落地线」对齐，2×2 双列总宽 735/761 略超 720，
+        // 以门侧云雾留白少量相叠 + 左右出血消化，门体互不遮挡（批次裁定的布局适配方式）。
+        static readonly float[][] PortalRects =
+        {
+            new[] { -8f, 165f, 362f, 340f },   // forge  玄铁
+            new[] { 347f, 160f, 373f, 345f },  // gems   灵玉
+            new[] { -20f, 581f, 372f, 359f },  // insight 悟道点
+            new[] { 331f, 573f, 389f, 367f },  // spirit 修为/突破石
+        };
+
+        static readonly string[] PortalKeys = { "dungeon-portal-forge", "dungeon-portal-gems", "dungeon-portal-insight", "dungeon-portal-spirit" };
+
         public static string Build()
         {
             using (var builder = new UiPrefabBuilder("DungeonsView",
@@ -42,8 +55,11 @@ namespace Gxdl.EditorTools
 
                 var background = builder.AnchoredNode("", "Background", AnchorPreset.Stretch, Vector2.zero)
                     .gameObject.AddComponent<Image>();
-                background.color = new Color(0.015f, 0.045f, 0.065f);
+                // 功能页整页底图与塔/排行/秘境详情同规格；缺失时保留深青纯色底。
+                background.sprite = Skin("ui-bg-fullscreen");
+                background.color = background.sprite != null ? Color.white : new Color(0.015f, 0.045f, 0.065f);
                 background.raycastTarget = false;
+                background.gameObject.AddComponent<UiViewportBackground>();
 
                 BuildHeading(builder);
                 BuildGates(builder);
@@ -58,19 +74,21 @@ namespace Gxdl.EditorTools
 
         static void BuildHeading(UiPrefabBuilder builder)
         {
-            var backing = builder.Node("", "Heading", 100f, 0f, 550f, 185f);
-            backing.gameObject.AddComponent<Image>().color = new Color(0.01f, 0.05f, 0.07f, 0.96f);
+            // R5：删除页头深色板硬切（原 Heading backing 横贯盖花枝立绘），标题组改深色描边直排。
+            GoldButtonPrefabSource.Create(builder.Root, "Back", 18f, 20f, 124f, 52f, "返回", 24);
 
-            var back = builder.Node("", "Back", 18f, 25f, 124f, 52f);
-            var backImage = back.gameObject.AddComponent<Image>();
-            backImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
-            backImage.raycastTarget = true;
-            back.gameObject.AddComponent<Button>().targetGraphic = backImage;
-            builder.TextNode("Back", "Label", 0f, 0f, 124f, 52f, "‹ 古墟", 24, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            Outline(builder.TextNode("", "Title", 170f, 14f, 390f, 60f, "资源秘境", 40, ScreenPrefabKit.Gold));
+            Outline(builder.TextNode("", "Subtitle", 65f, 80f, 590f, 34f, "每类每日3次收益 · 首通后可速通", 24, ScreenPrefabKit.Cream));
+            Outline(builder.TextNode("", "Refresh", 185f, 118f, 350f, 26f, "北京时间零点刷新", 18, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter));
+        }
 
-            builder.TextNode("", "Title", 180f, 16f, 390f, 65f, "资源秘境", 44, ScreenPrefabKit.Gold);
-            builder.TextNode("", "Subtitle", 80f, 88f, 590f, 37f, "每类每日3次收益 · 首通后可速通", 26, ScreenPrefabKit.Cream);
-            builder.TextNode("", "Refresh", 200f, 132f, 350f, 30f, "北京时间零点刷新", 21, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+        /// <summary>浅色山水背景上的文字可读性描边（深青 65% 1.5px）。</summary>
+        static void Outline(UnityEngine.UI.Text text)
+        {
+            if (text == null) return;
+            var outline = text.gameObject.AddComponent<UnityEngine.UI.Outline>();
+            outline.effectColor = new Color(0.02f, 0.09f, 0.11f, 0.65f);
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
         }
 
         static void BuildGates(UiPrefabBuilder builder)
@@ -78,42 +96,36 @@ namespace Gxdl.EditorTools
             for (var i = 0; i < 4; i++)
             {
                 var name = "Gate " + i;
-                // 2x2 宫格：列距 370，行距 420，与旧版一致。
-                var gate = builder.Node("", name, 25f + i % 2 * 370f, 180f + i / 2 * 420f, 330f, 410f);
+                var rect = PortalRects[i];
+                var bottom = rect[1] + rect[3];
+                // 门体按原生尺寸直贴页面（不缩放）；门牌/状态/进入按钮按门底对齐。
+                var gate = builder.Node("", name, rect[0], rect[1], rect[2], rect[3] + 58f);
                 gate.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.001f);
 
-                builder.ImageNode(name, "Portal", 0f, 0f, 330f, 330f, new Color(0.10f, 0.22f, 0.28f, 0.95f));
-                builder.ImageNode(name, "Name Plate", -4f, 18f, 338f, 51f, PanelDark);
-                builder.TextNode(name, "Name", 10f, 23f, 310f, 43f, GuxuStageRules.DungeonNames[i], 30, ScreenPrefabKit.Gold, TextAnchor.MiddleCenter);
+                var portal = builder.ImageNode(name, "Portal", 0f, 0f, rect[2], rect[3], Color.white);
+                var portalSprite = Skin(PortalKeys[i]);
+                if (portalSprite != null) portal.sprite = portalSprite;
 
-                builder.ImageNode(name, "Reward Plate", 38f, 78f, 254f, 39f, new Color(0.04f, 0.10f, 0.13f, 0.7f));
+                // R5：删除门名深条与门前奖励标签深色板/灰绿占位块（横切门体、旧占位回潮），
+                // 文字改深色描边直排在门体上。
+                Outline(builder.TextNode(name, "Name", 10f, 6f, rect[2] - 20f, 42f, GuxuStageRules.DungeonNames[i], 28, ScreenPrefabKit.Gold, TextAnchor.MiddleCenter));
+
                 if (i == 3)
                 {
-                    // 聚灵洞天同时产出修为与突破石，并排两个图标。
-                    builder.ImageNode(name, "Reward Icon A", 47f, 80f, 33f, 33f, new Color(0.42f, 0.68f, 0.46f));
-                    builder.ImageNode(name, "Reward Icon B", 78f, 80f, 33f, 33f, new Color(0.62f, 0.58f, 0.72f));
-                    builder.TextNode(name, "Reward A", 111f, 79f, 170f, 36f, "修为 / 突破石", 22, ScreenPrefabKit.Cream);
+                    Outline(builder.TextNode(name, "Reward A", (rect[2] - 254f) * .5f + 20f, 57f, 214f, 32f, "修为 / 突破石", 20, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter));
                 }
                 else
                 {
-                    builder.ImageNode(name, "Reward Icon A", 58f, 78f, 39f, 39f, new Color(0.55f, 0.6f, 0.62f));
                     var label = i == 0 ? "玄铁" : i == 1 ? "灵玉" : "悟道点";
-                    builder.TextNode(name, "Reward A", 104f, 79f, 174f, 36f, label, 25, ScreenPrefabKit.Cream);
+                    Outline(builder.TextNode(name, "Reward A", (rect[2] - 254f) * .5f + 20f, 57f, 214f, 32f, label, 23, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter));
                 }
 
-                builder.TextNode(name, "Lock", 142f, 166f, 48f, 60f, "锁", 34, new Color(0.93f, 0.87f, 0.69f), TextAnchor.MiddleCenter);
-                builder.ImageNode(name, "State Panel", 32f, 266f, 266f, 80f, PanelDark);
-                builder.TextNode(name, "Progress", 41f, 271f, 248f, 33f, string.Empty, 23, ScreenPrefabKit.Cream);
-                builder.TextNode(name, "Attempts", 41f, 307f, 248f, 32f, string.Empty, 23, ScreenPrefabKit.Cream);
+                builder.TextNode(name, "Lock", (rect[2] - 48f) * .5f, 130f, 48f, 60f, "锁", 32, new Color(0.93f, 0.87f, 0.69f), TextAnchor.MiddleCenter);
+                builder.ImageNode(name, "State Panel", (rect[2] - 266f) * .5f, rect[3] - 72f, 266f, 64f, PanelDark);
+                builder.TextNode(name, "Progress", (rect[2] - 248f) * .5f, rect[3] - 68f, 248f, 30f, string.Empty, 21, ScreenPrefabKit.Cream);
+                builder.TextNode(name, "Attempts", (rect[2] - 248f) * .5f, rect[3] - 36f, 248f, 30f, string.Empty, 21, ScreenPrefabKit.Cream);
 
-                var enter = builder.Node(name, "Enter", 60f, 359f, 210f, 56f);
-                var enterImage = enter.gameObject.AddComponent<Image>();
-                enterImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
-                enterImage.raycastTarget = true;
-                var enterButton = enter.gameObject.AddComponent<Button>();
-                enterButton.targetGraphic = enterImage;
-                enter.gameObject.SetActive(true);
-                builder.TextNode(name + "/Enter", "Label", 0f, 0f, 210f, 56f, "进入 ›", 26, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+                GoldButtonPrefabSource.Create(gate, "Enter", (rect[2] - 200f) * .5f, rect[3] + 4f, 200f, 50f, "进入 ›", 24);
 
                 // 整张卡片也是点击区，与底部按钮共用回调语义。
                 gate.gameObject.AddComponent<Button>().targetGraphic = gate.gameObject.GetComponent<Image>();
@@ -124,20 +136,12 @@ namespace Gxdl.EditorTools
         {
             var links = builder.AnchoredNode("", "Links", AnchorPreset.StretchBottom, new Vector2(0f, LinkHeight), new Vector2(0f, 0f));
 
-            var tower = builder.Node("Links", "Tower", 65f, 0f, 620f, 76f);
-            var towerImage = tower.gameObject.AddComponent<Image>();
-            towerImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
-            towerImage.raycastTarget = true;
-            tower.gameObject.AddComponent<Button>().targetGraphic = towerImage;
-            builder.TextNode("Links/Tower", "Label", 0f, 0f, 620f, 76f, "通天古塔 · 百层试炼", 28, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
-
-            var growth = builder.Node("Links", "Growth", 220f, 119f, 310f, 58f);
-            var growthImage = growth.gameObject.AddComponent<Image>();
-            growthImage.color = new Color(0.10f, 0.26f, 0.28f, 0.94f);
-            growthImage.raycastTarget = true;
-            growth.gameObject.AddComponent<Button>().targetGraphic = growthImage;
-            builder.TextNode("Links/Growth", "Label", 0f, 0f, 310f, 58f, "修行与养成", 26, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            GoldButtonPrefabSource.Create(links, "Tower", 50f, 0f, 620f, 72f, "通天古塔 · 百层试炼", 26);
+            GoldButtonPrefabSource.Create(links, "Growth", 205f, 100f, 310f, 52f, "修行与养成", 24);
         }
+
+        static Sprite Skin(string key) =>
+            AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/Game/Guxu/Expansion/UI/" + key + ".png");
 
         static void Bind(string prefabPath)
         {
@@ -154,6 +158,7 @@ namespace Gxdl.EditorTools
                 Set(so, "growthButton", Find(contents, "Links/Growth")?.GetComponent<Button>());
 
                 var buttons = new List<Button>();
+                var entries = new List<Button>();
                 var portals = new List<Image>();
                 var names = new List<Text>();
                 var locks = new List<GameObject>();
@@ -163,6 +168,7 @@ namespace Gxdl.EditorTools
                 {
                     var path = "Gate " + i;
                     buttons.Add(Find(contents, path)?.GetComponent<Button>());
+                    entries.Add(Find(contents, path + "/Enter")?.GetComponent<Button>());
                     portals.Add(Find(contents, path + "/Portal")?.GetComponent<Image>());
                     names.Add(Find(contents, path + "/Name")?.GetComponent<Text>());
                     locks.Add(Find(contents, path + "/Lock")?.gameObject);
@@ -171,6 +177,7 @@ namespace Gxdl.EditorTools
                 }
 
                 SetArray(so, "gateButtons", buttons);
+                SetArray(so, "gateEntryButtons", entries);
                 SetArray(so, "gatePortals", portals);
                 SetArray(so, "gateNames", names);
                 SetArray(so, "gateLocks", locks);

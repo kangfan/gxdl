@@ -77,7 +77,7 @@ namespace Gxdl.EditorTools
             backImage.raycastTarget = true;
             var backButton = back.gameObject.AddComponent<Button>();
             backButton.targetGraphic = backImage;
-            builder.TextNode("Header/Back", "Label", 0f, 0f, 120f, 58f, "‹ 古墟", 26, Cream, TextAnchor.MiddleCenter);
+            builder.TextNode("Header/Back", "Label", 0f, 0f, 120f, 58f, "返回", 26, Cream, TextAnchor.MiddleCenter);
 
             builder.TextNode("Header", "Title", 150f, 27f, 440f, 62f, title, 35, Gold);
             builder.TextNode("Header", "Subtitle", 25f, 102f, 700f, 65f, subtitle, 23, Cream);

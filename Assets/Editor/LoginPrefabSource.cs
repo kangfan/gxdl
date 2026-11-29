@@ -110,7 +110,7 @@ namespace Gxdl.EditorTools
             image.color = Primary;
             image.raycastTarget = true;
             tap.gameObject.AddComponent<Button>().targetGraphic = image;
-            builder.TextNode("Account Login/Account Tap Login", "Label", 0f, 0f, 550f, 103f, "TapTap 登录", 28,
+            builder.TextNode("Account Login/Account Tap Login", "Label", 0f, 0f, 550f, 103f, "平台账号登录", 28,
                 ScreenPrefabKit.Gold, TextAnchor.MiddleCenter);
         }
 
@@ -168,7 +168,7 @@ namespace Gxdl.EditorTools
         static void BuildFooter(UiPrefabBuilder builder)
         {
             builder.TextNode("", "Account Footer", 65f, 1235f, 620f, 40f,
-                "实名信息由 TapTap 官方认证页面处理", 20, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+                "实名信息由登录平台的认证页面处理", 20, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
         }
 
         /// <summary>输入框：外壳 + 文本 + 占位文字，结构与旧 AccountInput 一致。</summary>

@@ -21,6 +21,19 @@ namespace Gxdl.EditorTools
             ScreenPrefabKit.Register("Gems", Build);
         }
 
+        // C4 控件切片化：裸色块按钮/背景换已验收族切片（九宫格拉伸豁免）。
+        const string SkinPath = "Assets/Resources/Game/Guxu/Expansion/UI/";
+        static Sprite Skin(string key) => AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + key + ".png");
+
+        static Image SkinnedImage(RectTransform node, string key, bool sliced = false)
+        {
+            var image = node.GetComponent<Image>();
+            image.sprite = Skin(key);
+            if (image.sprite != null && sliced) image.type = Image.Type.Sliced;
+            image.enabled = image.sprite != null;
+            return image;
+        }
+
         [MenuItem("Gxdl/UI/生成/灵玉工坊", priority = 310)]
         public static void Generate()
         {
@@ -39,8 +52,10 @@ namespace Gxdl.EditorTools
 
                 var background = builder.AnchoredNode("", "Background", AnchorPreset.Stretch, Vector2.zero)
                     .gameObject.AddComponent<Image>();
-                background.color = new Color(0.015f, 0.045f, 0.065f);
+                background.sprite = Skin("gem-workbench");
+                background.color = background.sprite != null ? Color.white : new Color(0.015f, 0.045f, 0.065f);
                 background.raycastTarget = false;
+                background.gameObject.AddComponent<UiViewportBackground>();
 
                 BuildHeader(builder);
                 BuildSlots(builder);
@@ -59,15 +74,16 @@ namespace Gxdl.EditorTools
         static void BuildHeader(UiPrefabBuilder builder)
         {
             var backNode = builder.AnchoredNode("", "Header Back", AnchorPreset.TopLeft, new Vector2(173f, 52f), new Vector2(14f, 24f));
-            var backImage = backNode.gameObject.AddComponent<Image>();
-            backImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
+            backNode.gameObject.AddComponent<Image>();
+            SkinnedImage(backNode, "map-btn-back", sliced: true);
+            var backImage = backNode.GetComponent<Image>();
             backImage.raycastTarget = true;
             backNode.gameObject.AddComponent<Button>().targetGraphic = backImage;
-            builder.TextNode("Header Back", "Label", 0f, 0f, 173f, 52f, "‹ 返回修行", 24, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            builder.TextNode("Header Back", "Label", 0f, 0f, 173f, 52f, "返回", 24, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
 
-            builder.TextNode("", "Title", 203f, 17f, 340f, 63f, "灵玉镶嵌", 42, ScreenPrefabKit.Gold);
-            builder.TextNode("", "Gem Total Inventory", 540f, 29f, 196f, 44f, string.Empty, 24, ScreenPrefabKit.Cream);
-            builder.TextNode("", "Gem Hint", 140f, 84f, 490f, 32f, "20 / 40关开启镶孔 · 免费卸下", 23, ScreenPrefabKit.Cream);
+            builder.TextNode("", "Title", 188f, 17f, 340f, 63f, "灵玉镶嵌", 42, ScreenPrefabKit.Gold);
+            builder.TextNode("", "Gem Total Inventory", 509f, 29f, 196f, 44f, string.Empty, 24, ScreenPrefabKit.Cream);
+            builder.TextNode("", "Gem Hint", 125f, 84f, 490f, 32f, "20 / 40关开启镶孔 · 免费卸下", 23, ScreenPrefabKit.Cream);
         }
 
         static void BuildSlots(UiPrefabBuilder builder)
@@ -133,8 +149,9 @@ namespace Gxdl.EditorTools
                 ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
 
             var remove = builder.AnchoredNode("Gem Workbench", "Remove", AnchorPreset.TopLeft, new Vector2(121f, 42f), new Vector2(585f, 300f));
-            var removeImage = remove.gameObject.AddComponent<Image>();
-            removeImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
+            remove.gameObject.AddComponent<Image>();
+            SkinnedImage(remove, "map-btn-secondary", sliced: true);
+            var removeImage = remove.GetComponent<Image>();
             removeImage.raycastTarget = true;
             remove.gameObject.AddComponent<Button>().targetGraphic = removeImage;
             builder.TextNode("Gem Workbench/Remove", "Label", 0f, 0f, 121f, 42f, "卸下", 24,
@@ -204,16 +221,18 @@ namespace Gxdl.EditorTools
             builder.TextNode("Gem Detail/Paper", "Target", 472f, 25f, 203f, 86f, string.Empty, 26, ScreenPrefabKit.Cream);
 
             var equip = builder.Node("Gem Detail/Paper", "Equip", 105f, 143f, 490f, 80f);
-            var equipImage = equip.gameObject.AddComponent<Image>();
-            equipImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
+            equip.gameObject.AddComponent<Image>();
+            SkinnedImage(equip, "map-btn-secondary", sliced: true);
+            var equipImage = equip.GetComponent<Image>();
             equipImage.raycastTarget = true;
             equip.gameObject.AddComponent<Button>().targetGraphic = equipImage;
             builder.TextNode("Gem Detail/Paper/Equip", "Label", 0f, 0f, 490f, 80f, string.Empty, 28,
                 ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
 
             var combine = builder.Node("Gem Detail/Paper", "Combine", 40f, 242f, 170f, 49f);
-            var combineImage = combine.gameObject.AddComponent<Image>();
-            combineImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
+            combine.gameObject.AddComponent<Image>();
+            SkinnedImage(combine, "map-btn-secondary", sliced: true);
+            var combineImage = combine.GetComponent<Image>();
             combineImage.raycastTarget = true;
             combine.gameObject.AddComponent<Button>().targetGraphic = combineImage;
             builder.TextNode("Gem Detail/Paper/Combine", "Label", 0f, 0f, 170f, 49f, string.Empty, 24,
@@ -222,7 +241,7 @@ namespace Gxdl.EditorTools
             builder.TextNode("Gem Detail", "Note", 245f, 246f, 400f, 40f, string.Empty, 25, ScreenPrefabKit.Cream);
             builder.TextNode("Gem Detail", "Get More", 75f, 334f, 270f, 52f, "获取灵玉", 24,
                 ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
-            builder.TextNode("Gem Detail", "Return", 405f, 334f, 270f, 52f, "返回修行", 24,
+            builder.TextNode("Gem Detail", "Return", 405f, 334f, 270f, 52f, "返回", 24,
                 ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
         }
 

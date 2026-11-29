@@ -18,7 +18,7 @@ namespace Gxdl {
  public Stats enemyStats;
  public GuxuCombatTraits enemyTraits;
 }
-[Serializable] public class GuxuRegion {public int id;public string name,key,bossName,description,palette,story;}
+[Serializable] public class GuxuRegion {public int id;public string name,key,bossName,description,palette,story,headerInk;}
 [Serializable] public class GuxuStageConfig {
  public int version;public string source,localRulesNote;public GuxuStage[] stages,dungeons,tower;public GuxuRegion[] regions;
  public static GuxuStageConfig Load(){var asset=Resources.Load<TextAsset>("Game/Guxu/Stages");if(asset==null)throw new InvalidOperationException("Missing Game/Guxu/Stages.json");return JsonConvert.DeserializeObject<GuxuStageConfig>(asset.text);}
@@ -114,14 +114,14 @@ public static class GuxuStageRules {
  public static GuxuBattle Begin(Stats player,GuxuStage stage,OriginalConfig config,int progress,int seed,GuxuCombatTraits traits=null){if(!CanEnter(stage,progress))throw new InvalidOperationException("Stage is locked");return new GuxuBattle(player,Enemy(stage,config),stage,progress,seed,traits);}
  public static GuxuBattle Begin(GameRules rules,GuxuStage stage,int seed){rules.EnsureExpansion();if(!CanEnter(stage,rules.Save))throw new InvalidOperationException("Stage is locked");return new GuxuBattle(rules.Attributes,Enemy(stage,rules.Config),stage,rules.Save.stage,seed,rules.CombatTraits,rules.Save.activeSkill,rules.Save.autoSkill);}
  public static GuxuReward Reward(GuxuStage stage,bool first){
-  if(stage.mode==0)return new GuxuReward{seals=first?5+stage.region*2:2+stage.region/2,dust=first?50+stage.id*5:15+stage.region*5,exp=first?20+stage.region*10:5,ore=first&&stage.id>=5?2+stage.region:0,insight=first&&stage.id>=10?1+stage.region/3:0,stones=first&&stage.id%10==0?1+stage.region/3:0};
+  if(stage.mode==0)return new GuxuReward{seals=first?5+stage.region*2:2+stage.region/2,dust=first?50+stage.id*5:15+stage.region*5,exp=first?20+stage.region*10:5,ore=first&&stage.id>=5?2+stage.region:0,insight=first&&stage.id>=10?1+stage.region/3:0,stones=first&&stage.id%10==0&&stage.region<4?1:0};
   int tier=stage.difficulty;
-  if(stage.mode==2)return first?new GuxuReward{seals=5+tier/10,dust=100+tier*15,ore=8+tier/3,insight=4+tier/5,stones=tier%10==0?3:0}:new GuxuReward();
+  if(stage.mode==2)return first?new GuxuReward{seals=5+tier/10,dust=100+tier*15,ore=8+tier/3,insight=4+tier/5,stones=tier%10==0?(tier<50?2:3):0}:new GuxuReward();
   var r=new GuxuReward{dust=50+tier*30};int bonus=first?2:1;
   if(stage.contentId==0)r.ore=(15+tier*8)*bonus;
   if(stage.contentId==1){r.gemIndex=(tier-1)%4*6+Math.Min(3,(tier-1)/3);r.gems=3*bonus;}
   if(stage.contentId==2)r.insight=(8+tier*4)*bonus;
-  if(stage.contentId==3){r.exp=(150+tier*80)*bonus;r.stones=(2+tier/2)*bonus;}
+  if(stage.contentId==3){r.exp=(150+tier*80)*bonus;}
   return r;
  }
  public static bool Settle(GameRules rules,GuxuBattle battle,DateTime utc,out GuxuReward reward){

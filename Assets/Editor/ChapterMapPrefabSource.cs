@@ -7,20 +7,24 @@ using UnityEngine.UI;
 namespace Gxdl.EditorTools
 {
     /// <summary>
-    /// 章节地图 prefab 生成器。20 个关卡节点的坐标按 ChapterMapView.PointOf 预先摆好，
-    /// 关卡文字、三种状态与底部详情由 ChapterMapView.Apply 在运行时按存档填入。
+    /// 章节地图 prefab 生成器（换皮批次 chapter-dungeon-20261126 + map-20261126）。
+    /// 20 个关卡节点的坐标按 ChapterMapView.PointOf 预先摆好，
+    /// 关卡文字、铭牌三态、章节底图与底部详情由 ChapterMapView.Apply 在运行时按存档填入。
+    /// 节点名与 Bind 路径保持旧契约：Stage i / Glow / Art / Index / Label / Mark / Current。
     /// </summary>
     [InitializeOnLoad]
     public static class ChapterMapPrefabSource
     {
         public const string PrefabPath = "Assets/Resources/" + UiScreens.ChapterMap + ".prefab";
+        const string SkinPath = "Assets/Resources/Game/Guxu/Expansion/UI/";
 
         const float ContentHeight = 2800f;
         const float HeaderHeight = 230f;
         const float DetailHeight = 394f;
 
-        static readonly Color Scenery = new Color(0.055f, 0.16f, 0.23f);
         static readonly Color Ink = new Color(0.12f, 0.25f, 0.28f);
+        static readonly Color StoryInk = new Color(0.22f, 0.3f, 0.36f);
+        static readonly Color ChallengeInk = new Color(0.42f, 0.26f, 0.03f);
 
         static ChapterMapPrefabSource()
         {
@@ -34,6 +38,23 @@ namespace Gxdl.EditorTools
             if (path != null) EditorUtility.DisplayDialog("生成完成", "已生成\n" + path, "确定");
         }
 
+        static Sprite Skin(string key)
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + key + ".png");
+            if (sprite == null) Debug.LogError("[ChapterMap] 缺少换皮切片：" + SkinPath + key + ".png");
+            return sprite;
+        }
+
+        static Image SkinImage(UiPrefabBuilder builder, string parent, string name,
+            float x, float y, float width, float height, string key, bool raycast = false)
+        {
+            var image = builder.Node(parent, name, x, y, width, height).gameObject.AddComponent<Image>();
+            image.sprite = Skin(key);
+            image.enabled = image.sprite != null;
+            image.raycastTarget = raycast;
+            return image;
+        }
+
         public static string Build()
         {
             using (var builder = new UiPrefabBuilder("ChapterMapView",
@@ -43,10 +64,13 @@ namespace Gxdl.EditorTools
                 AnchorUtility.Apply(root, AnchorPreset.Stretch, Vector2.zero, Vector2.zero);
                 ScreenPrefabKit.AddRootComponents(root);
 
+                // 整页山水底图：prefab 默认挂第 1 章，运行时 Apply 按真实进度所在章切换。
                 var background = builder.AnchoredNode("", "Background", AnchorPreset.Stretch, Vector2.zero)
                     .gameObject.AddComponent<Image>();
-                background.color = new Color(0.015f, 0.045f, 0.065f);
+                background.sprite = Skin("chapter-bg-01");
+                background.color = background.sprite != null ? Color.white : new Color(0.015f, 0.045f, 0.065f);
                 background.raycastTarget = false;
+                background.gameObject.AddComponent<UiViewportBackground>();
 
                 BuildMap(builder);
                 BuildHeader(builder);
@@ -62,6 +86,7 @@ namespace Gxdl.EditorTools
         static void BuildMap(UiPrefabBuilder builder)
         {
             // 视口在头部与详情之间四向拉伸，高度随屏幕变化，内容高度固定为四段地形。
+            // 换皮后地形段删除，背景改为整页图，滚动内容只剩关卡节点。
             var viewport = builder.AnchoredNode("", "Chapter Map Viewport", AnchorPreset.Stretch,
                 new Vector2(0f, -HeaderHeight - DetailHeight), new Vector2(0f, HeaderHeight));
             viewport.offsetMin = new Vector2(0f, DetailHeight);
@@ -72,7 +97,7 @@ namespace Gxdl.EditorTools
             hit.raycastTarget = true;
             viewport.gameObject.AddComponent<RectMask2D>();
 
-            var content = builder.Node("Chapter Map Viewport", "Chapter Map Content", 0f, 0f, 750f, ContentHeight);
+            var content = builder.Node("Chapter Map Viewport", "Chapter Map Content", 0f, 0f, 720f, ContentHeight);
             var scroll = viewport.gameObject.AddComponent<ScrollRect>();
             scroll.viewport = viewport;
             scroll.content = content;
@@ -82,13 +107,6 @@ namespace Gxdl.EditorTools
             scroll.scrollSensitivity = 90f;
             scroll.decelerationRate = 0.06f;
 
-            for (var tile = 0; tile < 4; tile++)
-            {
-                var terrain = builder.ImageNode("Chapter Map Viewport/Chapter Map Content",
-                    "Chapter Terrain " + tile, 0f, 45f + tile * 720f, 750f, 720f, Scenery);
-                terrain.name = "Chapter Terrain " + tile;
-            }
-
             for (var i = 0; i < 20; i++) BuildNode(builder, i);
         }
 
@@ -97,13 +115,14 @@ namespace Gxdl.EditorTools
             var point = ChapterMapView.PointOf(index);
             var boss = index % 20 == 19;
             var elite = !boss && (index + 1) % 5 == 0;
-            var width = boss ? 210f : elite ? 146f : 120f;
-            var height = boss ? 210f : elite ? 183f : 120f;
+            // 铭牌沿用旧点击宽度，高度按 map-node 铭牌比例（241:214）收窄。
+            var width = boss ? 200f : elite ? 146f : 120f;
+            var height = boss ? 178f : elite ? 130f : 107f;
             var hitWidth = boss ? 240f : elite ? 224f : 158f;
             var parent = "Chapter Map Viewport/Chapter Map Content";
             var name = "Stage " + (index + 1);
 
-            // 按钮中心对齐平台点，上部留 46px 给状态标记。
+            // 按钮中心对齐平台点，上部留 46px 给选中光晕。
             var button = builder.Node(parent, name,
                 point.x - hitWidth * 0.5f, point.y + 8f - height, hitWidth, height + 46f);
             var buttonImage = button.gameObject.AddComponent<Image>();
@@ -116,44 +135,66 @@ namespace Gxdl.EditorTools
 
             var glowWidth = elite || boss ? 270f : 180f;
             var glow = builder.ImageNode(parent + "/" + name, "Glow", (hitWidth - glowWidth) * 0.5f, height - 48f,
-                glowWidth, 88f, new Color(1f, 0.74f, 0.2f, 0.85f));
+                glowWidth, 88f, Color.white);
             glow.name = "Glow";
+            glow.sprite = Skin("map-deco-halo");
+            glow.enabled = glow.sprite != null;
+            glow.gameObject.SetActive(false);
 
-            // 无美术资源时用色块占位，运行时只改颜色区分锁定 / 通关 / 开放。
-            var artColor = boss ? new Color(0.45f, 0.16f, 0.14f, 0.95f)
-                : elite ? new Color(0.28f, 0.30f, 0.20f, 0.95f)
-                : new Color(0.32f, 0.40f, 0.42f, 0.95f);
-            var art = builder.ImageNode(parent + "/" + name, "Art", (hitWidth - width) * 0.5f, 0f, width, height, artColor);
+            // 铭牌三态由运行时切换：当前金框 / 通关青框 / 未解锁青框压灰。
+            var art = builder.ImageNode(parent + "/" + name, "Art", (hitWidth - width) * 0.5f, 0f, width, height, Color.white);
             art.name = "Art";
+            art.sprite = Skin("map-node-cleared");
+            art.enabled = art.sprite != null;
             art.gameObject.AddComponent<Outline>().enabled = false;
 
             if (!elite && !boss)
             {
                 builder.TextNode(parent + "/" + name, "Index", 0f, 21f, hitWidth, 40f,
-                    "第" + (index + 1) + "关", 30, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+                    "第" + (index + 1) + "关", 26, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
             }
 
-            var labelTop = elite || boss ? height - 5f : height - 28f;
-            var labelHeight = elite || boss ? 39f : 28f;
-            var labelLeft = elite || boss ? 4f : 19f;
-            var labelWidth = elite || boss ? hitWidth - 8f : 120f;
             if (elite || boss)
             {
-                builder.ImageNode(parent + "/" + name, "Plate", 0f, height - 5f, hitWidth, 39f,
-                    new Color(0.05f, 0.09f, 0.08f, 0.92f));
+                // 精英/首领的牌下横条：青玉小横牌切片 + 固定关卡类型副题（首领/精英由节点序号决定）。
+                // P1-1 返工：关名与状态改为实时文字放进大牌牌面（运行时 nodeLabels 填"第N关\n状态"），
+                // 横条只保留类型副题，不再承担全部文案。
+                var plate = SkinImage(builder, parent + "/" + name, "Plate", 0f, height - 5f, hitWidth, 39f, "map-btn-secondary");
+                if (plate != null) plate.type = Image.Type.Sliced;
+                builder.TextNode(parent + "/" + name, "Kind", 4f, height - 5f, hitWidth - 8f, 39f,
+                    boss ? "· 首领 ·" : "· 精英 ·", 20, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+
+                // 牌面文字：避开牌顶"当前"绶带区，居中于金框内部。
+                var faceTop = boss ? 50f : 36f;
+                var faceHeight = boss ? 78f : 56f;
+                builder.TextNode(parent + "/" + name, "Label", (hitWidth - width) * 0.5f + 5f, faceTop,
+                    width - 10f, faceHeight, string.Empty, boss ? 24 : 20, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            }
+            else
+            {
+                // 快审微瑕修复：状态行（可挑战/已通关/未解锁）原先贴牌底（bottom=height），
+                // 字形触到卷云框线；上移 8px 留出明显间隙。
+                builder.TextNode(parent + "/" + name, "Label", 19f, height - 36f, 120f, 28f,
+                    string.Empty, 20, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
             }
 
-            builder.TextNode(parent + "/" + name, "Label", labelLeft, labelTop, labelWidth, labelHeight,
-                string.Empty, elite || boss ? 27 : 21, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
-
-            var markX = elite || boss ? hitWidth - 35f : hitWidth * 0.5f - 16f;
-            var markY = elite || boss ? height - 43f : 57f;
+            // ✓/锁标记收进牌面内：与状态行同排右侧的净区（避开牌缘卷云装饰与两行文字）。
+            var markX = boss ? (hitWidth + width) * 0.5f - 52f
+                : elite ? (hitWidth + width) * 0.5f - 35f
+                : hitWidth * 0.5f - 16f;
+            var markY = boss ? 88f : elite ? 46f : 57f;
             var mark = builder.TextNode(parent + "/" + name, "Mark", markX, markY, 32f, 35f,
                 string.Empty, 22, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
             mark.gameObject.SetActive(false);
 
-            var current = builder.Node(parent + "/" + name, "Current", -32f, height - 97f, 103f, 47f);
-            current.gameObject.AddComponent<Image>().color = new Color(1f, 0.87f, 0.57f, 0.95f);
+            // P1-1/P1-4 返工：三种牌的"当前"绶带统一牌顶居中（普通关原先按首领牌旧坐标
+            // 落在牌面内遮住关名），有绶带时状态语义由牌面文字承担，不再双"当前"。
+            // 普通关牌矮（107 高，关名字形约从 y28 起），绶带略再上提保证不遮字。
+            var currentX = (hitWidth - 103f) * 0.5f;
+            var currentY = elite || boss ? -14f : -20f;
+            var current = builder.Node(parent + "/" + name, "Current", currentX, currentY, 103f, 47f);
+            // 绶带对齐效果图：暖金匾底 + 深棕字（普通关保持旧样式不受影响）。
+            current.gameObject.AddComponent<Image>().color = new Color(0.97f, 0.8f, 0.4f, 0.96f);
             builder.TextNode(parent + "/" + name + "/Current", "Label", 0f, 0f, 103f, 47f, "当前", 26,
                 new Color(0.30f, 0.15f, 0.025f), TextAnchor.MiddleCenter);
             current.gameObject.SetActive(false);
@@ -161,95 +202,104 @@ namespace Gxdl.EditorTools
 
         static void BuildHeader(UiPrefabBuilder builder)
         {
-            var header = builder.Node("", "Header", 0f, 0f, 750f, HeaderHeight);
-            header.gameObject.AddComponent<Image>().color = new Color(0.035f, 0.13f, 0.2f);
+            // 头部不再压深色条带，题牌/返回钮自带底板浮在山水底图上（720 宽口径居中）。
+            var header = builder.Node("", "Header", 0f, 0f, 720f, HeaderHeight);
+            header.gameObject.AddComponent<Image>().color = Color.clear;
 
-            var back = builder.Node("Header", "Back", 16f, 22f, 175f, 52f);
-            var backImage = back.gameObject.AddComponent<Image>();
-            backImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
-            backImage.raycastTarget = true;
-            back.gameObject.AddComponent<Button>().targetGraphic = backImage;
-            builder.TextNode("Header/Back", "Label", 0f, 0f, 175f, 52f, "‹ 十域地图", 24, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            var back = SkinImage(builder, "Header", "Back", 16f, 22f, 175f, 52f, "map-btn-back", true);
+            if (back != null) back.type = Image.Type.Sliced;
+            back.gameObject.AddComponent<Button>().targetGraphic = back;
+            builder.TextNode("Header/Back", "Label", 0f, 0f, 175f, 52f, "返回", 24, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
 
-            builder.TextNode("Header", "Name", 205f, 10f, 520f, 64f, string.Empty, 43, new Color(1f, 0.87f, 0.57f));
-            builder.TextNode("Header", "Story", 100f, 76f, 600f, 38f, string.Empty, 26, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
-            builder.ImageNode("Header", "Progress Track", 70f, 194f, 537f, 3f, new Color(0.41f, 0.55f, 0.56f));
+            var plate = SkinImage(builder, "Header", "Name Plate", 130f, 14f, 460f, 84f, "map-title-plate");
+            if (plate != null) plate.type = Image.Type.Sliced;
 
-            var fill = builder.Node("Header", "Progress Fill", 70f, 194f, 537f, 3f);
+            builder.TextNode("Header", "Name", 100f, 10f, 520f, 64f, string.Empty, 42, ScreenPrefabKit.Gold, TextAnchor.MiddleCenter);
+            builder.TextNode("Header", "Story", 60f, 96f, 600f, 32f, string.Empty, 23, StoryInk, TextAnchor.MiddleCenter);
+
+            // 进度轨整条切片（含四个里程碑节点与末端宝匣），里程碑文案实时标注。
+            SkinImage(builder, "Header", "Progress Track", 92f, 160f, 537f, 39f, "map-progress-bar");
+
+            var fill = builder.Node("Header", "Progress Fill", 92f, 194f, 537f, 3f);
             var fillImage = fill.gameObject.AddComponent<Image>();
-            fillImage.color = new Color(1f, 0.82f, 0.45f);
+            fillImage.color = new Color(1f, 0.82f, 0.45f, 0f); // 进度由文字与轨道呈现，填充保留契约但不可见。
             fillImage.raycastTarget = false;
             // 只改水平 anchorMax 会让宽度塌成 0，这里显式清掉。
             fill.anchorMax = new Vector2(0f, 1f);
             fill.sizeDelta = new Vector2(537f, 3f);
 
-            builder.TextNode("Header", "Progress", 250f, 114f, 250f, 42f, string.Empty, 27, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            builder.TextNode("Header", "Progress", 235f, 128f, 250f, 30f, string.Empty, 24, StoryInk, TextAnchor.MiddleCenter);
 
-            // 四个里程碑对应第 5 / 10 / 15 / 20 关。
+            // 四个里程碑对应第 5 / 10 / 15 / 20 关，x 对齐轨道切片上的四个节点（20% 步进）。
             for (var i = 0; i < 4; i++)
             {
                 var room = (i + 1) * 5;
-                var x = 70f + 537f * room / 20f - 41f;
-                builder.ImageNode("Header", "Milestone " + i, x + 14f, 150f, 54f, 54f,
-                    new Color(0.52f, 0.67f, 0.69f, 0.9f));
-                builder.TextNode("Header", "Milestone " + i + " Label", x - 5f, 199f, 92f, 30f,
-                    room + "关", 23, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+                var center = 92f + 537f * (0.2f + 0.2f * i);
+                builder.TextNode("Header", "Milestone " + i + " Label", center - 46f, 202f, 92f, 28f,
+                    room + "关", 22, StoryInk, TextAnchor.MiddleCenter);
             }
 
-            var chest = builder.Node("Header", "Chest", 653f, 145f, 82f, 79f);
+            // 宝匣按钮压在轨道切片末端的烤焙宝匣上（轨心 y≈179），锁定/可领取状态由 View 压灰区分。
+            var chest = builder.Node("Header", "Chest", 564f, 140f, 82f, 79f);
             var chestImage = chest.gameObject.AddComponent<Image>();
-            chestImage.color = new Color(0.05f, 0.09f, 0.08f, 0.0f);
+            chestImage.sprite = Skin("map-node-locked");
+            chestImage.enabled = chestImage.sprite != null;
             chestImage.raycastTarget = true;
             chest.gameObject.AddComponent<Button>().targetGraphic = chestImage;
-            builder.ImageNode("Header/Chest", "Icon", 12f, 0f, 58f, 58f, new Color(0.66f, 0.52f, 0.28f));
-            builder.TextNode("Header/Chest", "State", -13f, 56f, 108f, 26f, string.Empty, 21, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            builder.TextNode("Header/Chest", "State", -13f, 84f, 108f, 26f, string.Empty, 21, StoryInk, TextAnchor.MiddleCenter);
         }
 
         static void BuildDetail(UiPrefabBuilder builder)
         {
             // 详情面板贴底固定高度，地图视口的高度差额全部由它上方的地图吸收。
+            // 面板本体用 map-panel-detail 切片，四周透出山水底图。
             var detail = builder.AnchoredNode("", "Detail", AnchorPreset.StretchBottom,
                 new Vector2(0f, DetailHeight), Vector2.zero);
             detail.sizeDelta = new Vector2(0f, DetailHeight);
-            detail.gameObject.AddComponent<Image>().color = new Color(0.055f, 0.12f, 0.16f, 0.96f);
+            detail.gameObject.AddComponent<Image>().color = Color.clear;
 
-            builder.ImageNode("Detail", "Plate", 16f, 0f, 718f, 384f, new Color(0.06f, 0.14f, 0.17f, 0.98f));
+            var plate = SkinImage(builder, "Detail", "Plate", 11f, 0f, 698f, 384f, "map-panel-detail");
+            if (plate != null) plate.type = Image.Type.Sliced;
 
-            builder.TextNode("Detail", "Title", 182f, 10f, 386f, 57f, string.Empty, 33, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
-            builder.TextNode("Detail", "Enemy", 45f, 59f, 660f, 39f, string.Empty, 27, Ink);
-            builder.TextNode("Detail", "Reward State", 45f, 102f, 660f, 31f, string.Empty, 24, Ink);
+            builder.TextNode("Detail", "Title", 170f, 14f, 360f, 46f, string.Empty, 31, ScreenPrefabKit.Gold, TextAnchor.MiddleCenter);
+            builder.TextNode("Detail", "Enemy", 30f, 66f, 660f, 38f, string.Empty, 26, ScreenPrefabKit.Cream);
+            builder.TextNode("Detail", "Reward State", 30f, 106f, 660f, 30f, string.Empty, 22, ScreenPrefabKit.Cream);
 
             for (var i = 0; i < 5; i++)
             {
-                var slot = builder.Node("Detail", "Reward " + i, 65f + i * 120f, 139f, 112f, 47f);
-                builder.ImageNode("Detail/Reward " + i, "Icon", 0f, 0f, 47f, 47f, new Color(0.66f, 0.52f, 0.28f, 0.9f));
-                builder.TextNode("Detail/Reward " + i, "Value", 50f, 0f, 62f, 47f, string.Empty, 24, Ink);
+                var slotName = "Reward " + i;
+                var slot = builder.Node("Detail", slotName, 45f + i * 126f, 134f, 112f, 116f);
+                SkinImage(builder, "Detail/" + slotName, "Icon Slot", 0f, 0f, 112f, 116f, "map-slot-reward-0" + (i + 1));
+                var icon = builder.ImageNode("Detail/" + slotName, "Icon", 28f, 10f, 56f, 58f, Color.white);
+                icon.name = "Icon";
+                builder.TextNode("Detail/" + slotName, "Value", 4f, 74f, 104f, 40f, string.Empty, 19, Ink, TextAnchor.MiddleCenter);
                 slot.gameObject.SetActive(false);
             }
 
-            var challenge = builder.Node("Detail", "Challenge", 238f, 282f, 444f, 80f);
-            var challengeImage = challenge.gameObject.AddComponent<Image>();
-            challengeImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
-            challengeImage.raycastTarget = true;
-            challenge.gameObject.AddComponent<Button>().targetGraphic = challengeImage;
-            builder.TextNode("Detail/Challenge", "Label", 0f, 0f, 444f, 80f, "挑战", 32, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
+            var challenge = SkinImage(builder, "Detail", "Challenge", 138f, 272f, 444f, 86f, "map-btn-challenge", true);
+            if (challenge != null) challenge.type = Image.Type.Sliced;
+            challenge.gameObject.AddComponent<Button>().targetGraphic = challenge;
+            builder.TextNode("Detail/Challenge", "Label", 0f, 0f, 444f, 86f, "挑战", 32, ChallengeInk, TextAnchor.MiddleCenter);
 
             var growth = builder.Node("Detail", "Growth", 42f, 290f, 174f, 64f);
             var growthImage = growth.gameObject.AddComponent<Image>();
             growthImage.color = new Color(0.06f, 0.14f, 0.17f, 0.0f);
             growthImage.raycastTarget = true;
             growth.gameObject.AddComponent<Button>().targetGraphic = growthImage;
-            builder.TextNode("Detail/Growth", "Label", 0f, 0f, 174f, 64f, "修行养成 ›", 26, Ink, TextAnchor.MiddleCenter);
+            builder.TextNode("Detail/Growth", "Label", 0f, 0f, 174f, 64f, "修行养成 ›", 26, ScreenPrefabKit.Cream, TextAnchor.MiddleCenter);
 
             // 提示浮在详情面板顶边上方，由 View 依据滚动位置显示 / 隐藏。
+            // P1-2 配套：提示区亮度随章翻转（ch08 头部暗、底部亮沙地），用米白字+深描边通吃深浅底图。
             var hint = builder.Node("", "Scroll Hint", 0f, 0f, 230f, 34f);
-            builder.TextNode("Scroll Hint", "Label", 0f, 0f, 230f, 34f, "滑动探索  ▾", 24,
-                new Color(0.12f, 0.25f, 0.28f), TextAnchor.MiddleCenter).gameObject
-                .AddComponent<Shadow>().effectColor = Color.white;
+            var hintLabel = builder.TextNode("Scroll Hint", "Label", 0f, 0f, 230f, 34f, "滑动探索  ▾", 24,
+                new Color(0.95f, 0.92f, 0.83f), TextAnchor.MiddleCenter);
+            var hintOutline = hintLabel.gameObject.AddComponent<Outline>();
+            hintOutline.effectColor = new Color(0.18f, 0.12f, 0.04f, 0.85f);
+            hintOutline.effectDistance = new Vector2(1.2f, -1.2f);
             hint.anchorMin = new Vector2(0f, 0f);
             hint.anchorMax = new Vector2(0f, 0f);
             hint.pivot = new Vector2(0f, 0f);
-            hint.anchoredPosition = new Vector2(260f, DetailHeight + 34f);
+            hint.anchoredPosition = new Vector2(245f, DetailHeight + 34f);
         }
 
         static void Bind(string prefabPath)
@@ -262,6 +312,13 @@ namespace Gxdl.EditorTools
                 if (view == null) view = contents.AddComponent<ChapterMapView>();
 
                 var so = new SerializedObject(view);
+                Set(so, "chapterBackgroundImage", Find(contents, "Background")?.GetComponent<Image>());
+                Set(so, "nodeClearedSprite", AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "map-node-cleared.png"));
+                Set(so, "nodeCurrentSprite", AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "map-node-current.png"));
+                // P2-1（lockplate-20261126）：锁定态整牌三变体（普通/精英/首领），异形切片原比例。
+                Set(so, "nodeLockedNormalSprite", AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "chapter-node-lock-normal.png"));
+                Set(so, "nodeLockedEliteSprite", AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "chapter-node-lock-elite.png"));
+                Set(so, "nodeLockedBossSprite", AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "chapter-node-lock-boss.png"));
                 Set(so, "backButton", Find(contents, "Header/Back")?.GetComponent<Button>());
                 Set(so, "chapterNameText", FindText(contents, "Header/Name"));
                 Set(so, "chapterStoryText", FindText(contents, "Header/Story"));
@@ -284,9 +341,8 @@ namespace Gxdl.EditorTools
                 for (var i = 0; i < 4; i++) milestones.Add(FindText(contents, "Header/Milestone " + i + " Label"));
                 SetArray(so, "milestoneLabels", milestones);
 
-                var terrain = new List<Image>();
-                for (var i = 0; i < 4; i++) terrain.Add(ImageOf(contents, "Chapter Map Viewport/Chapter Map Content/Chapter Terrain " + i));
-                SetArray(so, "terrainImages", terrain);
+                // 换皮后无地形段，保留字段契约绑空数组；SetTerrainTint 变为空操作。
+                SetArray(so, "terrainImages", new List<Image>());
 
                 var buttons = new List<Button>();
                 var glows = new List<Image>();
@@ -295,6 +351,7 @@ namespace Gxdl.EditorTools
                 var labels = new List<Text>();
                 var marks = new List<Text>();
                 var currents = new List<GameObject>();
+                var indexes = new List<Text>();
                 for (var i = 1; i <= 20; i++)
                 {
                     var path = "Chapter Map Viewport/Chapter Map Content/Stage " + i;
@@ -306,6 +363,8 @@ namespace Gxdl.EditorTools
                     labels.Add(FindText(contents, path + "/Label"));
                     marks.Add(FindText(contents, path + "/Mark"));
                     currents.Add(Find(contents, path + "/Current")?.gameObject);
+                    // Index 只在普通关节点存在（精英/首领无此节点），View 按解锁态显隐。
+                    indexes.Add(FindText(contents, path + "/Index"));
                 }
 
                 SetArray(so, "nodeButtons", buttons);
@@ -315,17 +374,21 @@ namespace Gxdl.EditorTools
                 SetArray(so, "nodeLabels", labels);
                 SetArray(so, "nodeMarks", marks);
                 SetArray(so, "nodeCurrentMarks", currents);
+                SetArray(so, "nodeIndexTexts", indexes);
 
                 var slots = new List<GameObject>();
                 var slotLabels = new List<Text>();
+                var slotIcons = new List<Image>();
                 for (var i = 0; i < 5; i++)
                 {
                     slots.Add(Find(contents, "Detail/Reward " + i)?.gameObject);
                     slotLabels.Add(FindText(contents, "Detail/Reward " + i + "/Value"));
+                    slotIcons.Add(ImageOf(contents, "Detail/Reward " + i + "/Icon"));
                 }
 
                 SetArray(so, "detailSlots", slots);
                 SetArray(so, "detailSlotLabels", slotLabels);
+                SetArray(so, "detailSlotIcons", slotIcons);
                 so.ApplyModifiedPropertiesWithoutUndo();
 
                 PrefabUtility.SaveAsPrefabAsset(contents, prefabPath);
@@ -350,7 +413,11 @@ namespace Gxdl.EditorTools
         static void Set(SerializedObject so, string field, Object value)
         {
             var property = so.FindProperty(field);
-            if (property == null || value == null) return;
+            if (property == null || value == null)
+            {
+                if (property == null) Debug.LogError("[ChapterMap] Bind 字段缺失：" + field);
+                return;
+            }
             property.objectReferenceValue = value;
         }
 

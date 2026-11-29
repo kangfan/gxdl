@@ -155,20 +155,20 @@ namespace Gxdl.EditorTools
             backImage.color = new Color(0.15f, 0.38f, 0.35f, 0.94f);
             backImage.raycastTarget = true;
             back.gameObject.AddComponent<Button>().targetGraphic = backImage;
-            builder.TextNode("Difficulty Header/Difficulty Back", "Label", 0f, 0f, 177f, 52f, "‹ 返回秘境", 26, Cream,
+            builder.TextNode("Difficulty Header/Difficulty Back", "Label", 0f, 0f, 177f, 52f, "返回", 26, Cream,
                 TextAnchor.MiddleCenter);
 
-            var name = builder.TextNode("Difficulty Header", "Difficulty Name", 193f, 19f, 400f, 63f, string.Empty, 43,
+            var name = builder.TextNode("Difficulty Header", "Difficulty Name", 178f, 19f, 400f, 63f, string.Empty, 43,
                 Gold, TextAnchor.MiddleLeft);
             Fit(name);
 
-            builder.ImageNode("Difficulty Header", "Difficulty Portal", 633f, 8f, 100f, 100f,
+            builder.ImageNode("Difficulty Header", "Difficulty Portal", 608f, 8f, 100f, 100f,
                 new Color(0.10f, 0.30f, 0.28f, 0.8f)).raycastTarget = false;
 
-            var attempts = builder.TextNode("Difficulty Header", "Difficulty Attempts", 60f, 95f, 630f, 34f,
+            var attempts = builder.TextNode("Difficulty Header", "Difficulty Attempts", 45f, 95f, 630f, 34f,
                 string.Empty, 25, Cream, TextAnchor.MiddleLeft);
             Fit(attempts);
-            builder.TextNode("Difficulty Header", "Difficulty Hint", 40f, 137f, 420f, 30f, "已通关难度可速通", 22, Cream);
+            builder.TextNode("Difficulty Header", "Difficulty Hint", 25f, 137f, 420f, 30f, "已通关难度可速通", 22, Cream);
         }
 
         static void BuildDetail(UiPrefabBuilder builder)
@@ -176,17 +176,17 @@ namespace Gxdl.EditorTools
             // 详情贴底，高度固定；奖励横排两行三列，条数由 ApplyRewards 决定显隐。
             var detail = builder.AnchoredNode("", "Difficulty Selection Detail", AnchorPreset.StretchBottom,
                 new Vector2(0f, DetailHeight));
-            var paper = builder.ImageNode("Difficulty Selection Detail", "Detail Paper", 16f, 0f, 718f, DetailHeight,
+            var paper = builder.ImageNode("Difficulty Selection Detail", "Detail Paper", 11f, 0f, 698f, DetailHeight,
                 new Color(0.055f, 0.12f, 0.16f, 0.97f));
             paper.raycastTarget = true;
 
-            var strip = builder.ImageNode("Difficulty Selection Detail", "Title Strip", 170f, 0f, 410f, 58f, Cream);
+            var strip = builder.ImageNode("Difficulty Selection Detail", "Title Strip", 155f, 0f, 410f, 58f, Cream);
             strip.raycastTarget = false;
             var title = builder.TextNode("Difficulty Selection Detail/Title Strip", "Title", 10f, -4f, 390f, 46f,
                 string.Empty, 28, Cream, TextAnchor.MiddleCenter);
             Fit(title);
 
-            var rewardState = builder.TextNode("Difficulty Selection Detail", "Reward State", 60f, 62f, 630f, 36f,
+            var rewardState = builder.TextNode("Difficulty Selection Detail", "Reward State", 45f, 62f, 630f, 36f,
                 string.Empty, 26, Ink, TextAnchor.MiddleLeft);
             Fit(rewardState);
 

@@ -20,8 +20,8 @@ public partial class GxdlGame {
  void DrawGemWorkshop(int slot,int socket,int color){
   auto=false;battle=false;Clear();ExpansionScreen="gems";Rules.EnsureExpansion();gemSlot=Mathf.Clamp(slot,0,11);gemSocket=Mathf.Clamp(socket,0,1);gemColor=Mathf.Clamp(color,0,3);
   gemBackdrop=null;gemStage=null;gemTypes=null;gemInventory=null;gemFooter=null;for(int i=0;i<6;i++)gemStocks[i]=null;fitExpandedPage=FitGemPage;FitGemPage();
-  gemBackdrop=Art(GuxuUiArt.Optional("gem-workbench"),view,0,0,750,1334,false).rectTransform;
-  SealButton("‹ 返回修行",view,14,24,173,52,ShowGrowthHub).name="Gem Back";
+  gemBackdrop=(PrefabBackground(Gxdl.Modules.UiScreens.Gems,"Background")??Art(GuxuUiArt.Optional("gem-workbench"),view,0,0,750,1334,false)).rectTransform;
+  SealButton("返回",view,14,24,173,52,ShowGrowthHub).name="Gem Back";
   Txt("灵玉镶嵌",view,203,17,340,63,42,gold);
   Txt("库存 "+Rules.Save.gemInventory.Sum()+" 枚",view,540,29,196,44,24,cream).name="Gem Total Inventory";
   Txt("20 / 40关开启镶孔 · 免费卸下",view,140,84,490,32,23,cream);
@@ -72,7 +72,7 @@ public partial class GxdlGame {
   bool top=index%6==5;var combine=SealButton(top?"最高级":"3合1",tray,40,242,170,49,()=>GrowthAction(()=>Rules.CombineGem(index),()=>DrawGemWorkshop(gemSlot,gemSocket,gemColor),"需要3枚同级未镶嵌灵玉"));combine.name="Gem Combine";combine.interactable=Rules.CanCombineGem(index);
   if(top)Txt("已达灵玉最高等级",tray,245,246,400,40,25,ink,TextAnchor.MiddleLeft);
   else{Art(GuxuItemIcons.Gem(index+1),tray,233,239,52,52);Txt((index%6+1)+"级×3  →",tray,287,247,180,34,25,ink);Art(GuxuItemIcons.Gem(index+2),tray,466,239,52,52);Txt((index%6+2)+"级×1",tray,522,247,142,34,25,ink);}
-  SealButton("获取灵玉",gemFooter,75,334,270,52,()=>ShowDungeon(1)).name="Gem Get More";SealButton("返回修行",gemFooter,405,334,270,52,ShowGrowthHub).name="Gem Return";
+  SealButton("获取灵玉",gemFooter,75,334,270,52,()=>ShowDungeon(1)).name="Gem Get More";SealButton("返回",gemFooter,405,334,270,52,ShowGrowthHub).name="Gem Return";
  }
 }
 }

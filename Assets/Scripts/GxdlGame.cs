@@ -15,10 +15,14 @@ public partial class GxdlGame:MonoBehaviour {
  static readonly string[] slots={"兵器","头冠","羽翼","靴子","腰带","护腕","葫芦","项链","玉佩","幡旗","宝珠","道袍"};
  static readonly string[] quality={"","白·凡品","绿·良品","蓝·上品","紫·史诗","橙·传说"};
  readonly Color ink=new Color(.16f,.24f,.22f),cream=new Color(.94f,.94f,.87f),gold=new Color(.86f,.78f,.54f);
+ // 羊皮面板墨色系（批次 batchc-20261126 reward 族弹层）。
+ readonly Color inkSoft=new Color(.36f,.31f,.26f),TitleInk=new Color(.42f,.25f,.08f);
  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Bootstrap(){if(FindObjectOfType<GxdlGame>()==null)new GameObject("古墟大陆").AddComponent<GxdlGame>();}
  void Awake(){Instance=this;Application.targetFrameRate=60;Application.runInBackground=true;Screen.orientation=ScreenOrientation.Portrait;font=Resources.Load<Font>("Original/GameFont");
- var canvas=new GameObject("Game Canvas",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));var c=canvas.GetComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceCamera;c.worldCamera=Camera.main;c.planeDistance=10;var sc=canvas.GetComponent<CanvasScaler>();sc.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;sc.referenceResolution=new Vector2(750,1334);sc.matchWidthOrHeight=.5f;
- backgroundMusic=gameObject.AddComponent<GuxuBackgroundMusic>();root=canvas.GetComponent<RectTransform>();if(FindObjectOfType<EventSystem>()==null)new GameObject("Event System",typeof(EventSystem),typeof(StandaloneInputModule));InitializeModules();InitializeAccounts();}
+ var canvas=new GameObject("Game Canvas",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));var c=canvas.GetComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceCamera;c.worldCamera=Camera.main;c.planeDistance=10;var sc=canvas.GetComponent<CanvasScaler>();sc.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;sc.referenceResolution=new Vector2(720,1280);sc.matchWidthOrHeight=.5f;
+ backgroundMusic=gameObject.AddComponent<GuxuBackgroundMusic>();root=canvas.GetComponent<RectTransform>();if(FindObjectOfType<EventSystem>()==null)new GameObject("Event System",typeof(EventSystem),typeof(StandaloneInputModule));
+ // 每页背景由该页 prefab 持有，Canvas 不创建全局或临时公共底图。
+ InitializeModules();InitializeAccounts();}
  // prefab 界面的宿主。旧界面路径保持不变，两者共用同一个 Canvas。
  // GameEntry 在 AfterSceneLoad 才建组合根，顺序不保证早于本方法，这里兜底自建。
  void InitializeModules(){var bootstrap=Gxdl.Core.GameBootstrap.Instance;if(bootstrap==null)bootstrap=new GameObject("Game Bootstrap").AddComponent<Gxdl.Core.GameBootstrap>();bootstrap.InitializeUi(root,font);}
@@ -30,14 +34,23 @@ public partial class GxdlGame:MonoBehaviour {
  Text Txt(string value,Transform p,float x,float y,float w,float h,int size=26,Color? color=null,TextAnchor align=TextAnchor.MiddleCenter){var r=Rect(value,p,x,y,w,h);var t=r.gameObject.AddComponent<Text>();t.font=font;t.text=GuxuDisplayText.Normalize(value);t.fontSize=size;t.color=color??cream;t.alignment=align;t.raycastTarget=false;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;return t;}
  Button Btn(string value,Transform p,float x,float y,float w,float h,Action action,string asset=null,Color? color=null,int size=26){var im=Img(asset??"",p,x,y,w,h,color??(asset==null?new Color(.15f,.38f,.35f,.94f):Color.white));im.name=value.Length>0?value:"Button";if(value.Length>0&&asset==null&&im.color.a>.05f){var art=PageArt("button-flat");if(art){im.sprite=art;im.type=Image.Type.Sliced;if(RedesignedPage)im.pixelsPerUnitMultiplier=art.rect.height/h;im.color=color.HasValue?Color.Lerp(Color.white,color.Value,.35f):Color.white;}}im.raycastTarget=true;var b=im.gameObject.AddComponent<Button>();b.targetGraphic=im;b.onClick.AddListener(()=>action());if(value.Length>0)Txt(value,im.transform,0,0,w,h,size);return b;}
  OriginalAnimation Anim(string name,string clip,Transform p,float x,float y,float w,float h,bool loop=true){var r=Rect(name,p,x,y,w,h);r.gameObject.AddComponent<RawImage>().raycastTarget=false;var a=r.gameObject.AddComponent<OriginalAnimation>();a.Load(name,clip,loop);return a;}
- void Clear(){fitExpandedPage=null;screenVersion++;CloseScreen();if(toastPanel!=null)Destroy(toastPanel.gameObject);if(toast!=null)Destroy(toast.gameObject);if(view!=null){view.gameObject.SetActive(false);Destroy(view.gameObject);}CloseModal();view=Rect("Screen",root,0,0,750,1334);FitPage(view);toast=null;toastPanel=null;}
+ void Clear(){fitExpandedPage=null;screenVersion++;CloseScreen();if(toastPanel!=null)Destroy(toastPanel.gameObject);if(toast!=null)Destroy(toast.gameObject);if(view!=null){view.gameObject.SetActive(false);Destroy(view.gameObject);}CloseModal();
+  view=Rect("Screen",root,0,0,750,1334);FitPage(view);
+  toast=null;toastPanel=null;}
  void FitPage(RectTransform page){if(page==view&&fitExpandedPage!=null){fitExpandedPage();return;}Canvas.ForceUpdateCanvases();float scale=Mathf.Min(root.rect.width/750f,root.rect.height/1334f);page.anchorMin=page.anchorMax=new Vector2(.5f,.5f);page.pivot=new Vector2(0,1);page.anchoredPosition=new Vector2(-375,667)*scale;page.localScale=Vector3.one*scale;if(page==modal)FitModalShade();}
+ // prefab 页（720×1280 设计口径）：原生切片按 1:1 像素显示，旧轨 FitPage 的 750 基准不适用。
+ void FitPrefabPage(RectTransform page){
+  // 宿主是固定构图页面的唯一布局者，避免缓存重入/改分辨率后根组件再次改锚点。
+  var layout=page.GetComponent<Gxdl.Modules.UiRootLayout>();if(layout)layout.enabled=false;
+  var safeArea=page.GetComponent<Gxdl.Modules.SafeAreaFitter>();if(safeArea)safeArea.enabled=false;
+  Canvas.ForceUpdateCanvases();float scale=Mathf.Min(root.rect.width/720f,root.rect.height/1280f);page.anchorMin=page.anchorMax=new Vector2(.5f,.5f);page.pivot=new Vector2(0,1);page.anchoredPosition=new Vector2(-360,640)*scale;page.localScale=Vector3.one*scale;
+ }
  void FitModalShade(){if(!modal)return;var shade=modal.Find("Full Canvas Modal Shade") as RectTransform;if(shade)shade.sizeDelta=root.rect.size/modal.localScale.x;}
  void RefreshViewportLayout(){
   if(!root||(fittedScreenWidth==Screen.width&&fittedScreenHeight==Screen.height))return;
   fittedScreenWidth=Screen.width;fittedScreenHeight=Screen.height;
   if(view)FitPage(view);if(modal)FitPage(modal);if(toastPanel)FitPage(toastPanel);
-  if(activeModulePage&&activeModule is Gxdl.Modules.HomeView)FitPage(activeModulePage);
+  foreach(Transform child in root)if(child.gameObject.activeSelf&&child.GetComponent<Gxdl.Modules.UiModule>())FitPrefabPage((RectTransform)child);
  }
  Color Grade(int q)=>GuxuAnimation.QualityColors[Mathf.Clamp(q-1,0,4)];
  Image ItemCell(Sprite item,Transform p,float x,float y,float size,int quality=1){
@@ -52,9 +65,13 @@ public partial class GxdlGame:MonoBehaviour {
  RectTransform OpenModal(string title,float height=640){
   CloseModal();modal=Rect("Modal",root,0,0,750,1334);FitPage(modal);var shade=Img("",modal,0,0,750,1334,new Color(.01f,.05f,.07f,.83f));shade.name="Full Canvas Modal Shade";shade.raycastTarget=true;shade.rectTransform.anchorMin=shade.rectTransform.anchorMax=shade.rectTransform.pivot=new Vector2(.5f,.5f);shade.rectTransform.anchoredPosition=Vector2.zero;FitModalShade();
   float y=(1334-height)*.5f;var panel=Rect(title,modal,35,y,680,height);
-  var art=Art(GuxuUiArt.Optional("ui23-panel-modal",true)??GuxuUiArt.ModalPanel,panel,0,0,680,height,false);art.name="Modal Paper";art.pixelsPerUnitMultiplier=2.5f*art.sprite.rect.width/1024f;
-  Txt(title,panel,55,25,515,54,32,ink,TextAnchor.MiddleLeft).name="Modal Header";Img("",panel,45,88,590,2,new Color(.44f,.39f,.25f,.5f)).name="Modal Separator";
-  var close=Btn("×",panel,580,27,55,55,CloseModal,null,new Color(.24f,.34f,.31f),32);close.name="Close Modal";UiFeedback.Pop(panel);return panel;
+  // C1：公共弹窗骨架换皮——relic-modal-panel 青玉金框山水纸面（遗宝图鉴同族、已验收），九宫格纵向拉伸。
+  var art=Art(GuxuUiArt.Optional("relic-modal-panel",true)??GuxuUiArt.Optional("ui23-panel-modal",true)??GuxuUiArt.ModalPanel,panel,0,0,680,height,false);art.name="Modal Paper";
+  // 设计师复核小修：标题嵌入面板内（顶部金框装饰带下方居中，深墨字浅纸面可读），分隔线随行下移。
+  Txt(title,panel,44,70,592,48,30,ink,TextAnchor.MiddleCenter).name="Modal Header";Img("",panel,45,126,590,2,new Color(.44f,.39f,.25f,.5f)).name="Modal Separator";
+  // 关闭钮换家族暖金钮 close.png；沿用「Close Modal」节点名（调用方 Find 兼容）。
+  var closeArt=Img("",panel,577,6,88,98);closeArt.sprite=GuxuUiArt.Optional("close");closeArt.raycastTarget=true;closeArt.name="Close Modal";var closeArtButton=closeArt.gameObject.AddComponent<Button>();closeArtButton.targetGraphic=closeArt;closeArtButton.onClick.AddListener(CloseModal);
+  UiFeedback.Pop(panel);return panel;
  }
  public void CloseModal(){RestorePrepSource();if(modal!=null){modal.gameObject.SetActive(false);Destroy(modal.gameObject);modal=null;}}
  void Collection(string title,string body){if(busy)return;auto=false;var p=OpenModal(title,380);Txt(body,p,40,105,600,150,28,ink);Btn("返回修行",p,190,280,300,60,CloseModal,null);}

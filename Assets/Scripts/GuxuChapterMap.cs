@@ -34,15 +34,28 @@ public partial class GxdlGame {
  }
  Gxdl.Modules.ChapterMapView.ChapterNodeState ChapterNode(int id){
   var stage=Stages.stages[id-1];bool elite=stage.room%5==0&&!stage.boss,cleared=Rules.Save.firstClears[stage.id-1],open=GuxuStageRules.CanEnter(stage,Rules.Save),current=stage.id==Rules.Save.stage;
-  // 旧节点文字：普通关固定显示关号，精英/首领与状态同放在标签里。
-  string label=stage.boss?"第"+stage.id+"关 · 首领":elite?"第"+stage.id+"关 · 精英":cleared?"已通关":current?"当前":stage.waves>1?"双波试炼":open?"可挑战":"未解锁";
+  // P1-1/P2-6 返工：精英/首领牌面内显示关名+状态（两行），类型副题由 prefab 横条固定展示；
+  // 当前节点的"当前"语义由绶带承担，牌面状态词不再重复"当前"（显示可挑战）。
+  // 普通关铭牌：固定关号 + 状态标签（当前时同样显示可挑战）。
+  string state=cleared?"已通关":current||open?"可挑战":"未解锁";
+  string label=stage.boss||elite?"第"+stage.id+"关\n"+state:cleared?"已通关":current?"可挑战":stage.waves>1?"双波试炼":open?"可挑战":"未解锁";
   return new Gxdl.Modules.ChapterMapView.ChapterNodeState{Label=label,Unlocked=open,Cleared=cleared,Current=current};
+ }
+ // P1-2：章节头部文字色随底图明暗由配置提供（regions.headerInk，#RRGGBB[AA]），缺省回退深墨。
+ Color RegionHeaderInk(GuxuRegion region){
+  if(region!=null&&!string.IsNullOrEmpty(region.headerInk)&&ColorUtility.TryParseHtmlString(region.headerInk,out var ink))return ink;
+  return new Color(.22f,.3f,.36f);
  }
  Gxdl.Modules.ChapterMapView.ChapterDetail ChapterDetailOf(int id){
   var stage=Stages.stages[id-1];bool open=GuxuStageRules.CanEnter(stage,Rules.Save),first=!Rules.Save.firstClears[stage.id-1];
+  var reward=GuxuStageRules.Reward(stage,first);
+  // 图标口径与 RewardItems/RewardCells 一致：0符 1尘 3铁 4悟 2修为 5石，-1 为宝石。
+  int[] counts={reward.seals,reward.dust,reward.ore,reward.insight,reward.exp,reward.stones,reward.gems},icons={0,1,3,4,2,5,-1};
+  var kinds=new System.Collections.Generic.List<int>();for(int i=0;i<counts.Length;i++)if(counts[i]>0)kinds.Add(icons[i]);
   return new Gxdl.Modules.ChapterMapView.ChapterDetail{Title="第"+stage.id+"关 · "+ChapterKind(stage),Enemy=stage.guardianName+" · "+stage.waves+"波敌人",
    RewardState=open?(first?"首通奖励":"重访奖励 · 首通已领取"):"通关第"+(stage.id-1)+"关后解锁",
-   Rewards=GuxuStageRules.Reward(stage,first).ToString().Split(new[]{"  "},StringSplitOptions.RemoveEmptyEntries),
+   Rewards=reward.ToString().Split(new[]{"  "},StringSplitOptions.RemoveEmptyEntries),
+   RewardIconKinds=kinds.ToArray(),RewardGemIndex=reward.gemIndex,
    ChallengeLabel=!open?"尚未解锁":(first?"挑战第":"重访第")+stage.id+"关",CanEnter=open};
  }
  // prefab 版章节地图。宿主未就绪或 prefab 缺失时返回 false，回退旧构建。
@@ -59,7 +72,7 @@ public partial class GxdlGame {
    else{ShowChapter(regionIndex);Notify("通关本章后可领取一次");}
   });}
   page.BindNodeCallbacks(SelectChapterStage);page.BindChallenge(()=>ShowBattlePrep(Stages.stages[chapterSelections[regionIndex]-1]));page.BindGrowth(ShowGrowthHub);
-  page.Apply(regionIndex,new Gxdl.Modules.ChapterMapView.ChapterHeader{Name=region.name,Story=region.story,Progress="已通关 "+count+" / 20",ClearedCount=count,ChestReady=ready,ChestState=claimed?"已领取":ready?"可领取":"宝匣锁定"},nodes);
+  page.Apply(regionIndex,new Gxdl.Modules.ChapterMapView.ChapterHeader{Name=region.name,Story=region.story,Progress="已通关 "+count+" / 20",ClearedCount=count,ChestReady=ready,ChestState=claimed?"已领取":ready?"可领取":"宝匣锁定",Ink=RegionHeaderInk(region)},nodes);
   page.SetTerrainTint(regionIndex==0?Color.white:EncounterColors[regionIndex]);page.SetHintVisible(true);
   page.Select(chapterSelections[regionIndex]-first);page.Focus(chapterSelections[regionIndex]-first);page.ApplyDetail(ChapterDetailOf(chapterSelections[regionIndex]));
   return true;
@@ -93,7 +106,7 @@ public partial class GxdlGame {
  void DrawChapterHeader(){
   var r=Stages.regions[chapterRegion];int count=Mathf.Clamp(Rules.HighestClear-chapterRegion*20,0,20);
   var headerColor=new Color(.035f,.13f,.20f);Img("",view,0,0,750,230,chapterRegion==0?headerColor:Color.Lerp(headerColor,EncounterColors[chapterRegion],.4f));
-  SealButton("‹ 十域地图",view,16,22,175,52,ShowWorldMap).name="Chapter Back";
+  SealButton("返回",view,16,22,175,52,ShowWorldMap).name="Chapter Back";
   Txt(r.name,view,205,10,520,64,43,new Color(1f,.87f,.57f)).name="Chapter Name";
   Txt(r.story,view,100,76,600,38,26,cream);
   Art(GuxuUiArt.SecondaryButton,view,250,115,250,42,false);

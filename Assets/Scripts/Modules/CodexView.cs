@@ -16,11 +16,7 @@ namespace Gxdl.Modules
         [SerializeField] Text hintText;
 
         [Header("部位格")]
-        [SerializeField] Transform entryRoot;
-        [SerializeField] Image[] slotIcons;
-        [SerializeField] Text[] slotNames;
-        [SerializeField] Image[] slotShadows;
-        [SerializeField] Button[] slotButtons;
+        [SerializeField] CodexEntryRoot entryRoot;
 
         [Header("阶级表")]
         [SerializeField] RectTransform tablePanel;
@@ -33,6 +29,8 @@ namespace Gxdl.Modules
         [SerializeField] Text[] rowDefense;
         [SerializeField] Button[] rowButtons;
         [SerializeField] Button closeTableButton;
+        [SerializeField] Text[] qualityLabels;
+        [SerializeField] Color[] qualityTextColors;
 
         public Button Back => backButton;
         public Button CloseTable => closeTableButton;
@@ -45,24 +43,15 @@ namespace Gxdl.Modules
 
         public void BindCallbacks(System.Action<int> onSlot, System.Action<int> onRow)
         {
-            Wire(slotButtons, onSlot);
+            if (entryRoot != null) entryRoot.BindCallback(onSlot);
             Wire(rowButtons, onRow);
         }
 
-        /// <summary>刷新 12 个部位的名称与可用状态。</summary>
+        /// <summary>按快照生成部位条目并刷新名称与可用状态。</summary>
         public void ApplyEntries(CodexSnapshot snapshot)
         {
             if (hintText != null) hintText.text = snapshot.Hint;
-            var count = slotNames == null ? 0 : slotNames.Length;
-            for (var i = 0; i < count && snapshot.Entries != null && i < snapshot.Entries.Length; i++)
-            {
-                var entry = snapshot.Entries[i];
-                Set(slotNames, i, entry.Name);
-                if (slotIcons != null && i < slotIcons.Length && slotIcons[i] != null)
-                    slotIcons[i].sprite = GuxuUiArt.Item(i);
-                if (slotButtons != null && i < slotButtons.Length && slotButtons[i] != null)
-                    slotButtons[i].interactable = entry.Enabled;
-            }
+            if (entryRoot != null) entryRoot.Apply(snapshot.Entries);
         }
 
         /// <summary>刷新某个部位的品质 × 阶级数值表；rows 最多 15 行。</summary>
@@ -70,6 +59,20 @@ namespace Gxdl.Modules
         {
             if (tableTitle != null) tableTitle.text = title;
             if (tableNote != null) tableNote.text = note;
+            if (qualityLabels != null)
+            {
+                for (var i = 0; i < qualityLabels.Length; i++)
+                {
+                    var label = qualityLabels[i];
+                    if (label == null) continue;
+                    var visible = rows != null && i * 3 < rows.Length;
+                    label.transform.parent.gameObject.SetActive(visible);
+                    if (!visible) continue;
+                    var quality = rows[i * 3].Quality;
+                    label.text = GuxuUiArt.QualityName(quality);
+                    label.color = QualityInk(quality);
+                }
+            }
             if (rowButtons != null)
             {
                 for (var i = 0; i < rowButtons.Length; i++)
@@ -82,10 +85,11 @@ namespace Gxdl.Modules
             if (rows == null) return;
             for (var i = 0; i < rows.Length; i++)
             {
-                Set(rowNames, i, rows[i].Label);
-                Set(rowAttack, i, rows[i].Attack);
-                Set(rowHp, i, rows[i].Hp);
-                Set(rowDefense, i, rows[i].Defense);
+                var color = QualityInk(rows[i].Quality);
+                Set(rowNames, i, rows[i].Level > 0 ? rows[i].Level + "阶" : rows[i].Label, color);
+                Set(rowAttack, i, rows[i].Attack, color);
+                Set(rowHp, i, rows[i].Hp, color);
+                Set(rowDefense, i, rows[i].Defense, color);
             }
         }
 
@@ -101,10 +105,18 @@ namespace Gxdl.Modules
             }
         }
 
-        static void Set(Text[] target, int index, string value)
+        Color QualityInk(int quality)
+        {
+            var index = Mathf.Clamp(quality, 1, 5) - 1;
+            return qualityTextColors != null && index < qualityTextColors.Length
+                ? qualityTextColors[index] : new Color(.31f, .34f, .35f);
+        }
+
+        static void Set(Text[] target, int index, string value, Color color)
         {
             if (target == null || index < 0 || index >= target.Length || target[index] == null) return;
             target[index].text = value;
+            target[index].color = color;
         }
 
         public struct EntryCell
@@ -115,6 +127,8 @@ namespace Gxdl.Modules
 
         public struct TierRow
         {
+            public int Quality;
+            public int Level;
             public string Label;
             public string Attack;
             public string Hp;

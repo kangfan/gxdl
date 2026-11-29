@@ -66,6 +66,7 @@ namespace Gxdl.EditorTools
                     .gameObject.AddComponent<Image>();
                 background.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "ui-bg-fullscreen.png");
                 background.raycastTarget = false;
+                background.gameObject.AddComponent<UiViewportBackground>();
 
                 BuildHeader(builder);
                 BuildSkills(builder);
@@ -90,12 +91,12 @@ namespace Gxdl.EditorTools
             builder.TextNode("Header Back", "Label", 20f, 12f, 110f, 34f, "回修行", 22, BtnBackInk, TextAnchor.MiddleCenter);
 
             // 标题横幅（图集空蓝金横幅）+ 实时标题。
-            SkinImage(builder, "", "Title Banner", 215f, 30f, 320f, 66f, "prep-title");
+            SkinImage(builder, "", "Title Banner", 200f, 30f, 320f, 66f, "prep-title");
             builder.TextNode("Title Banner", "Title", 60f, 12f, 200f, 44f, "战前布置", 32, TitleInk,
                 TextAnchor.MiddleCenter);
 
-            SkinImage(builder, "", "Prep Divider", 215f, 122f, 320f, 36f, "prep-divider");
-            builder.TextNode("", "Subtitle", 215f, 130f, 320f, 26f, "选择一个主动技能", 20, SubtitleInk,
+            SkinImage(builder, "", "Prep Divider", 200f, 122f, 320f, 36f, "prep-divider");
+            builder.TextNode("", "Subtitle", 200f, 130f, 320f, 26f, "选择一个主动技能", 20, SubtitleInk,
                 TextAnchor.MiddleCenter);
         }
 
@@ -107,7 +108,7 @@ namespace Gxdl.EditorTools
             for (var i = 0; i < 4; i++)
             {
                 var path = "Skill Root/Skill " + i;
-                var cell = builder.Node("Skill Root", "Skill " + i, 25f + i * 178f, 0f, 172f, 205f);
+                var cell = builder.Node("Skill Root", "Skill " + i, 16f + i * 172f, 0f, 172f, 205f);
                 cell.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.001f);
 
                 // 图集技能圆盘（含左侧选中金盘变体），动态技能图标叠在盘心。
@@ -136,7 +137,7 @@ namespace Gxdl.EditorTools
 
         static void BuildDetail(UiPrefabBuilder builder)
         {
-            var body = SkinImage(builder, "", "Loadout Detail", 50f, 400f, 600f, 566f, "prep-card");
+            var body = SkinImage(builder, "", "Loadout Detail", 35f, 400f, 600f, 566f, "prep-card");
 
             // 卡面烘焙圆盘中心叠动态技能图标。
             var disc = builder.Node("Loadout Detail", "Altar Disc", 232f, 12f, 178f, 168f).gameObject.AddComponent<Image>();
@@ -174,11 +175,11 @@ namespace Gxdl.EditorTools
         static void BuildActions(UiPrefabBuilder builder)
         {
             var actions = builder.AnchoredNode("", "Loadout Actions", AnchorPreset.BottomLeft,
-                new Vector2(700f, 78f), new Vector2(25f, 22f));
+                new Vector2(700f, 78f), new Vector2(10f, 22f));
 
             var back = SkinImage(builder, "Loadout Actions", "Return", 10f, 6f, 280f, 62f, "prep-btn-teal", true);
             back.gameObject.AddComponent<Button>().targetGraphic = back;
-            builder.TextNode("Loadout Actions/Return", "Label", 40f, 8f, 200f, 46f, "返回修行", 24,
+            builder.TextNode("Loadout Actions/Return", "Label", 40f, 8f, 200f, 46f, "返回", 24,
                 BtnBackInk, TextAnchor.MiddleCenter);
 
             var challenge = SkinImage(builder, "Loadout Actions", "Challenge", 340f, 2f, 330f, 66f, "prep-btn-gold", true);

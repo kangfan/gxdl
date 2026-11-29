@@ -24,6 +24,10 @@ namespace Gxdl.Modules
         [Header("攀登列表")]
         [SerializeField] ScrollRect scroll;
         [SerializeField] Image[] floorArts;
+        [SerializeField] Image[] floorPlates;
+        [SerializeField] Sprite floorClearedSprite;
+        [SerializeField] Sprite floorCurrentSprite;
+        [SerializeField] Sprite floorLockedSprite;
         [SerializeField] Image[] floorGlows;
         [SerializeField] Text[] floorLabels;
         [SerializeField] Image[] floorBosses;
@@ -106,7 +110,7 @@ namespace Gxdl.Modules
             Set(hintText, hint);
         }
 
-        /// <summary>十层阶梯：解锁/已通关决定压暗与状态图标，选中决定高亮。</summary>
+        /// <summary>十层阶梯：铭牌三态（已通/当前/锁定）+ 塔身压暗 + 状态图标，选中决定高亮。</summary>
         public void SetFloors(FloorCell[] floors)
         {
             if (floors == null) return;
@@ -120,6 +124,16 @@ namespace Gxdl.Modules
                     floorArts[i].color = floor.Unlocked ? Color.white : new Color(0.59f, 0.68f, 0.70f, 1f);
                 }
 
+                // 铭牌三态与存档 towerFloor 同源：已通=青玉、当前=金框、未解锁=锁链暗牌。
+                var plate = At(floorPlates, i);
+                if (plate != null)
+                {
+                    var state = !floor.Unlocked ? floorLockedSprite
+                        : floor.Cleared ? floorClearedSprite
+                        : floorCurrentSprite;
+                    if (state != null) plate.sprite = state;
+                }
+
                 Toggle(At(floorGlows, i), floor.Selected);
                 Toggle(At(floorBosses, i), floor.Boss);
                 Toggle(At(floorLocks, i), !floor.Unlocked);
@@ -128,7 +142,7 @@ namespace Gxdl.Modules
             }
         }
 
-        /// <summary>右侧索引：文字含 Boss 标记，当前目标层标金。</summary>
+        /// <summary>右侧索引：文字含 Boss 标记，当前目标层标金；P2-4 非当前字提亮近白，配描边保证深面板上可读。</summary>
         public void SetMarkers(MarkerCell[] markers)
         {
             if (markers == null) return;
@@ -137,7 +151,7 @@ namespace Gxdl.Modules
             {
                 if (At(markerLabels, i) == null) continue;
                 markerLabels[i].text = markers[i].Label;
-                markerLabels[i].color = markers[i].Current ? UiFactory.Gold : UiFactory.Cream;
+                markerLabels[i].color = markers[i].Current ? UiFactory.Gold : new Color(0.98f, 0.98f, 0.94f);
             }
         }
 
@@ -172,7 +186,8 @@ namespace Gxdl.Modules
             if (challengeButton != null) challengeButton.interactable = detail.ChallengeEnabled;
         }
 
-        /// <summary>把选中层滚到视口内，对应旧实现的 FocusTowerFloor。</summary>
+        /// <summary>把选中层滚到视口内，对应旧实现的 FocusTowerFloor。
+        /// index 为段内层序（0 = 段首层）；列表自上而下是 10 层到 1 层，段首层在内容底部。</summary>
         public void ScrollToFloor(int index)
         {
             if (scroll == null || scroll.content == null) return;
@@ -182,7 +197,9 @@ namespace Gxdl.Modules
             var contentHeight = scroll.content.rect.height;
             var range = Mathf.Max(0f, contentHeight - viewportHeight);
             if (range <= 0f) return;
-            var offset = Mathf.Clamp(top + index * step + 100f - viewportHeight * 0.72f, 0f, range);
+            var clamped = Mathf.Clamp(index, 0, 9);
+            var rowY = top + (9 - clamped) * step;
+            var offset = Mathf.Clamp(rowY + 95f - viewportHeight * 0.72f, 0f, range);
             scroll.StopMovement();
             scroll.verticalNormalizedPosition = 1f - offset / range;
         }

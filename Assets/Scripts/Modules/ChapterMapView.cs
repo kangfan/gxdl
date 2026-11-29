@@ -17,6 +17,16 @@ namespace Gxdl.Modules
         [Header("地形")]
         [SerializeField] Image[] terrainImages;
 
+        [Header("换皮（chapter-dungeon-20261126 + map-20261126）")]
+        [SerializeField] Image chapterBackgroundImage;
+        [SerializeField] Sprite nodeClearedSprite;
+        [SerializeField] Sprite nodeCurrentSprite;
+        [Header("换皮（lockplate-20261126）锁定态整牌")]
+        [SerializeField] Sprite nodeLockedNormalSprite;
+        [SerializeField] Sprite nodeLockedEliteSprite;
+        [SerializeField] Sprite nodeLockedBossSprite;
+        [SerializeField] Image[] detailSlotIcons;
+
         [Header("章节头部")]
         [SerializeField] Button backButton;
         [SerializeField] Text chapterNameText;
@@ -37,6 +47,7 @@ namespace Gxdl.Modules
         [SerializeField] Text[] nodeLabels;
         [SerializeField] Text[] nodeMarks;
         [SerializeField] GameObject[] nodeCurrentMarks;
+        [SerializeField] Text[] nodeIndexTexts;
 
         [Header("底部详情")]
         [SerializeField] Transform detailRoot;
@@ -84,6 +95,8 @@ namespace Gxdl.Modules
             var slot = index < 7 ? index : later[(index - 7) % 5];
             var point = platforms[slot];
             point.y += 45f + tile * 720f;
+            // 分辨率统一改造：内容宽 750→720，平台坐标整体左移 15 保持居中。
+            point.x -= 15f;
             return point;
         }
 
@@ -116,9 +129,32 @@ namespace Gxdl.Modules
         /// <summary>按章节与真实存档刷新整页。</summary>
         public void Apply(int chapterIndex, ChapterHeader header, ChapterNodeState[] nodes)
         {
+            // 整页山水底图按当前章节切换（10 章各用各图）；缺图时保留 prefab 默认底图。
+            if (chapterBackgroundImage != null)
+            {
+                var bg = Resources.Load<Sprite>("Game/Guxu/Expansion/UI/chapter-bg-" + (chapterIndex + 1).ToString("00"));
+                if (bg != null)
+                {
+                    chapterBackgroundImage.sprite = bg;
+                    chapterBackgroundImage.color = Color.white;
+                }
+            }
+
+            // P1-2：头部字色按章节底图明暗由配置传入（宿主读 region.headerInk），缺省回退深墨。
+            var headerInk = header.Ink.a > 0f ? header.Ink : new Color(0.22f, 0.3f, 0.36f);
+            // 浅色字章节（深色底图）的头部局部可能有亮区（如满月/天光），加深色描边兜底可读性。
+            var inkLight = (headerInk.r * 0.299f + headerInk.g * 0.587f + headerInk.b * 0.114f) > 0.5f;
+            ApplyHeaderStroke(chapterStoryText, inkLight);
+            ApplyHeaderStroke(chapterProgressText, inkLight);
+            ApplyHeaderStroke(chestStateText, inkLight);
+            if (milestoneLabels != null)
+            {
+                for (var i = 0; i < milestoneLabels.Length; i++) ApplyHeaderStroke(milestoneLabels[i], inkLight);
+            }
+
             if (chapterNameText != null) chapterNameText.text = header.Name;
-            if (chapterStoryText != null) chapterStoryText.text = header.Story;
-            if (chapterProgressText != null) chapterProgressText.text = header.Progress;
+            if (chapterStoryText != null) { chapterStoryText.text = header.Story; chapterStoryText.color = headerInk; }
+            if (chapterProgressText != null) { chapterProgressText.text = header.Progress; chapterProgressText.color = headerInk; }
 
             // anchorMax 改了宽度会残留，sizeDelta 归零让宽度完全由锚点决定。
             var ratio = Mathf.Clamp01(header.ClearedCount / 20f);
@@ -130,17 +166,18 @@ namespace Gxdl.Modules
             if (milestoneLabels != null)
             {
                 // 四个里程碑分别对应第 5 / 10 / 15 / 20 关。
+                // P1-2：里程碑文字与故事/进度同用章节头部字色，保证深浅底图上均可读。
                 for (var i = 0; i < milestoneLabels.Length; i++)
                 {
-                    if (milestoneLabels[i] != null)
-                    {
-                        milestoneLabels[i].color = header.ClearedCount >= (i + 1) * 5 ? new Color(0.86f, 0.78f, 0.54f) : new Color(0.94f, 0.94f, 0.87f);
-                    }
+                    if (milestoneLabels[i] != null) milestoneLabels[i].color = headerInk;
                 }
             }
 
             if (claimButton != null) claimButton.interactable = header.ChestReady;
-            if (chestStateText != null) chestStateText.text = header.ChestState;
+            // 宝匣铭牌可领取时保持原色，锁定/已领取压灰区分。
+            if (claimButton != null && claimButton.image != null)
+                claimButton.image.color = header.ChestReady ? Color.white : new Color(0.78f, 0.8f, 0.81f);
+            if (chestStateText != null) { chestStateText.text = header.ChestState; chestStateText.color = headerInk; }
 
             var count = nodes == null ? 0 : Mathf.Min(nodes.Length, nodeButtons == null ? 0 : nodeButtons.Length);
             for (var i = 0; i < count; i++) ApplyNode(i, nodes[i]);
@@ -149,28 +186,99 @@ namespace Gxdl.Modules
             Select(-1);
         }
 
+        /// <summary>浅色字时启用深色描边（Outline 组件按需挂载），深墨字章节保持无描边的干净版式。</summary>
+        static void ApplyHeaderStroke(Text text, bool enable)
+        {
+            if (text == null) return;
+            var outline = text.GetComponent<Outline>();
+            if (outline == null)
+            {
+                if (!enable) return;
+                outline = text.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color(0.16f, 0.1f, 0.03f, 0.62f);
+                outline.effectDistance = new Vector2(1.1f, -1.1f);
+            }
+            outline.enabled = enable;
+        }
+
         void ApplyNode(int index, ChapterNodeState node)
         {
-            // 三种状态共用同一结构：锁定压灰、通关染青、当前加金色光晕与标记。
+            // 节点类型判定与生成器同式：首领=index%20==19，精英=非首领且序号逢 5。
+            var boss = index % NodeCount == NodeCount - 1;
+            var elite = !boss && (index + 1) % 5 == 0;
+
+            // P2-1（lockplate-20261126）：锁定态整牌替换为羊皮纸锁定铭牌（挂锁纹章已烤进图），
+            // 不再叠压灰牌层。尺寸按设计师裁定：普通=现役等大 120 宽；精英显示宽 224；
+            // boss 显示宽 230 等比高；点击区（按钮矩形）维持生成器现役不变。
             if (nodeArts != null && index < nodeArts.Length && nodeArts[index] != null)
             {
-                nodeArts[index].color = !node.Unlocked
-                    ? new Color(0.68f, 0.77f, 0.80f)
-                    : node.Cleared ? new Color(0.75f, 1f, 0.93f) : Color.white;
+                var art = nodeArts[index];
+                var rect = art.rectTransform;
+                // 生成器牌体尺寸（解除锁定时恢复，两种状态间来回刷新不残留）。
+                var plateW = boss ? 200f : elite ? 146f : 120f;
+                var plateH = boss ? 178f : elite ? 130f : 107f;
+                var hitWidth = boss ? 240f : elite ? 224f : 158f;
+                if (!node.Unlocked)
+                {
+                    var locked = boss ? nodeLockedBossSprite : elite ? nodeLockedEliteSprite : nodeLockedNormalSprite;
+                    if (locked != null)
+                    {
+                        art.sprite = locked;
+                        art.color = Color.white;
+                        plateW = boss ? 230f : elite ? 224f : 120f;
+                        plateH = boss ? 230f * 200f / 338f : elite ? 224f * 149f / 226f : 120f * 130f / 148f;
+                    }
+                }
+                else
+                {
+                    if (node.Current && nodeCurrentSprite != null) art.sprite = nodeCurrentSprite;
+                    else if (nodeClearedSprite != null) art.sprite = nodeClearedSprite;
+                    art.color = Color.white;
+                }
+
+                rect.sizeDelta = new Vector2(plateW, plateH);
+                rect.anchoredPosition = new Vector2((hitWidth - plateW) * 0.5f, 0f);
             }
 
             if (nodeLabels != null && index < nodeLabels.Length && nodeLabels[index] != null)
             {
-                nodeLabels[index].text = node.Label;
-                nodeLabels[index].color = node.Unlocked ? new Color(0.94f, 0.94f, 0.87f) : new Color(0.85f, 0.9f, 0.91f);
+                var label = nodeLabels[index];
+                label.text = node.Label;
+                var rect = label.rectTransform;
+                if (!node.Unlocked)
+                {
+                    // 羊皮纸牌面：深棕墨字置于挂锁/双剑纹章下方的留白带（普通关单行中下带，
+                    // 精英/首领"第N关\n未解锁"两行），字号收一档保证两行不越带。
+                    label.color = new Color(0.32f, 0.22f, 0.10f);
+                    label.fontSize = boss ? 20 : elite ? 19 : 20;
+                    if (boss) { rect.sizeDelta = new Vector2(220f, 48f); rect.anchoredPosition = new Vector2(10f, -78f); }
+                    else if (elite) { rect.sizeDelta = new Vector2(214f, 48f); rect.anchoredPosition = new Vector2(5f, -84f); }
+                    else { rect.sizeDelta = new Vector2(120f, 28f); rect.anchoredPosition = new Vector2(19f, -62f); }
+                }
+                else
+                {
+                    label.color = new Color(0.94f, 0.94f, 0.87f);
+                    // 恢复生成器默认版式（当前/通关牌，米白字居牌面）。
+                    label.fontSize = boss ? 24 : elite ? 20 : 20;
+                    if (boss) { rect.sizeDelta = new Vector2(190f, 78f); rect.anchoredPosition = new Vector2(25f, -50f); }
+                    else if (elite) { rect.sizeDelta = new Vector2(136f, 56f); rect.anchoredPosition = new Vector2(44f, -36f); }
+                    else { rect.sizeDelta = new Vector2(120f, 28f); rect.anchoredPosition = new Vector2(19f, -71f); }
+                }
+            }
+
+            // 普通关牌面"第N关"在羊皮纸锁定牌上会压挂锁纹章，锁定时隐藏（关名语义由状态字承担）。
+            if (nodeIndexTexts != null && index < nodeIndexTexts.Length && nodeIndexTexts[index] != null)
+            {
+                nodeIndexTexts[index].gameObject.SetActive(node.Unlocked);
             }
 
             if (nodeMarks != null && index < nodeMarks.Length && nodeMarks[index] != null)
             {
-                var show = node.Cleared || !node.Unlocked;
+                // 挂锁已烤进锁定牌，锁定节点不再叠"锁"字；已通关保留右上 ✓。
+                var show = node.Cleared;
                 nodeMarks[index].gameObject.SetActive(show);
-                nodeMarks[index].text = node.Cleared ? "✓" : "锁";
-                nodeMarks[index].color = node.Cleared ? new Color(1f, 0.93f, 0.65f) : new Color(0.93f, 0.87f, 0.69f);
+                nodeMarks[index].text = "✓";
+                nodeMarks[index].color = new Color(1f, 0.93f, 0.65f);
             }
 
             if (nodeCurrentMarks != null && index < nodeCurrentMarks.Length && nodeCurrentMarks[index] != null)
@@ -238,6 +346,21 @@ namespace Gxdl.Modules
                 }
             }
 
+            // 奖励图标与数值同源：IconKind 由宿主按 GuxuReward 组成算好传入，-1 表示宝石。
+            if (detailSlotIcons != null && detail.RewardIconKinds != null)
+            {
+                for (var i = 0; i < detailSlotIcons.Length; i++)
+                {
+                    if (detailSlotIcons[i] == null) continue;
+                    if (i >= detail.RewardIconKinds.Length) { detailSlotIcons[i].enabled = false; continue; }
+                    var kind = detail.RewardIconKinds[i];
+                    detailSlotIcons[i].sprite = kind < 0
+                        ? GuxuItemIcons.Gem(detail.RewardGemIndex + 1)
+                        : GuxuUiArt.BattlePrepReward(kind);
+                    detailSlotIcons[i].enabled = detailSlotIcons[i].sprite != null;
+                }
+            }
+
             if (detailSlotLabels != null)
             {
                 for (var i = 0; i < detailSlotLabels.Length; i++)
@@ -255,7 +378,7 @@ namespace Gxdl.Modules
             if (hintRoot != null) hintRoot.SetActive(visible);
         }
 
-        /// <summary>头部动态值：章节名、通关数、宝匣状态。</summary>
+        /// <summary>头部动态值：章节名、通关数、宝匣状态。Ink 为头部文字色（随章节底图明暗配置，alpha=0 时视图回退深墨）。</summary>
         public struct ChapterHeader
         {
             public string Name;
@@ -264,6 +387,7 @@ namespace Gxdl.Modules
             public int ClearedCount;
             public bool ChestReady;
             public string ChestState;
+            public Color Ink;
         }
 
         /// <summary>单关节点状态。Label 由控制器按章节规则生成，视图不拼业务文案。</summary>
@@ -275,13 +399,15 @@ namespace Gxdl.Modules
             public bool Current;
         }
 
-        /// <summary>底部选中详情。Rewards 已是「名称 + 数值」成品文本。</summary>
+        /// <summary>底部选中详情。Rewards 已是「名称 + 数值」成品文本；图标口径由宿主算好传入。</summary>
         public struct ChapterDetail
         {
             public string Title;
             public string Enemy;
             public string RewardState;
             public string[] Rewards;
+            public int[] RewardIconKinds;
+            public int RewardGemIndex;
             public string ChallengeLabel;
             public bool CanEnter;
         }

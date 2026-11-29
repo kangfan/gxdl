@@ -471,3 +471,225 @@
 - 验证：`Logs/qa/flow-check.txt` 25 PASS 0 FAIL（含 Codex 打开/返回、Loadout 打开/返回新断言），五页截图对照效果图通过；购买扣灵尘、进度显示、选中技能联动均为真实配置/存档数据。
 
 - 破封演出：碎裂后出现的遗宝增加上下浮动（±6px @ 2Hz，正弦叠加在原 20px 上升之上，停留阶段持续），幅度小于古石待机浮动（`GuxuUnsealParticles` 破裂与 reveal 两个循环）。
+
+## HIGH-ACCOUNT-EVAL-20261126：高级体验账号登录调试、全系统体验与数值调整
+
+- 用户要求以测试专属高级账号自测游戏：先调试高级号登录，再体验整个游戏并出评估报告，随后按报告调整数值。状态：technical-verified（编辑器实测+确定性模拟；真机/长线经济/留存/161—200 难度未验，见报告未验证声明）。**game_designer 角色已可用**：移植 `.codex/agents/game_designer.toml` 为 `.claude/agents/game-designer.md` 并配套资深设计师知识库 `game-designer-knowledge.md`（后续 art-designer 同法已建）。
+- **登录调试**：`GuxuExperienceLoginDebug`（菜单 GXDL/Accounts/Debug Experience Login）走完整 UI 密码链路 12 项全 PASS（`Logs/qa/experience-login.txt`）。坑：登录页"切换体验账号"状态为 GxdlGame 实例字段跨运行残留，巡游脚本改直接调用 `LoginExperience`（真实规则链路）规避 UI 时序问题。
+- **全系统巡游**：`GuxuHighTour`（菜单 GXDL/Accounts/Experience Tour (high)）登录→破封→遗宝决策→主线战斗→锻造→天赋→灵玉→秘境速通→古塔→商城→背包→战备→洞府→图鉴→世界地图，截图 `Logs/qa/tour/`、数值快照 `Logs/qa/high-tour.txt`，存档自动备份。高级号 BASELINE：Lv84/待挑战 160/塔 83/锻造 21-22/天赋满 3/3。
+- **评估报告**：`Docs/游戏设计评估报告-20261126.md`（game_designer 撰写，25 项证据挂链）。关键结论：主线 160"未推进"为巡游脚本 8 秒退出产物非缺陷；天赋满级后悟道点死库存、突破石 5 倍盈余、灵尘水槽不足（P1）；修为 +10 恒定与突破需求 15×脱钩（P1）；章末 Boss 强度倒挂（P1）。P1-7 补 161—165 前瞻模拟全 20/20 胜（4 回合）——第 9 章开段无断崖。
+- **数值调整**（方案 `Docs/数值调整方案-20261126.md`，探针确定性验证）：
+  1. P1-1 天赋单节点上限 3→9（`GameRules.TalentMaxLevel` 常量贯穿 ValidateSave/CanTrainTalent/UI，UI 无第二处字面量 3；新增水槽 2,376=高级号结余 60.9%；实修 node0 3→4 扣 8 点验证）。
+  2. P1-3 `ForgeDustCost` 20 级后 ×1.4 复利（新表 455→9,384；实测 22→23 费 637、23→24 费 1,247 与表逐级一致；12 槽 22→25 总耗 5.17 万=存量 21.7%；玄铁费用不动避免硬卡点）。
+  3. P1-2 突破石供需收敛：聚灵洞天石产出删除、章节匣 3+chapter→1+chapter/3；首轮探针发现方案推算口径错误（主线整十关实际 Σ=50 非方案 24，总 157% 超带），发回 designer 出 r02 修正：主线限前 3 章整十关 +1（Σ=6）、塔每 10 层 2（50 层起 3，Σ=26）→ 实测 54/65=83% 落带 PASS。
+  4. P1-4 `demonicEachDream` 按 10 阶分段 T={10,15,…,480}（OriginalConfig 90 行；前 10 阶恒 10 锚点回归 PASS：新号 10 破封 exp=100；阶 84 收益 320=阶 1 的 32 倍）。
+  5. P1-5 章末 Boss 按同章精英×(攻1.0/生1.6/防1.15/速+15/盾20) 全 10 个落表（备份 `ResourceCache/balance-backup-20261126/`）；160 经调参阶梯校准 hp 120000→132000：18/20 胜（90%）、7 回合、狂暴 20/20 种子，相对 158/159 形成 7 vs 3 回合锚点；满天赋档 20/20 可过不阻断。
+  6. P2-1 商城重定价：破封符 60→20、玄铁 40→12、悟道点 30/突破石 150 保留，折算口径注释写入 `GuxuShopRules`；P2-4 维持现状（"会心玉封顶"经源码核验不成立，方案已修正报告表述）。
+- **验证**：确定性探针 `GuxuHighBattleProbe`（`Logs/qa/high-battle-probe.txt`：155—165/塔 79—83 胜率回合狂暴种子 + 天赋满 9 克隆口径 + 新档锚点回归 + 突破石供需 54/65 + 规则自测 9 项全 PASS）；巡游回归 PASS ALL（实修天赋/锻造新费用/速通无石/商城新价）；flowcheck 25/25 PASS 0 FAIL。
+- **遗留**：①"完整演出通关 160"不可行——160 新 Boss 7 回合战斗 ×1 速演出 >45 秒仍未走完（P2-5 从待观察升级为已量化：单场等待 45s+），演出节奏需开发评估；②P1-6 塔页/修行页文案截断（UI 范畴未动）；③长线经济 3 玩家路线模拟未做；④高级号存档已按玩法自然消耗（备份 `Logs/qa/high-tour-save-backup.json` 与 `ResourceCache/high-20261126-save-backup.json` 供恢复）。
+
+## CHAPTER-DUNGEON-RESKIN-20261126：章节地图 + 秘境详情换皮接入（批次 A）
+
+- 状态：technical-verified（编辑器 Play 实测 + flowcheck 25/25；未真机）。美术批次 `ResourceCache/chapter-dungeon-20261126`（10 张章节整页山水底图 720×1280 + 秘境组件图集切片 node-cleared/current/locked、btn-speed、tab-record）与 `ResourceCache/map-20261126`（章节页 23 切片复用 15 张：题牌/进度轨/节点三态铭牌/详情面板/奖励槽/返回/挑战/副按钮/光晕/宝匣牌）。
+- **导入**：30 个新 png 进 `Assets/Resources/Game/Guxu/Expansion/UI/`（chapter-bg-01..10、map-*×15、dungeon-node-*×3、dungeon-btn-speed、dungeon-tab-record）；`GuxuFinalArtImporter` 新增前缀分支（chapter-bg 1024、map- 1024、dungeon-node- 512、速通钮/页签 256 + 九宫格 L60/R60/T40/B40 与 40/24 边框；map-* 题牌/面板/按钮按尺寸设边框）。坑：新资源首刷用旧程序集导入，需逐资产强制 reimport 才吃到新规则。
+- **章节地图 ChapterMapView**：整页底图按 `Rules.Save.stage` 所在章在运行时切 `chapter-bg-NN`（Apply 已有 chapterIndex 入参，新增 chapterBackgroundImage 字段）；题牌/进度轨切片化、里程碑对齐轨道 20% 步进、宝匣按钮压轨道末端烤焙宝匣（可领取原色/否则压灰）；节点铭牌三态=当前金框/通关青框/未解锁青框压灰（map-node-*），Bind 节点名与字段契约不变（terrainImages 绑空数组，SetTerrainTint 自然空转）。底部详情用 panel-detail + 五个 slot-reward 圆槽 + btn-challenge，奖励新增实时图标（ChapterDetail.RewardIconKinds/GemIndex，宿主按 GuxuReward 组成算出，口径同 RewardCells）。
+- **秘境详情 DungeonDetailView**：整页底图 ui-bg-fullscreen；十层节点改 150×250 高铭牌蛇形排布（TierPoints/ContentHeight=1530 与宿主 difficultyPlatforms/DungeonPathHeight 三方同源），铭牌三态 dungeon-node-*（✓/锁链烤在图上，状态文字仅"可挑战"实时）；选中态改铭牌底部金椭圆光晕（map-deco-halo，替换旧黄色色块）；锁定罩锚点修正为自内容顶向下盖（修复旧版锚错位不可见）；新增 Focus(selected) 打开页定位到可挑战层；头部题牌 + 收益记录 tab-record 页签；底部 panel-detail + 4 圆槽奖励图标 + btn-challenge 挑战 + btn-speed 速通。DifficultyDetailContent 增加 RewardIconKinds/GemIndex。旧轨回退页同步新坐标（FitDifficultyPage 808→1530 常量）。
+- **重建**：`GxdlPrefabRefresh` 重建清单补 ChapterMap/DungeonDetail 两项；generate.trigger + 菜单重建 13 页全绿（`Logs/qa/generate.txt`）。坑：编辑器编译与文件写入竞态导致一轮 prefab 用旧程序集生成（坐标旧值），以 prefab YAML 直读 RectTransform 抽查发现后重编译重建。
+- **验证**：自测工具 `Assets/Editor/GuxuChapterDungeonReskinShot.cs`（菜单 GXDL/QA/Reskin Shot (Chapter+Dungeon)）高级号 Play 实开 第1章/第8章/秘境详情+点选难度5，存档快照进出还原；截图 `Logs/qa/reskin-shots/00..03`——背景随章切换（ch01 沉剑遗庭/ch08 星陨沙海）、铭牌三态/当前金框/宝匣锁定态、奖励图标与真实数值（破封符+21/灵尘+850 等）均正确；flowcheck 25 PASS 0 FAIL（`Logs/qa/flow-check.txt`、`Logs/qa/shots/11-Chapter-1.png`、`Logs/qa/shots/25-Dungeon-0.png`）；控制台 0 错误。
+- **已知限制**：①未解锁关卡复用青框铭牌压灰（map 图集无羊皮纸锁定态切片，判定清单预留"精英/首领变体铭牌补图"仍未出）；②章节故事文字用深墨色，在第 8 章等深色夜空顶部的底图上对比度偏低（ch01/ch08 实拍可读，设计师可复审字色）；③秘境 Portal 立绘仍用 11-11 旧图（本批未出新图）；④收益记录/奖励弹层等次级界面未在本批范围。
+- 设计师验收（2026-11-26）：**章节地图、秘境详情均为有条件通过**。实际试玩复跑两 QA 菜单全 PASS、存档 MD5 零变化；风格/三态/真实数值/点选联动/返回链路达标，但 P1 三项需返工复测——①章节当前/首领大铭牌牌面空白确认为缺陷（效果图要求牌面内显示关名+状态，"当前"绶带牌顶居中，现文案全在牌下横条、"当前"标签错位到牌左缘外）；②第 8 章深色底图上故事/进度深墨字不可读（自报②属实）；③秘境详情页头白字浅背景不可读（自报属实）。P2：锁定节点缺专属切片（自报①可接受）、秘境锁定罩硬边、已通/锁定铭牌横条空置、Portal 旧图待办。报告与证据：`Reference/ReskinAB-20261126/ACCEPTANCE.md`。
+- 返工复核（2026-11-26 18:41）：**通过**。P1×3 复测全部达标——①精英/首领大牌牌面现含关名+状态两行、"当前"绶带牌顶居中、牌下横条"· 首领 ·"、✓/锁移入净区（牌面用"状态"替效果图"类型"、青玉底配米白字两处差异经裁定接受）；②10 章逐章实拍 headerInk 深墨/米白分章正确、深底米白+描边可读；③秘境页头深墨字可读，点选难度 5 联动无回归；证据链闭合（代码 18:29→重建 18:34→截图 18:35—36→flowcheck 18:40 PASS），存档 MD5 前后一致，控制台 0 错误，长屏 750×1624 三张正常。复核新发现 **P1-4**：普通关尺寸当前节点"当前"绶带压住牌面关名（ch10 第 181 关夹具实拍，绶带坐标按首领牌尺寸遗留，非本轮返工引入；开发"视口左缘裁半"诊断有误，实测系绶带遮挡），各章普通关为当前时均现，需独立小修；**P2-6**：当前首领牌绶带与牌面状态行重复"当前"，可随 P1-4 一并去重。修后仅需补普通关当前节点截图复测。
+- P1-4/P2-6 小修快审（2026-11-26 18:52）：**通过，批次 A 验收收口（通过）**。`crop-ch10-node181`/`13-rwork-ch-10` 实拍：普通关当前节点绶带移牌顶居中、"第1关"完整可见、牌面第二行改"可挑战"，无双"当前"文案；`crop-ch08-node160` 首领牌同步去重为"第160关/可挑战"，绶带位置不回归；10 章逐章与秘境/长屏截图 18:49—51 全量刷新一致。证据链：代码 18:47 → 截图 18:49—51 → flowcheck 18:52 RESULT PASS；存档 MD5 与基线一致、控制台 0 错误。残余微瑕（P2 打磨，不阻断）：普通关"可挑战"第二行略触牌面底部卷云框线，可留待公共控件批顺带微调。至此批次 A（章节+秘境）与批次 B（古塔+排行）P1 清零，剩余 P1 项：无；P2 清单见 ACCEPTANCE.md。
+- P2 修复复核 + P2-1 判定（2026-11-26 19:23）：**P2-2~6 与快审微瑕修复全部达标**（锁定罩 130px 渐变带硬线消失、秘境空横条补"已通关/可挑战/未解锁"实时状态字、塔侧栏"90层 Boss"提亮描边可读、翻段钮换青玉九宫格切片、塔详情奖励顶对齐留隙、排行 Detail 上移离底饰、普通关状态行上移离框线；证据链代码 19:14—15→截图 19:18—22→flowcheck 19:23 PASS，存档 MD5 一致，控制台 0 错误；残留 P3：Next 翻段钮下缘略压侧栏底弧饰，同旧版占位，接受；证据卫生：本轮 08/09 两张为 ch08 重复截图，ch9/10 覆盖由 12/13 承担，QA 工具命名下次修正）。**P2-1 锁定切片批 lockplate-20261126 判定：通过，准予接入**——双附件合规（风格参考+目标页实拍，SHA256/上传证据齐全）、切片透明无字、造型实看合格；裁定①boss 门拱铁链变体（效果图未画首领锁定牌）**接受**；裁定②精英/首领**整牌替换锁定态节点本体，不叠压灰牌层**（允许锁定态牌形异于已通/当前态，要求同色系）；接入方案与复测标准见 `Reference/ReskinAB-20261126/ACCEPTANCE.md`（普通 148×130 等大替换、精英显示宽 ~224、boss ~230，点击区不变，文字不压挂锁图标），交开发接入后按标准复测。
+- P2-1 接入终审（2026-11-26 19:40）：**通过，P2 全清，批次 A+B 验收全部收口**。切片 chapter-node-lock-normal/elite/boss 新 GUID 导入+importer 新分支；实拍三态零混淆（普通=羊皮纸挂锁+未解锁、精英=双剑纹章+第185关/未解锁+精英副条、首领=门拱铁链+第200关/未解锁+首领副条、当前=金框绶带牌），文字均在纹章下留白带不压图标，节点/路径无遮挡；P1-4/P2-2/P2-3 回归不复发；存档 MD5 一致、控制台 0 错误、flowcheck 19:40 PASS。直接拷贝导入路线（pipeline.ps1 因无 pwsh7+manifest 缺 generator 字段未走通，沿用 map/tower 前批先例）**确认接受**，新 GUID+meta 齐全未覆盖既有资产，请开发回填 manifest integration 时记录路线偏差。P3 观察项（不阻断）：锁定普通牌不显关名（挂锁占上带，关序由路径表达）、翻段钮压侧栏底弧饰、QA 长屏截图新旧编号并存。批外待办不变：秘境 Portal 旧图、收益/奖励次级弹层、真机适配（750×1334/1624 实机）。
+
+## TOWER-RANK-RESKIN-20261126：古塔 + 排行榜换皮接入（批次 B）
+
+- 状态：technical-verified（编辑器 Play 实测 + flowcheck 25/25；未真机）。美术批次 `ResourceCache/tower-rank-20261126`（古塔组件图集切片：楼层铭牌三态 floor-cleared 487×135 / floor-current 491×173 / floor-locked 488×138、层跳转竖面板 panel-side-list 375×523、奖励详情横宽面板 panel-detail-wide 1464×227，manifest/receipt/上传证据齐全，manifest integration 已回填）；排行榜零新生成，复用 ui-bg-fullscreen + map-20261126 的 title-plate/btn-back。`tower-tier.png` 塔身立绘未动（仍由宿主运行时 ApplyFloorSkin 挂上）。
+- **导入**：5 张新切片入 `Assets/Resources/Game/Guxu/Expansion/UI/`（tower-floor-cleared/current/locked、tower-panel-side-list、tower-panel-detail-wide）；`GuxuFinalArtImporter` 新增 tower-floor-（Sprite 512）/tower-panel-（Sprite 1024 + 九宫格）分支（tower-tier 不在分支内，沿用原 Texture 规则）；另把 chapter-node-boss 与 state-selected 转 Sprite 导入（prefab 生成器需持久引用，运行时 `GuxuUiArt.Optional` 仍按 Texture2D 读取不受影响）。坑①：panel-detail-wide 美术规格九宫格 L80/R80/T40/B40 会把两端约 160px 的卷云饰切花（实拍左侧卷云被垂直拉长成大卷），按切片 alpha 实测改为 L170/R170/T40/B40 并记录于 manifest integration；坑②：编辑器 .meta 的 maxTextureSize 字段显示与 OnPreprocessTexture 赋值不一致（批次 A 的 map-* 同现象），实际以运行表现为准。
+- **古塔 TowerView/TowerPrefabSource**：整页底图换 ui-bg-fullscreen（原 Sprite.Create 引用失效留纯色底）；页头题牌 map-title-plate + 返回钮 map-btn-back + 奖励记录复用 dungeon-tab-record 页签，页头改最后建置顶、滚动视口 offsetMax 顶部内缩 180（修复旧版"题字被塔图遮断"）；楼层行 = 塔身立绘 + 新增 Plate 铭牌节点，三态切片按存档 towerFloor 运行时切换（floor<已通=青玉已通牌、当前目标=金框牌、未解锁=锁链暗牌；TowerView 新增 floorPlates/floorClearedSprite/floorCurrentSprite/floorLockedSprite 序列化字段，节点名与既有 Bind 契约不变）；旧 Cleared/Lock 小图标由铭牌三态承担，节点保留但不再渲染（避免 Sprite.Create 失效白块）；Boss 标记转持久 Sprite 引用；选中光晕 state-selected 垫铭牌下方；右侧层跳转面板换 panel-side-list（190×560，底部抬到详情区上方避免重叠）；底部详情改上下两块 panel-detail-wide 横幅（原比例 6.45:1 单块撑 425 高会把侧饰拉花），调整养成=map-btn-secondary、挑战=map-btn-challenge；页头进度/状态与排行副题等落在整页底图亮部的实时文字统一加深色描边。坑③：详情面板 StretchBottom 锚下 sizeDelta.x=750 未清零，面板被撑成 750+父宽并按 pivot(0.5) 左移 375——旧版详情文字左裁/纸板偏移的根因，照批次 A（`detail.sizeDelta=(0,425)`）修正。
+- **行为接线修复（真实数据口径）**：①宿主 `GuxuTowerUI.ShowTowerPrefab` 楼层/索引回调把段内 index（0..9）当层号用，点第 90 层显示第 9 层数据——改为 `towerPage*10+floor+1` 换算真实层号；②`TowerView.ScrollToFloor` 语义与列表排布相反（列表自上而下 10 层到 1 层，段首层在内容底部），宿主跳层永远滚错方向——改为按段内层序折算行位置。修复后点击第 90 层详情显示"第 90 层 · 尚未解锁 / 古殿执事·投影·Boss / 破封符+14 灵尘+1450 玄铁+38 悟道点+22 突破石+3 / 通关主线第175关后开放 / 挑战按钮禁用"，全部来自 GuxuStageRules+Stages.json 真实规则。
+- **排行榜 RankView/RankPrefabSource**：整页底图 ui-bg-fullscreen、题牌 map-title-plate、返回钮 map-btn-back；行底原任务指定 map-panel-detail 实拍在 690×190 尺寸下顶部拱饰被九宫格切花（该切片 718×415 大尺寸正常，批次 A 秘境页不受影响），改用 tower-panel-detail-wide 米色横幅 + 墨色文字（判定清单原方案即建议行卡复用横幅类切片）；RankView 数据接口 Apply/RankRow 不变，Bind 路径不变，三行指标（基础战力/主线进度/通天古塔）仍为真实存档数据。
+- **重建与验证**：generate.trigger + 菜单 `Gxdl/QA/Rebuild Main Prefabs` 13 页全绿（`Logs/qa/generate.txt`），prefab YAML 抽查 floorPlates/Boss/光晕/行卡 Sprite 引用齐全；自测工具 `Assets/Editor/GuxuTowerRankReskinShot.cs`（菜单 GXDL/QA/Reskin Shot (Tower+Rank)、GXDL/QA/Reimport Tower Rank Slices）高级号（塔 83 层）Play 实开古塔默认段+段顶+点选第 90 层+排行榜，存档快照进出还原；截图 `Logs/qa/reskin-shots/`——81/82 青玉已通、83 金框当前+选中光晕、84—90 锁链、90 层 Boss 门形立绘、详情双横幅真实奖励、排行榜三行真实数值（109538/元婴后期 84/主线 159/塔 82 层）；flowcheck 25 PASS 0 FAIL（`Logs/qa/flow-check.txt` 16:29）；控制台 0 错误。
+- **已知限制**：①面板/题牌类切片编辑器 .meta 显示 maxTextureSize=2048 与导入器赋值不一致（同批次 A 现象，运行表现正常）；②塔页详情区三段文字（标题/怪名/奖励）行距较紧，90 层 Boss 奖励 4 项时奖励文本两行贴近下饰带（可读，设计师可复审）；③排行榜行卡 Detail 文字贴近卡底饰（可读）；④奖励记录/收益记录等次级弹层不在本批范围；⑤未真机。
+- 设计师验收（2026-11-26）：**古塔、排行榜均通过**。实际试玩复跑 QA 菜单全 PASS、存档 MD5 零变化；楼层三态与存档一致（81/82 青玉、83 锁链暗牌+选中光晕即"当前目标未解锁"混合态语义成立、90 层点选显示第 90 层真实数据，段内 index→层号换算修复生效）、排行榜三行真实数值、按钮禁用态与返回链路全部正确。自报②④（奖励文本贴饰带/行卡文字贴底饰）实拍可读判**可接受**，列 P2 打磨；自报①（.meta 显示不一致）运行正常不阻断；侧栏"90层 Boss"小字对比度与段切换裸色块列 P2。报告与证据：`Reference/ReskinAB-20261126/ACCEPTANCE.md`。
+- P2-1 锁定牌接入 + QA 命名修正（2026-11-26 19:40）：**完成，待设计师复核**。美术批次 `ResourceCache/lockplate-20261126` 三切片（lockplate-normal 148×130 / elite 226×149 / boss 338×200，透明无字，SHA256 与 manifest 一致）以 chapter-node-lock-*.png 拷贝入 `Assets/Resources/Game/Guxu/Expansion/UI/`（新文件新 GUID 无覆盖；pipeline.ps1 未走通：本机无 pwsh7 且 manifest 无 generator 字段，与 map-20261126 等前批一致的直接拷贝路线）；`GuxuFinalArtImporter` 新增 chapter-node-lock- 分支（Sprite 单图 512）。ChapterMapView 锁定分支按设计师裁定**整牌替换**（普通 120 宽等大 / 精英 224 / boss 230 等比高，牌心对齐点击区中心、点击区不变；解锁态恢复生成器牌体尺寸），锁定文字深棕墨字置于纹章下留白带（普通单行 / 精英·首领两行 19—20 号字），普通关"第N关"Index 锁定时隐藏（避免压挂锁），"锁"字 Mark 移除（挂锁已烤图）、已通关保留 ✓；新增 nodeLockedNormal/Elite/BossSprite 与 nodeIndexTexts 序列化字段并绑 prefab。证据：`Logs/qa/rework-shots/`（19:37/19:39 重拍，10/11=夹具第 9/10 章、12=首领锁定牌取证）——普通/精英（双剑纹章第185关）/首领（门拱铁链第200关）三变体一眼可辨、无遮挡无越界；QA 命名修正：`GuxuReskinReworkShot` 首轮只拍已解锁章（stage/20），重复截图消除。flowcheck 25/25 PASS（19:40+）、存档 MD5 与基线一致、控制台 0 错误。
+
+## BATCH-C-20261126：战前准备/奖励弹层效果图方向审查 + Portal 尺寸裁定（批次 C）
+
+- 状态：design-reviewed（只看图与规格，未占用编辑器；美术产出 `ResourceCache/batchc-20261126/art/`，双附件 referenceImages 齐全：风格参考 main-ui.webp + refs/ 目标页真实截图，均带 SHA256 与上传 asset id；模型 gpt-image-2.6-sunburst-auto 经预授权 HTTP API 路线，与前批先例一致）。
+- **效果图方向审查：三张全部通过**，美术可按 manifest 切无字图集（720×1280 画布，元素原比例，一张放不下分多张，绝不缩放；概念稿文字均为布局示意不入工程）：
+  1. prep-concept（战前准备弹层）：青玉主面板+金框卷云、标题牌+关闭钮、守卫名+特性行、攻/血/防三栏、首通奖励五槽、技能四卡两态（金框选中+✓）、技能详情行、战力牌+会心/连击/反击三 chip、校验行、双按钮（金主青次）——层级完整、主操作唯一（开始挑战金钮最强）、与主界面家族一致。切片清单补充：Bind 契约中的 Prep Auto Skill（自动释放开关）概念稿未画，需补切两态开关控件或复用现有 toggle 底+实时字；底部主导航条为背景语境不切；守卫三围/校验数值运行时必须接 GuxuStageRules.Enemy / Rules.AssessChallenge 真实规则，概念稿数字仅为占位。
+  2. reward-concept（奖励记录）：面板+标题牌+关闭钮、行卡两态清晰（可领取金边暖金字 vs 已领取压灰）、分页钮成型——通过。空态"暂无记录"用面板+实时字，无需切片。
+  3. reward-receipt-concept（奖励明细）：标题牌+来源行+基础已到账/额外获得两段数值+金卷轴领取钮——通过。已领取态可运行时压灰或加切一张变体（可选）；数值接 Rules.Save.rewardReceipts 真实收据。
+  - 复用裁定（省图集位）：标题牌、金/青主次按钮、关闭钮、分页钮优先复用工程现有同族切片（map-title-plate 族、prep-btn-gold/teal、map-btn-secondary 族）；美术只切新键：prep-modal-panel、prep-skill-card/-active、prep-btn-close、属性三栏条底、战力牌底、三 chip 底、校验装饰线、reward-modal-panel、reward-row-card 两态、receipt 金卷轴钮。
+- **Portal 尺寸裁定（依用户最终缩放规则二次修订）：方案 C 重出图**。用户 2026-11-26 定稿缩放豁免唯一例外=道具图标，Portal 门户属"全程不得缩放"清单，故否决方案 A（原生纹理+显示缩放 330）。审定：网关合法画布 816×816 或 1024×1024 重出四门，门体在画布内占比约 1/3 → 像素对像素切出原生 ≈330±16px 元素 → 显示=原生零缩放；已交付 ~715px 切片造型合格、尺寸不合规，保留作风格基准不入工程。specs.md §0.1 第 6 条与 §3 已同步修订。开发侧：importer 分支尺寸、GuxuDungeonCourtyardCheck 尺寸断言、总览/详情页槽位随原生尺寸适配。
+- Portal 造型实看：四门同族（拱门+台阶+云雾+门内景），按秘境主题分化（forge 熔岩暗石拱 / spirit 白玉紫曜拱等），与主界面古铜金/云雾山水一致，造型方向通过（重出仅调尺寸构图，风格不变）。
+- 下一步：美术重出 Portal（方案 C）+ 切三张弹层无字图集 → 开发接入（战前准备 prefab 重皮、收益/奖励弹层换皮、Portal 双页装载）→ 设计师试玩验收。
+- Portal 方案 C 重出裁定（2026-11-26 21:24，五轮收敛后）：①**接受 ~365px 原生零缩放显示**——模型在该风格下的尺寸下限已实证（绝对像素指令无效，2×2 母版格面积 15%→10%→8%→去锚定稳定在 ~360-390px），继续收敛收益递减且会牺牲造型；用户规则的核心是"显示=原生不缩放"，v4/v5 原生显示即完全合规；Portal 为独立浮动元素，±30px 不影响对齐逻辑。②**选 v4 造型锚定组**（`portal-v2/processed-styleanchor-v4/`，362-389×340-367）——实看 forge/spirit 与已通过风格基准（金焰顶饰/环形门洞/云雾台阶）几乎一致，v5 无锚定组纹样演化偏离家族（forge 破损拱无顶饰、spirit 星云洞不贴基准）。布局约束同步开发：Portal 独立元素按各自原生尺寸设 RectTransform（建议总览四门台阶落地线对齐）；**详情页头原 100×100 槽无法容纳 ~365px 原生门体且不得缩放**——页头要么按原生尺寸重排（放大页头区），要么本批不挂页头 Portal（维持空缺改用其他装饰），由开发评估后二选一，不得缩放顶替。自检核验：无字/透明/双附件/模型档位均达标，未以缩放顶替，如实上报合格。
+- 附带复核（同轮）：①世界地图奇数章重切 `worldmap-fix-20261126/processed/ch-1/3/5/7/9`（324-338×154-160）——抽看 ch-1/ch-9 绶带完整、章体图案正确、邻章不混入，自检 5/5 PASS 数据齐（W1 修复达标；W2-W8 仍待开发重排）；②C0 无字图集 15 键就绪（`batchc-20261126/art/atlas/`，含按设计师意见补画的 prep-toggle-off/on 两态），双附件/无字/清雾达标。**接入期硬约束提示**：图集元素原生尺寸远大于概念稿显示尺寸（如技能卡原生 654×119 vs 概念 ~330×86），按用户零缩放规则不得缩放显示——720 宽下技能卡须改**单列四行**重排（其余面板类走九宫格拉伸不受影响），收益行卡同理按原生宽度单列排布；开发接入前按 placement-*.json 原生尺寸重算版式，不要按概念稿 2×2 硬排。
+
+## WORLDMAP-C0-MERGE-20261126：世界地图返工 + C0/Portal/图标/720 分辨率合并接入验收 — 部分通过，三处需 P1 打磨轮
+
+- 逐元素对照标准验收（证据 `Logs/qa/worldmap-shots/`、`batchc-shots/00—05` 22:26、flowcheck 22:14 PASS、控制台 0 错误）。完整对照表与返工清单 R1—R7 见 `Reference/ReskinAB-20261126/ACCEPTANCE.md` 第 10 节。
+- **通过**：世界地图 W1—W8 全闭环（绶带 10/10 对称、章名落牌面、用字正确、锁定不压暗、页头金匾+副题、双页签、进度真实）；Portal 四门 v4 造型（家族一致原生显示）；图标重拼运行生效（灵尘青瓷盂/玄铁金纹锭，与审计方向一致）；收益明细弹窗；720 分辨率下世界地图/古塔/排行/秘境详情版式。
+- **需返工（R1—R6，一个 P1 打磨轮覆盖）**：R1 战前准备特性图标深色方块占位；R2 文字叠压裁切（攻击力压卷轴端、基础战力/会心/校验首字贴边）；R3 技能图标圆环半出血卡外（附 P2 红圈关闭钮偏离家族、双✓、选中名对比弱）；R4 旧轨 modal 层 letterbox 黑带系统性露出（系统性 P1）；R5 秘境总览页头深色板带+门前占位方块/灰块+门名深条横切（P2 按钮裸色块）；R6 奖励记录行卡两态未生效+行内第二行文字对比度严重不足（两态切片已产出未接线）。R7（P2）世界地图卡面透明感不均+副题偏淡。
+- 自报偏差裁定：三切片弃用改实时文本=接受（R2 必修）；页头不挂 Portal=接受；reward 走旧轨 modal=接受（R4/红钮随修）；**奇数章 ≤6% 拉伸=不符合零缩放规则需整改**（优选母版补齐奇数卡宽度至偶数一致，备选原生居中接受参差）。
+- 存档纠正：高级号 MD5 不变；默认账号 fd22 出现游玩型推进（160→170 关等，非测试消耗），请与用户确认是否本人游玩；后续轮存档声明分账号逐一列明。
+- R1—R7/P2 打磨轮复验收口（2026-11-26 22:58）：**R1—R7 全部清零，世界地图 + 批外弹层（战前准备/收益记录/奖励明细/秘境总览）+ Portal 四门 + 图标重拼 + 720 分辨率整块验收关闭**。复验要点：战前准备特性行纯文字无方块、属性文字入栏、技能环收进卡内、单✓、家族关闭钮、满幅山水底无黑带；秘境总览页头浅色化、占位块移除、门名直排、按钮换青玉切片；奖励记录行卡两态分明（金绿可领取/银白已领取）且行内文字可读；世界地图零缩放新卡位列对齐、牌面对比改善；flowcheck 22:58 PASS、控制台 0 错误、存档分账号 cur==bak。自报限制裁定：ch10 垫层 P3 接受（下批重切捎带）、"敌方特性"首字邻弧饰 P2 待办（标签右移 10—20px）、claimed 银轴配色 P3 接受、OpenModal"×"文字钮 P2 待办（公共控件批换 close.png）。剩余 P2/P3 待办汇总见 ACCEPTANCE 第 11 节。
+
+## OPENMODAL-20261126：公共弹窗骨架换皮复核 + 存档残留事件备案
+
+- **OpenModal 骨架换皮：有条件通过**。实拍 `Logs/qa/openmodal-shots/00-account-panel.png`：羊皮云纹面板（relic-modal-panel 族）+ 家族关闭钮 + 内容/按钮可读，数据真实（高级体验账号提示与退出/切换账号按钮）；reward 明细弹窗回归通过（`batchc-shots/04` 新拍：布局不变、关闭钮家族色、无黑带）。遗留 P2：**弹层标题"账号"悬在面板外左上角**，与奖励明细"标题嵌面板"样式不一致——OpenModal 为账号/鉴宝/图鉴等通用弹窗共享骨架，标题位置问题会复制到全部通用弹窗，下轮把标题移入面板或加题牌（接口零改动的前提下仅调布局）。
+- **存档残留事件备案**：结算取证第 1 轮真实战斗在高级体验号存档留下一条"第1关"reward receipt 测试残留（对象级快照还原未抹掉）；开发已从 cur/bak 清除（68→67 条，未翻倍未领取，删除无副作用），SettlementShot 工具改为**存档文件级字节还原**杜绝再犯。设计师已核对当前高级号 MD5=70093b7f…（与开发上报清理后一致，fd22 不变 f2b9…），**后续验收以 70093b7f… 为高级号新基线**。默认账号 160→170 游玩推进仍待用户确认是否本人试玩。
+- 待办衔接：结算页两态效果图（batchc1）出齐后，连同 OpenModal 标题位置修复一起验收。
+
+## C1-SETTLEMENT-20261127：结算页两态接入验收（真实战斗取证）— 通过，C1 收口
+
+- 取证：`GXDL/QA/Settlement Shot (victory/defeat)` 实跑——胜利态第 1 关真实战斗（×3 加速）、失败态探测无自然必败关后回退 stage200 必败模拟（回执如实 WARN）；**存档文件级字节还原生效（跑后高级号 MD5=93375548… 与基线一致零残留）**；实拍 `Logs/qa/settlement-shots/00/01`；flowcheck 00:01 RESULT PASS；控制台 0 错误。
+- 逐元素达标：Panel/头部插画两态（金拱凯旋/残拱败北）/Result 绶带大字/Stage 卷轴/基础奖励金匾（破封符+2 灵尘+20 修为+5 与第 1 关规则一致）/Stat 四格真实战斗数据/双倍横幅真实回据联动/双按钮/家族金×；失败态"挑战失败不扣除次数与奖励"+整备建议为真实规则动态生成（文案异于概念稿占位）；无黑带满幅。
+- 偏差裁定：①面板拉伸 1180 接受（失败态中部留白 P3）；②绶带燕尾溢出 6px 接受（概念稿绶带尾本出牌外，非缺陷）；③奖励数量角标旧深底样式 **P2 小改**（改概念稿右上金标签，随 C2 前小修）；④unlock/双倍并存紧排——本次未复现并存态，接受为 P2 打磨，**要求开发补并存态实拍**（第 5 关精英或里程碑关）。
+- **C1 结算页收口**。下一步 C2 弹窗族（账号/鉴宝/遗宝图鉴/品质数据/重置天赋，OpenModal 骨架就绪，含 OpenModal 标题移入面板小修）。详细对照见 `Reference/ReskinAB-20261126/ACCEPTANCE.md` 第 12 节。
+
+## C2-POPUPS-20261127：五弹窗族接入验收（含捎带小修核验）— 通过，C2 收口
+
+- 证据：`Logs/qa/c2-popups-shots/00—04`（00:14）、settlement-shots `01-settlement-milestone`（unlock/双倍并存态）与 `00-victory`（新角标）、`_tag-crop.png`、回执 c2-popups-shot.txt RESULT DONE、flowcheck 00:16 PASS、高级号 MD5=93375548… 未变、控制台 0 错误。
+- 五弹窗逐张核验：①账号面板——OpenModal 标题"账号"已移入面板内（捎带小修落实）；②鉴宝台升级（唯一代码改动）——五行品质当前/下一级概率各自合计 100%（4/22/33/29/12 → 0/18/32/34/16），升级消耗 15000 与拥有 237032 均真实存档值，金钮可用态；③遗宝图鉴——转 prefab 轨（旧轨退役），12 件装备重设计图标+名称阵列、金框槽位，家族一致；④装备品质数据——5 品质×3 阶攻/生/防全表单调递增、"按当前部位·遗域等级计算含部位权重"真实口径标注；⑤重置天赋确认——语义完整、确认钮真实（背景页 剑意6/9、悟道点3874 实拍一致）。OpenModal 标题小修同步落于鉴宝台/重置天赋弹窗。
+- **角标争议裁定（以运行实拍为准）**：milestone 与 _tag-crop 一致显示**裸墨字数量（+7/+150/+3）贴图标右上，无金底标签**——开发自述"金底右上清晰"与实况不符，予以更正记录。裁定：**裸墨字定稿达标**（羊皮底上可读、无深色块冲突、无需新切片），原 C1-③"金底标签"改判为 P3 可选（如需贴概念稿再派 125×48 金标签小图）。"无缺切片不需派美术"确认成立。
+- ④并存态补证达标：第 20 关里程碑实拍 unlock 卷轴（"新开放：灵玉镶嵌/灵玉秘境"真实规则）与双倍横幅并存、纵排无裁切。
+- 遗留 P3：品质数据弹层为裸羊皮纸无框无关闭钮（与四张新骨架弹窗不一致，数据表页简洁处理可接受，公共控件批顺带统一）；图鉴面板下部留白。
+- **C2 收口**。下一步 C3（Loading+开场）。
+
+## C3-LOADING-STORY-20261127：Loading 页与开场故事评审 — 达标，保留现状结项（无美术轮）
+
+- 评审对象：`ResourceCache/batchc3-20261126/refs/00—06`（Loading 720×1280 早/晚双阶段 12%→85%、开场三镜、720×1600 长屏两页）；specs §4 五条流程契约逐条核对。开发取证确认两页已是成品级换皮（非占位），设计师按新审美标准复验通过。
+- **Loading**：整幅主视觉（书法金 LOGO+城徽、主角崖顶远眺云上仙城与双环门、花瓣粒子）+ 青玉绿条暖金框进度条，百分比 12%→85% 单调真实、阶段提示运行时渲染（"正在加载场景与角色……"→"加载完成"），§4 契约 1/2/4 满足；青玉/暖金/云雾与主界面家族完全一致。
+- **开场叠层**：序章章头（遗石初鸣；镜一"云上仙城·盛世"鲸游云城 / 镜三"仙宫崩落·古石封存"鎏金封链坠落宫阙）电影级立绘，字幕系统（旁白+说话人）与"跳过动画"钮运行时渲染、家族样式位正确，§4 契约 3/4/5 满足；1600 长屏构图适配良好。
+- **结论：保留现状，C3 结项，零美术轮**。仅记 P3 可选项（不立项）：开场亮底镜头（镜一/1600 档）字幕底部可加常驻浅色渐变 scrim 保对比度；Loading 无改动。
+- 至此批次 C 全部收口：C1 结算（通过）、C2 五弹窗（通过）、C3 Loading/开场（保留现状）。换皮项目剩余待办仅 P2/P3 清单（见 ACCEPTANCE 第 11 节）与真机两档适配、默认账号游玩推进待用户确认。
+
+## C4C5-20261127：养成三页控件切片化终审 + 登录页保留现状确认 — 双通过
+
+- **C4 控件切片化（批准 9 项全交付，全复用既有切片零新美术）：通过**。三页实拍 `ResourceCache/batchc4-20261126/refs/00—02` 逐元素核验：
+  - 槽位锻造：12 槽金框品质格+重设计图标+等级角标、兵器/品阶切片签、锻造加成羊皮面板（攻/生/防 +192/+1440/+48 与 玄铁 77/78、灵尘 1247/237032 真实存档值互证）、"已达当前上限"禁用态+"获取玄铁"按钮、页脚真实资源条——按钮/面板/页签全部切片化，环境带保留。
+  - 悟道天赋：夜空环境保留、三系切片页签（攻伐金选/御守/灵息）、九节点环+连线+等级、羊皮详情面板（剑意 6/9、消耗 14、可用 3874 真实）、修习金钮+免费重置/获取悟道点。
+  - 灵玉镶嵌：库存 16/12 类别签/双镶孔（赤曜攻击 4 级+3 级、攻击力+64）/四系玉签/1—6 级库存格（2/0/0/0/0/0）/详情面板（+8、拥有 2、目标镶孔 1）与 3合1 规则（1级×3→2级×1）全真实。
+  - P3 记录：forge 背景带状拼接、gems 玉签"赤曜·攻击力"两行折行、库存格深色小角标——均不阻断，公共控件批顺带。
+- **C5 登录页：确认保留现状**。实拍 `batchc5-20261126/refs/` 双比例——整幅主视觉+青玉登录面板（TapTap 登录/手机验证码/获取验证码/验证并登录金钮/协议勾选/适龄提示/健康忠告/实名说明）成品级且认证要素齐全；login-shot 回执证实 LoginView.prefab 实例=无（死轨无引用）、旧轨认证按钮清单完整无测试替身。裁定：登录页不动（认证敏感、零收益改动），LoginView.prefab 死轨保持原状。
+- 证据：flowcheck 00:49 RESULT PASS、prefab 21 页重建 0 null、分账号 MD5 无漂移（高级号 93375548…）、c4-shot/login-shot 回执 RESULT DONE+RESTORED。
+- 下一步：全游戏高级账号测试用例自测（flowcheck 25 断言 + INVENTORY §6.2 新增 9 条断言 + 8 维度用例），测试方案先送设计师审。
+
+## BATCHC1-20261126：结算页两态效果图方向审查（通过，附图集切片约束）
+
+- 审查对象：`ResourceCache/batchc1-20261126/art/concept/settlement-victory/defeat.png` + `preview/compare-refs-vs-concept.png` 四联对照；specs 节点契约（Settlement Panel/Emblem/Result/Stage/Reward Heading/Reward Icon·Label/Unlock/Stat 0—3/Bonus/Challenge/Growth/Close）。双附件合规（main-ui.webp + refs/00/01 两态实拍）。
+- **方向通过**。羊皮纸金框家族、亮底深字（解决旧轨暗底暗字）；两态分明：胜利=金绶带"破阵凯旋"+战利品+解锁下一关+双倍领取、失败=青灰绶带"重整行装"+整备建议+"挑战失败不扣次数"（真实规则）；四项统计表格、双按钮（金主/青次）、金×关闭齐全；层级完整、主操作唯一；徽记位以门拱插画承载，贴 settlement-emblem 门拱语义。
+- **裁定①（胜利态概念稿 941×1672→LANCZOS 720×1280，scaled=true）**：**接受**——概念稿属方向参考，非生产资产，缩放不影响零缩放生产链；但该缩放稿**不得作为图集/切片来源**，图集批次必须按母版原生密度像素对像素切出。
+- **裁定②（两态面板宽度不一）**：图集批次**统一面板模板**——一张九宫格面板两态共用，状态差异用头部插画（胜利金拱/失败残拱两张）与分区显隐表达，不做两张不同宽面板。
+- **图集切片三条硬约束（随派单）**：①绶带/卷轴牌/统计表格框全部无字化（破阵凯旋、重整行装、关卡名、战利品、解锁下一关、回合/输出/承伤/治疗等字样一律运行时渲染）；②头部插画**原生宽≈面板显示宽（~660—690px）**——出图时在母版内按该占比构图，重蹈 Portal ~715px 超宽不可缩放教训（面板九宫格可适配，异形插画不可）；③整备建议 chip 为新增信息节点——接入时文案必须由真实战斗/养成规则生成，本轮无法实现真实规则则先不接入该节点（切片可备）。
+- 附注：旧 settlement-victory/defeat-emblem（512×256）被新头部插画取代，开发接入时可退役其引用（保留文件避免断链）。下一步：美术按约束出无字图集 → 开发结算接入（OpenModal 标题小修先行完成）→ 设计师试玩验收（含胜利/失败两态真实战斗取证）。
+
+## WORLDMAP-REWORK-20261126：世界地图（十域地图）用户否决追溯复核与返工立项 — P1
+
+- 用户以 `Logs/qa/user-report-worldmap-1126.webp` 对照 `Art/寻虚/效果图.png` 判定该页（FIVE-SYS-20261125 已验收项）不合格；设计师追溯复核**确认成立**，逐元素差异 W1—W8 全部 P1，详见 `Reference/ReskinAB-20261126/ACCEPTANCE.md` 第 9 节。要点：①奇数章缺竖绶带——根因 `ruins-20261125/processed/ch-1/3/5/7/9.png` 切片错裁（绶带被裁出框，偶数切片完好）；②章名压立绘；③"通关/通过"用字不符、"进入遗迹"贴边裁切、页头金匾+副题缺失、底部双页签待核。
+- **流程教训（全轮次执行）**：视觉验收必须逐元素对照效果图（存在性/位置/用字/层级/状态），可读+联动+无报错≠视觉通过；已验收页面遇用户对照证据须重新逐元素复核，不以既往记录抵销。C0 概念稿已按同一严格度对照 Bind 契约复核（prep 缺 Prep Auto Skill 开关节，已列入切片补充）。
+- 返工标准：切片重切逐张自检 → 720×1280 实拍逐元素对照（绶带 10/10、四行落牌面、距边≥12px、用字一致、进度入牌面、入口不裁切、页头金匾+副题、双页签）→ 三态/链路/进度实时回归 → 交付逐元素对照表。状态：**rework-required（待派美术重切 + 开发重排）**。
+
+## ICON-AUDIT-20261126：道具/装备图标风格审计（授权重绘批次依据）
+
+- 审计对象：`Assets/Resources/Game/Guxu/Expansion/Icons/item-icons-20261110.png`（903×903，125px×7×7 格；ICON-125-20261116 重设计批打包，provenance=approved PNGs 确定性拼图）。资源 7 + 装备 12 + 灵玉 24 + 品质框 5 + 槽底 1；各系统奖励图标（GuxuUiArt.BattlePrepReward 0-5）即其中资源六件，宝石走 Gem(encoded)。对照锚点：主界面青玉/古铜/暖金家族（style-reference/main-ui.webp）。仅看现有图，未占编辑器。
+- **建议重绘清单（按优先级）**：
+  - P1：① resource-dust 灵尘（紫灰土堆，闷暗读作碎石；建议青瓷盂盛青金雾尘，加暖金光点）——全场最高频货币；② resource-ore 玄铁（近黑低对比，暗槽上读作木炭；建议黑铁锭叠+金纹锻痕/冷蓝高光）；③ quality-1..5 品质框（素细线方框，与新版金色雕花槽位族完全脱节；建议青玉/古铜金雕花框五色：白/绿/蓝/紫/橙）；④ equipment-02 白翼（西幻天使翅、亮白无族色，仙侠语境最违和；建议灵羽背饰+青金羽尖）。
+  - P2：⑤ equipment-03/04/05 靴/腰带/护腕暗色皮具三件（近黑低对比；提亮材质+古铜扣件/玉嵌）；⑥ slot-background 槽底（纯深青方块；改用 map-slot-reward 圆金槽族或重出同族）；⑦ equipment-01 头饰（剪影含混）。
+  - P3（可选润色）：⑧ resource-seal 破封符略提饱和；⑨ equipment-00 剑格暖金化；⑩ equipment-11 白袍加暖边；⑪ equipment-09 旗幡提亮。
+  - 通过不动：resource-insight（玉璧）、resource-exp（铜香炉）、resource-chest、resource-stone、equipment-06 葫芦、07/08 玉佩项链、10 紫金球、灵玉 24 张（四色六阶簇状升级可辨，风格可后批统一鎏金纹但非必需）。
+- 重绘批次约束：125×125 逐张出图（沿用 ICON-125 流程与确定性拼图），无字、透明底、双附件（风格参考+现图对照），道具图标属缩放豁免类；重绘后仅替换对应 approved PNG 重拼图集，键名与 GUID 不变。
+
+## FULLTEST-20261127：全游戏高级账号自测方案（设计师作者稿，已自审）
+
+- 方案落 `Reference/BatchFull-20261126/TEST-PLAN.md`，要点：34 断言扩展回归（既有 25 + 新增 N1—N9 对应 INVENTORY §6.2 缺口；N7 长屏维持专用 QA 不并入 flowcheck、N9 旧轨去留待开发确认）+ 8 维度 24 条用例，分三次 Play 串行（S1 只读回归 / S2 操作联动与失败保护 / S3 中断恢复·双比例·收尾）。
+- 断言全部挂真实数据源（Rules.Save / GuxuStageRules / Stages.json / EquipmentTiers / 文件 MD5），Toast 以资源 delta+按钮态替代瞬态断言；S2 真实扣费/领取一律走真实 UI 点击，C5/C6/C7 操作后文件级还原；夹具不新增账号（stage 反射只读）；高级号基线 93375548…、fd22b 只读列席。
+- 通过判据：34 断言全 PASS + 资源 delta 与规则值精确相等 + 分账号 MD5 无未声明漂移（含 rewardReceipts 条数核对）+ 控制台 0 错误 + 设计师抽验复跑（S1 全部 + S2 三条 C1/C2/D1 + S3 一条 G2）。待开发按方案执行，产出物与验收表路径见方案 §6。
+
+## FULLTEST-CLOSE-20261127：全游戏高级账号自测复验收口 — 通过，全项目收口
+
+- 设计师按 TEST-PLAN §7 复跑抽验（全部亲跑）：S1 全量回归 98 断言行 0 FAIL（N1—N9 全过，两态绶带/页眉=存档值/弹层开关实证）+ S2 三条（C1 购买 delta 精确 ±0 且幂等再购、C2 双倍领取全链（回据 doubled=true→按钮 disabled→灵尘 delta=20）+ D1 必败零发放零扣次零回据变化）+ S3 一条（G2 战斗中退出回章节、无结算残留、资源零变化）；三次会话跑后高级号 MD5 均==基线 93375548…（文件级还原实测零残留）。开发全量回执抽读：S2 59 PASS、S3 30 PASS（E1 八页双比例关键词断言 16 条全过）、0 FAIL。
+- 两项声明裁定：①fd22b MD5 变化（bdef582a）解释**成立接受**——设计师独立核验该号为 stage=1 新手号、rewardDay 已滚至 2026-11-27、dungeonClaims 本为零，01:11 误启动 Play 跨天 RefreshDaily 属正常日刷新语义非测试写入；**附带更正**：该号前日"主线 160→170"表述有误，实为 exp 前期经验推进（已在 ReskinAB ACCEPTANCE §10 更正），后续以 bdef582a… 为 fd22b 观察基线。②N9 SKIP-CONFIRMED **确认关闭**——DifficultyView 为回退死轨，与 LoginView.prefab 同口径保留不动。
+- 验收表：`Reference/BatchFull-20261126/ACCEPTANCE.md`（TEST-PLAN §6 交付物，通过判据七条全勾）。
+- **全项目收口**：换皮全批（A/B/C1—C5/控件切片/Portal/图标/720 分辨率/世界地图返工/全量自测）全部通过关闭。遗留不阻断待办：P2/P3 清单（ReskinAB ACCEPTANCE 第 11 节）、真机 720×1280/1600 两档实机适配、fd22b 游玩推进待用户确认。
+
+## UI-BACKGROUND-20261127：背景归属与界面生命周期 — technical-verified
+
+- 用户要求：主界面独占自己的背景；其他系统自己的背景放入对应界面 prefab 并随界面生命周期。负责人：本轮 `game_developer` / `ui_background_ownership`；未生图、未打包（not-requested）。
+- 实现：移除 `OpenScreen` 的 Page Frame 公共底图及 `Clear` 的 View Backdrop。18 个相关 prefab 内背景/遮罩增加 `UiViewportBackground`；主界面引用原 home-bg，Forge/Gems/Talents 旧轨仅复用其 prefab 背景节点，未迁移整页。Home/Forge/Talents/Gems 四张背景改为持久 Sprite 引用，纹理像素及 GUID 保持。
+- 生命周期：切页通过 UiManager 关闭缓存页；透明背包、战前/结算保留来源背景。取消销毁公共页框后，修正缓存页根布局冲突，固定构图由宿主 FitPrefabPage 负责；防止 Home 重入重复添加氛围组件。旧 Page Background Audit 的页框断言同步改为 prefab 自有背景断言。
+- 本轮运行：Unity 2022.3.62f3c1，720×1280 / 720×1600 / 2048×1536；12 个 prefab 主页面逐页切换、背景覆盖与内容中心，Home 同帧重入、背包与战前真实关闭按钮、3 个旧轨成长页背景覆盖，共 182 PASS。最新 `runtime-check.txt` 2026-11-27 17:11:57 +08:00 在 Game View 恢复断言后写 RESULT PASS；初跑清理异常与洞府重入偏移均已修复，初跑记录单独保留，不作通过证据。
+- 证据：`Reference/UiBackgroundOwnership20261127/DELIVERY.md`、`runtime-check.txt`、三比例截图、`prefab-check.txt`、`guid-check.txt`、`compile-result.json`、`save-verification.json`、`restoration.json`。22/22 UI prefab .meta 不变；三个账号及其 .bak 共六文件哈希不变。最终恢复播放与锻造页，见 restoration。
+- 验证边界：本轮为背景归属、切换和有限截图技术自测；不宣称全玩法/完整视觉设计验收、完整战斗结算链、付费流程、打包或真机通过。登录/Loading/开场及未启用旧回退界面未重构。
+
+## 2026-11-27 主界面四处标注调整
+
+已完成：顶栏使用共享符令/灵尘图标与无符号圆条；古石按用户指定 (305.85,-437)、256平方、1.5缩放，破碎中心/回退碎片匹配；任务Y=-1000完整显示；底部导航背景在Home prefab内铺满视口底边且按钮固定尺寸。720×1280/720×1600运行、五导航/任务点击、无扣费演出与恢复通过。实际范围、截图、编译及存档观察见 Reference/HomeFourAdjustments20261127/DELIVERY.md；保留恢复后观察到的高级号进度，不覆盖用户存档。未生图/打包/真机测试。
+
+## 2026-11-27 全局点击特效接入 — static/compile-verified
+
+接入用户 PortableClickEffect.unitypackage 的必要资源并保持原GUID，排除Demo；主场景独立根唯一实例覆盖登录及所有游戏界面、按钮和空白处的左键/触摸开始。复用原输入去重与0.52秒效果复用，适配URP加法材质和粒子层级，使用720×1280/.5缩放基准。静态资产、ShaderUtil及编译检查通过，控制台0错。按用户“修改完即可，我来运行时验收”指示，未Play/点击/截图/运行或真机验收，编辑器保持停止。证据：Reference/PortableClickEffect20261127/DELIVERY.md。
+
+## 2026-11-27 主界面破封作为共用按钮 — static/compile-verified
+
+新增Shared/GoldButton.prefab，主界面破封与资源秘境页7按钮真实嵌套复用同一无字底图/状态；原图增左右切片并按高度保形。页面文字、原点击Rect及功能保留，补齐Enter子按钮回调和与门体一致的锁定状态。Home前轮四项与页面背景归属保留。编译0错、Edit Mode来源/布局/监听器/状态检查通过；用户自行运行验收，本轮未Play/点击/运行截图、未生图/打包。详见Reference/SharedGoldButton20261127/DELIVERY.md。
+
+## 2026-11-27 世界地图局部清理 — static/compile-verified
+
+按明确路径仅删除第一章Card Backing，保留其它章背板与全部章卡点击/状态；删除底部快捷入口和统计及其活代码绑定；Header Back保留原位置和命名，复用GoldButton并显示“返回”回Home，不替换古墟标题。生成器、旧回退实时交互/文字和相关旧QA断言已同步，正常页面背景归属保持。编译与编辑模式定点/关联检查通过；未Play/运行截图，用户自行验收。详见Reference/WorldMapCleanup20261127/DELIVERY.md。
+
+## 2026-11-27 WorldMap ChapterItem共享模板 — edit-mode-verified
+
+WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快照创建并复用Chapter 1..10/Hit。保留各章Sprite/原生尺寸/偏移/文字样式与解锁状态、共享返回/背景/已删除底栏。以本轮实际备份为准，十章此前均无背板，模板与生成器不复活背板。编辑探针逐项布局比对、多轮刷新/关闭重开/缩减再增长/缓存恢复、单次正确回调通过；编译0错、console0错。未Play/运行截图，用户自行运行验收。详见Reference/ChapterItem20261127/DELIVERY.md。
+
+## GAME-SERVER-20261127：游戏账号与社交服务器 — technical-verified
+
+- 用户要求创建服务器目录，实现登录用户验证、游戏改名、聊天及好友。实际复用既有 Server/ Node.js 24 + SQLite 服务，由 game_developer `/root/game_server` 实现，主会话复核。服务端代码和测试归开发，根忽略规则与项目记录归主会话；美术/Unity/打包 not-requested。
+- 保留短信账号与现有客户端社交协议；新增 TapTap 官方凭据验证换游戏会话、世界聊天、消息分页、好友拒绝/撤回、健康检查和过期记录清理。昵称/好友/私聊/世界消息持久化，权限以服务端会话为准。
+- 本轮 npm test 19/19 PASS：旧11项回归及新增8项，包括伪造与过期凭据、昵称冲突、好友权限、私聊隔离、分页/限流、重启持久化、旧schema升级、独立进程启动。主会话已读实现、测试及报告；未重复执行相同测试。
+- 交付说明 Server/README.md；证据 Reference/GameServer20261127/DELIVERY.md、server-tests.txt、files-sha256.json。根 .gitignore 取消整个 Server 排除，Server/.gitignore 继续排除凭据/数据/依赖。本轮相关原文件已备份，无覆盖其他修改。
+- 边界：服务端技术自测完成，未部署或真实短信/TapTap 联调；Unity TapTap 换票及世界频道 UI 尚未接线，现有手机号/好友私聊协议保持。未操作真实玩家库、Unity或真机，未验证生产负载；当前单实例，运营审核及数据保留策略另行实现。
+
+## CODEX-ENTRY-20261127 — 图鉴条目按数据实例化
+- 用户目标：CodexEntryItem 替换 Codex Entry Root/Entry，由 CodexEntryRoot 根据数据生成。
+- 状态：technical-verified；执行角色：game_developer（/root/codex_entry）；build：not-requested。
+- 实现：新增 CodexEntryRoot / CodexEntryItem 组件，沿用现有 Item prefab 美术及真实 CodexSnapshot；移除静态条目，按数据生成/回收，重复刷新复用；同步定向迁移及生成器。
+- 验证：编译 0 error；隔离实例 Edit / Play 专项 PASS，覆盖数量变化、数据绑定、点击、禁用、重绑、重入与表格开关；运行截图 720×1280 可见 12 条。原存档 SHA256 前后一致，编辑器恢复未播放且场景无 dirty。
+- 证据：Reference/CodexEntry20261127/DELIVERY.md、codex-runtime.png；Logs/qa/codex-entry-edit.txt、codex-entry-play.txt。
+- 未验证：完整登录流程、长期数值、打包、安装包及真机；本轮未变更规则或生成新美术。
+
+## CODEX-QUALITY-20261127 — 图鉴品质数据弹窗重设计
+- 用户目标：重设计截图所示品质数据弹窗，文本按品质分色。
+- 状态：delivered（本轮限定编辑器范围，2026-11-27）；设计师 /root/codex_quality_redesign，开发 /root/codex_quality_redesign/quality_implementation，美术其下quality_art；build：not-requested。
+- 范围：仅 CodexView/Tier Table，保留图鉴主页和刚完成的数据生成；五品质三阶分组、层级与数值对齐、真实品质色与浅底对比、返回焦点。
+- 数据：沿 EquipmentTiers 与当前部位/lootBand 计算，不改公式和玩家状态。
+- 流程：指定来源完整概念→设计审核→无字透明图集→开发定向接入→技术自测→独立体验验收。
+- 验收/归属/限制：Reference/CodexQuality20261127-r01/DESIGN-AND-ACCEPTANCE.md；资源缓存 ResourceCache/CodexQuality20261127-r01。当前尚无本轮通过结论。
+- 阶段完成：TierRow 增加真实 Quality，CodexTierRows 直接取 EquipmentTiers.quality；12部位×10遗域段×15档=1800行校验通过，原标签与攻血防未变。只做非播放预览场景验证，未登录或写存档/Prefs。
+- 阶段阻塞：Chrome已有指定Gala标签，但CUA选标签CDP超时，原生窗口最小化且文档支持的launch_app恢复失败，无法核模型或上传两类参考。receipt明确not-uploaded/未提交生成；没有新概念、图集、布局、颜色接入或体验验收。主会话已请用户恢复已登录Gala窗口，等恢复后按原授权继续。
+- 恢复尝试：用户回复已恢复后继续使用原任务链；原生Chrome AX可读并正常Raise，CDP/截图连接仍异常。随后用户物理Escape停止Computer Use，工具禁止本turn继续，已停止操作；两类参考仍未上传、概念与图集未生成。不得把品质数据准备视为视觉交付。开发状态见 Reference/CodexQuality20261127-r01/DEVELOPMENT-STATUS.md。
+- 协作保护：开发链未改/保存CodexView.prefab，但发现其哈希已有外部变化，已保留；续作需重读并备份当前版本，不能覆盖回本轮旧备份。
+- 再次续作：用户明确授权继续浏览器操作，撤销此前Escape停止；沿既有开发/美术代理继续完整概念、资源、接入与验收。1800行Quality准备保留，网页模型/上传与新视觉仍待实际完成后记录。
+- 职责澄清：用户明确界面设计交给 @art_designer；复用现有 quality_art。具体视觉方案、构图、配色、概念与图集由美术负责，设计师文档只作需求/验收约束与内部验收，开发负责接入。
+- 概念进展：Gala已恢复，双参考真实上传，实际gpt-image-2.6-sunburst/1K/9:16/PNG生成并下载concept-r01.png。设计师实际审图方向通过，五品质印记与每组三阶分隔、列对齐、标题/返回层级清楚；修正移除额外X、运行时品质全文分色并剥离所有文字与外部背景。审核见Reference/CodexQuality20261127-r01/CONCEPT-REVIEW.md，仍待图集/接入/最终验收。
+- 最终交付：Images Playground实际gpt-image-2.6-sunburst、三参考生成无字图集，九元素清雾切片接入；仅Tier Table定向迁移，主页与最新外部修改保持。真实Quality/Level绑定，五品质印记、三阶分组、品质全文色、居中标题、单一返回完成。
+- 最终验证：编译0错/1既有警告，三尺寸技术1080行/72次指针开关与遮罩通过。设计师独立条目→返回→换条目/重开及750×1334/1624、2048×1536、375×667实际体验通过。原6存档SHA一致，所核两个Prefs路径仍不存在，已退出Play且场景无dirty。证据Reference/CodexQuality20261127-r01/DELIVERY.md、EXPERIENCE-FINAL.md。无打包/安装包/真机或完整登录流程结论。
+
+## CLIENT-SERVER-20261127：Unity社交接入 — delivered（登录按用户要求暂缓）
+
+- 用户目标：TapTap登录、改名、好友、世界聊天接现有Server，完成联调和自测。设计师 /root/client_server_integration，开发 /root/client_server_integration/client_implementation；build/deploy/art：not-requested。
+- 代码/配置/QA归开发，设计文档与体验验收归设计师；Unity串行交接，先保护原存档/Prefs及其他任务修改。
+- 规则与验收：Reference/ClientServerIntegration20261127/DESIGN-AND-ACCEPTANCE.md。重点为正式鉴权门控、Tap存档兼容、服务器确认改名、两账号好友状态、世界/私聊隔离分页、过期/断线/切账号与轮询生命周期。
+- 交付分层：真实HTTP本机联调、隔离上游fixture测试、真实Tap供应商/真机分别记录；缺真实配置不冒称通过。当前实现与验证进行中。
+
+- 用户最新范围修订：先不处理登录，只处理改名、好友和聊天。停止TapTap换票实现，精确撤回本轮不再需要的登录改动；保留必要社交会话边界修复。本轮以现有体验账号做隔离真实HTTP联调，真实Tap配置不再阻塞社交交付。
+
+- 最终交付（2026-11-27）：改名服务端确认/Home同步、好友搜索申请接受拒绝撤回删除、世界/私聊分页与4秒轮询、草稿保留重试、账号/页面生命周期接入完成。Tap登录/AccountConfig/Loading与本轮前一致，仅补社交身份读取和清理。
+- 技术：Server19项回归、Unity客户端43/43断言通过，含三组150ms真实指针与1.5秒后台读取重叠；编译0错。发现并修复Unity销毁对象旧回包重开弹层、限流跨账号以及后台轮询吞发送点击。
+- 设计师独立：实际raycast指针改名/搜索申请/接受、12汉字显示、r2世界/私聊150ms发送与对方接收通过；720×1280/720×1600正常朝向截图通过。错误方向截图与旧尺寸辅助函数435×774采样不纳最终视觉证据。
+- 恢复：最终19:55:08原存档/偏好/GameView/测试开关恢复，4/4既有存档SHA独立匹配，编辑器停止且场景clean。所有本轮Node进程退出记录随DELIVERY归档。
+- 证据：Reference/ClientServerIntegration20261127/DELIVERY.md、EXPERIENCE-FINAL.md、DEVELOPMENT-DELIVERY.md、run-20261127-194900/client-tests.txt、designer-r2。登录、部署、打包/真机、真实供应商认证均未处理；普通高级预览沿原登录，社交复跑走文档明确的体验账号菜单/本机服务。

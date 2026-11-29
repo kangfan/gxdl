@@ -23,15 +23,15 @@ public partial class GxdlGame {
   int selection=Mathf.Clamp(towerSelection,towerPage*10+1,towerPage*10+10),next=towerPage<9?(towerPage+1)*10+1:0;
   if(page.Back){page.Back.onClick.RemoveAllListeners();page.Back.onClick.AddListener(()=>{if(towerFromDungeons)ShowDungeons();else ShowWorldMap();});}
   if(page.RewardHistory){page.RewardHistory.onClick.RemoveAllListeners();page.RewardHistory.onClick.AddListener(()=>ShowRewardHistory("tower",0));}
-  page.BindFloorCallbacks(floor=>{SelectTowerFloor(floor);});
+  page.BindFloorCallbacks(floor=>{SelectTowerFloor(towerPage*10+floor+1);});
   // 索引跳转沿用旧 FocusTowerFloor；翻段调用 ShowTower 复用本分支。
-  page.BindMarkerCallbacks(floor=>{SelectTowerFloor(floor);page.ScrollToFloor(floor-(towerPage*10+1));});
+  page.BindMarkerCallbacks(floor=>{SelectTowerFloor(towerPage*10+floor+1);page.ScrollToFloor(floor);});
   page.BindSegment(
    ()=>{if(towerPage<=0)return;towerPage--;towerSelection=towerPage*10+1;ShowTower();},
    ()=>{if(towerPage>=9)return;towerPage++;towerSelection=towerPage*10+1;ShowTower();});
   if(page.Growth)page.Growth.onClick.AddListener(ShowGrowthHub);
   if(page.Challenge){page.Challenge.onClick.RemoveAllListeners();page.Challenge.onClick.AddListener(()=>ShowBattlePrep(Stages.tower[Mathf.Clamp(towerSelection,1,100)-1]));}
-  page.SetHeader(towerFromDungeons?"‹ 返回秘境":"‹ 返回寻墟","通天古塔","已登临 "+(Rules.Save.towerFloor-1)+" / 100 层",Rules.Save.towerFloor>100?"百层已通关":"当前目标 · 第 "+Rules.Save.towerFloor+" 层","滑动攀登");
+  page.SetHeader("返回","通天古塔","已登临 "+(Rules.Save.towerFloor-1)+" / 100 层",Rules.Save.towerFloor>100?"百层已通关":"当前目标 · 第 "+Rules.Save.towerFloor+" 层","滑动攀登");
   page.SetFloors(TowerFloorCells(selection));page.SetMarkers(TowerMarkerCells());
   page.ApplyFloorSkin(GuxuUiArt.Optional("tower-tier"));
   page.SetSegment((towerPage*10+1)+"—"+(towerPage*10+10)+"层",towerPage>0?"‹ "+((towerPage-1)*10+1)+"—"+(towerPage*10):"已到底层",towerPage>0,next>0?next+"—"+(next+9)+" ›":"已到百层",towerPage<9);
@@ -52,7 +52,7 @@ public partial class GxdlGame {
   var markers=new Gxdl.Modules.TowerView.MarkerCell[10];
   for(int index=0;index<10;index++){
    int floor=towerPage*10+index+1;
-   markers[index]=new Gxdl.Modules.TowerView.MarkerCell{Label=(floor%10==0?"◆ ":"")+floor+"层"+(floor%10==0?" Boss":""),Current=floor==Rules.Save.towerFloor};
+   markers[index]=new Gxdl.Modules.TowerView.MarkerCell{Label=(floor%10==0?"◆ ":"")+floor+"层"+(floor%10==0?" 首领":""),Current=floor==Rules.Save.towerFloor};
   }
   return markers;
  }
@@ -61,7 +61,7 @@ public partial class GxdlGame {
   string enemyPath="Game/Guxu/Expansion/Enemies/"+stage.enemyKey;bool supplied=Resources.Load<Texture2D>(enemyPath);var definition=stage.boss?GuxuBossAnimations.Find(stage.enemyKey):null;
   var portrait=definition!=null?definition.Frame(definition.idleFrame):Sprite(supplied?enemyPath:"Game/Guxu/Final/guardian");
   string condition=!open&&Rules.Save.stage<GuxuStageRules.RequiredProgress(stage)?"通关主线第"+(GuxuStageRules.RequiredProgress(stage)-1)+"关后开放":!open?"通关第"+(floor-1)+"层后可挑战":first?"每10层首领 · 首通奖励仅领取一次":"重访不再发放首通奖励";
-  return new Gxdl.Modules.TowerView.DetailCell{Title="第 "+floor+" 层 · "+(!open?"尚未解锁":first?"当前目标":"已通关"),EnemyName=stage.guardianName+(stage.boss?" · Boss":""),
+  return new Gxdl.Modules.TowerView.DetailCell{Title="第 "+floor+" 层 · "+(!open?"尚未解锁":first?"当前目标":"已通关"),EnemyName=stage.guardianName+(stage.boss?" · 首领":""),
    Reward=first?GuxuStageRules.Reward(stage,true).ToString():"本层首通奖励已领取",Condition=condition,
    ChallengeLabel=!open?"尚未解锁":(first?"挑战第":"重访第")+floor+"层",Portrait=portrait,ChallengeEnabled=open};
  }
@@ -78,11 +78,11 @@ public partial class GxdlGame {
   towerViewport=Rect("Tower Climb Viewport",view,0,180,575,view.rect.height-605);var hit=towerViewport.gameObject.AddComponent<Image>();hit.color=Color.clear;hit.raycastTarget=true;towerViewport.gameObject.AddComponent<RectMask2D>();
   var content=Rect("Tower Climb Content",towerViewport,0,0,575,TowerContentHeight);towerScroll=towerViewport.gameObject.AddComponent<ScrollRect>();towerScroll.viewport=towerViewport;towerScroll.content=content;towerScroll.horizontal=false;towerScroll.movementType=ScrollRect.MovementType.Clamped;towerScroll.scrollSensitivity=90;towerScroll.decelerationRate=.06f;
   for(int index=9;index>=0;index--)DrawTowerFloor(content,towerPage*10+index+1,index);
-  Img("",view,0,0,750,180,new Color(.025f,.10f,.14f,.96f));SealButton(towerFromDungeons?"‹ 返回秘境":"‹ 返回寻墟",view,14,24,175,52,()=>{if(towerFromDungeons)ShowDungeons();else ShowWorldMap();}).name="Tower Back";
+  Img("",view,0,0,750,180,new Color(.025f,.10f,.14f,.96f));SealButton("返回",view,14,24,175,52,()=>{if(towerFromDungeons)ShowDungeons();else ShowWorldMap();}).name="Tower Back";
   Txt("通天古塔",view,200,12,490,63,43,gold);Txt("已登临 "+(Rules.Save.towerFloor-1)+" / 100 层",view,200,78,490,40,28,cream).name="Tower Progress";
   Txt(Rules.Save.towerFloor>100?"百层已通关":"当前目标 · 第 "+Rules.Save.towerFloor+" 层",view,50,130,345,35,24,gold).name="Tower Current Target";RewardHistoryButton(view,"tower",480,122,245);
   towerIndex=Rect("Tower Segment Index",view,584,205,150,650);Frame("Tower Index Surface",towerIndex,0,0,150,650,panelDark);
-  for(int index=9;index>=0;index--){int floor=towerPage*10+index+1;float y=16+(9-index)*43;var marker=Btn((floor%10==0?"◆ ":"")+floor+"层"+(floor%10==0?" Boss":""),towerIndex,10,y,130,41,()=>{SelectTowerFloor(floor);FocusTowerFloor();},null,Color.clear,22);marker.name="Tower Marker "+floor;marker.GetComponentInChildren<Text>().color=floor==Rules.Save.towerFloor?gold:cream;}
+  for(int index=9;index>=0;index--){int floor=towerPage*10+index+1;float y=16+(9-index)*43;var marker=Btn((floor%10==0?"◆ ":"")+floor+"层"+(floor%10==0?" 首领":""),towerIndex,10,y,130,41,()=>{SelectTowerFloor(floor);FocusTowerFloor();},null,Color.clear,22);marker.name="Tower Marker "+floor;marker.GetComponentInChildren<Text>().color=floor==Rules.Save.towerFloor?gold:cream;}
   Txt("滑动攀登",towerIndex,10,455,130,33,22,cream);Txt((towerPage*10+1)+"—"+(towerPage*10+10)+"层",towerIndex,10,499,130,33,24,gold).name="Tower Segment Label";
   var previous=SealButton(towerPage>0?"‹ "+((towerPage-1)*10+1)+"—"+(towerPage*10):"已到底层",towerIndex,8,545,134,42,()=>DrawTowerPage(towerPage-1,towerPage*10));previous.name="Tower Previous Segment";previous.interactable=towerPage>0;
   var next=SealButton(towerPage<9?((towerPage+1)*10+1)+"—"+((towerPage+2)*10)+" ›":"已到百层",towerIndex,8,594,134,42,()=>DrawTowerPage(towerPage+1,towerPage*10+11));next.name="Tower Next Segment";next.interactable=towerPage<9;
@@ -117,7 +117,7 @@ public partial class GxdlGame {
   Art(GuxuUiArt.SecondaryButton,towerDetail,165,-10,420,58,false);Txt("第 "+towerSelection+" 层 · "+(!open?"尚未解锁":first?"当前目标":"已通关"),towerDetail,177,-4,396,47,28,cream).name="Tower Selection Title";
   string enemyPath="Game/Guxu/Expansion/Enemies/"+stage.enemyKey;bool supplied=Resources.Load<Texture2D>(enemyPath);var definition=stage.boss?GuxuBossAnimations.Find(stage.enemyKey):null;
   var portrait=definition!=null?definition.Frame(definition.idleFrame):Sprite(supplied?enemyPath:"Game/Guxu/Final/guardian");var enemyPortrait=Art(portrait,towerDetail,50,72,146,160);enemyPortrait.name="Tower Enemy Portrait";if(definition==null&&!supplied)enemyPortrait.color=Color.Lerp(Color.white,EncounterColors[Mathf.Clamp(stage.region-1,0,14)],.25f);
-  Txt(stage.guardianName+(stage.boss?" · Boss":""),towerDetail,220,65,455,40,28,ink,TextAnchor.MiddleLeft).name="Tower Enemy Name";
+  Txt(stage.guardianName+(stage.boss?" · 首领":""),towerDetail,220,65,455,40,28,ink,TextAnchor.MiddleLeft).name="Tower Enemy Name";
   var reward=GuxuStageRules.Reward(stage,first);if(first)RewardItems(reward,towerDetail,220,117,480,22,ink,"Tower Reward",true);else Txt("本层首通奖励已领取",towerDetail,220,127,440,64,25,ink,TextAnchor.MiddleLeft);
   string condition=!open&&Rules.Save.stage<GuxuStageRules.RequiredProgress(stage)?"通关主线第"+(GuxuStageRules.RequiredProgress(stage)-1)+"关后开放":!open?"通关第"+(towerSelection-1)+"层后可挑战":first?"每10层首领 · 首通奖励仅领取一次":"重访不再发放首通奖励";
   Txt(condition,towerDetail,60,237,630,38,23,ink).name="Tower Condition";

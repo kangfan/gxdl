@@ -17,6 +17,12 @@ namespace Gxdl.Modules
         [SerializeField] Button closeButton;
         [SerializeField] Button completeButton;
 
+        [Header("两态插画与结果绶带（batchc1-20261126）")]
+        [SerializeField] Image emblemVictory;
+        [SerializeField] Image emblemDefeat;
+        [SerializeField] Image resultVictory;
+        [SerializeField] Image resultDefeat;
+
         [Header("内容")]
         [SerializeField] Text rewardHeadingText;
         [SerializeField] GameObject rewardBlock;
@@ -27,6 +33,7 @@ namespace Gxdl.Modules
         [SerializeField] Text noRewardText;
         [SerializeField] GameObject defeatBlock;
         [SerializeField] Text defeatAdviceText;
+        [SerializeField] GameObject unlockBanner;
         [SerializeField] Text unlockText;
 
         [Header("统计")]
@@ -55,10 +62,17 @@ namespace Gxdl.Modules
         public void Apply(Model model)
         {
             var won = model.Won;
+            // 两态插画与结果绶带分区显隐（原生尺寸，批次硬约束零缩放）。
+            if (emblemVictory != null) emblemVictory.gameObject.SetActive(won);
+            if (emblemDefeat != null) emblemDefeat.gameObject.SetActive(!won);
+            if (resultVictory != null) resultVictory.gameObject.SetActive(won);
+            if (resultDefeat != null) resultDefeat.gameObject.SetActive(!won);
             if (resultText != null)
             {
                 resultText.text = won ? "破 阵 凯 旋" : "重 整 行 装";
-                resultText.color = won ? new Color(0.86f, 0.78f, 0.54f) : new Color(0.94f, 0.94f, 0.87f);
+                // 绶带牌面：胜利浅金匾配深棕、失败青玉匾配米白；纵向位置按两态绶带牌面对齐。
+                resultText.color = won ? new Color(0.42f, 0.24f, 0.04f) : new Color(0.94f, 0.94f, 0.87f);
+                resultText.rectTransform.anchoredPosition = new Vector2(40f, won ? -215f : -210f);
             }
 
             if (stageText != null) stageText.text = model.StageName ?? string.Empty;
@@ -81,7 +95,11 @@ namespace Gxdl.Modules
             if (unlockText != null)
             {
                 unlockText.text = model.Unlock ?? string.Empty;
-                unlockText.gameObject.SetActive(!string.IsNullOrEmpty(model.Unlock));
+            }
+            // 首通解锁横幅整组显隐（bg-unlock-banner 底图随文案一起出）。
+            if (unlockBanner != null)
+            {
+                unlockBanner.SetActive(!string.IsNullOrEmpty(model.Unlock));
             }
 
             SetStats(model.Round, model.DamageDone, model.DamageTaken, model.HealingDone);

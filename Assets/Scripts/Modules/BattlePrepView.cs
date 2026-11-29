@@ -34,11 +34,20 @@ namespace Gxdl.Modules
 
         [Header("出战技能")]
         [SerializeField] Button[] skillButtons;
+        [SerializeField] Image[] skillCards;
+        [SerializeField] Text[] skillNameTexts;
         [SerializeField] Image[] skillIcons;
         [SerializeField] GameObject[] skillChecks;
         [SerializeField] Text skillDetailText;
         [SerializeField] Button autoSkillButton;
         [SerializeField] Text skillModeText;
+        [SerializeField] Image autoSkillToggle;
+
+        [Header("出战技能两态底图（换皮批次 C0）")]
+        [SerializeField] Sprite skillCardNormal;
+        [SerializeField] Sprite skillCardActive;
+        [SerializeField] Sprite toggleOnSprite;
+        [SerializeField] Sprite toggleOffSprite;
 
         [Header("评估")]
         [SerializeField] Text assessmentText;
@@ -95,6 +104,18 @@ namespace Gxdl.Modules
             ApplyRewards(model.Rewards);
             if (noRewardText != null) noRewardText.gameObject.SetActive(model.Rewards == null || model.Rewards.Length == 0);
 
+            // 技能名来自真实配置（GameRules.SkillNames），此前 prefab 路径从未填过。
+            if (skillNameTexts != null)
+            {
+                for (var i = 0; i < skillNameTexts.Length; i++)
+                {
+                    if (skillNameTexts[i] != null)
+                    {
+                        skillNameTexts[i].text = i < GameRules.SkillNames.Length ? GameRules.SkillNames[i] : string.Empty;
+                    }
+                }
+            }
+
             SetSkill(model.SelectedSkill);
             if (skillDetailText != null) skillDetailText.text = model.SkillDetail ?? string.Empty;
             SetSkillMode(model.AutoSkill);
@@ -108,7 +129,7 @@ namespace Gxdl.Modules
             SetChallenge(model.CanChallenge, model.ChallengeLabel);
         }
 
-        /// <summary>切换选中技能的高亮，不重建布局。</summary>
+        /// <summary>切换选中技能的高亮与卡底两态，不重建布局。</summary>
         public void SetSkill(int selected)
         {
             if (skillChecks == null) return;
@@ -117,22 +138,52 @@ namespace Gxdl.Modules
                 if (skillChecks[i] != null) skillChecks[i].SetActive(i == selected);
             }
 
+            if (skillCards != null)
+            {
+                for (var i = 0; i < skillCards.Length; i++)
+                {
+                    if (skillCards[i] != null)
+                    {
+                        skillCards[i].sprite = i == selected ? skillCardActive : skillCardNormal;
+                        skillCards[i].enabled = skillCards[i].sprite != null;
+                    }
+                }
+            }
+
+            if (skillNameTexts != null)
+            {
+                for (var i = 0; i < skillNameTexts.Length; i++)
+                {
+                    if (skillNameTexts[i] != null)
+                    {
+                        // 选中=金框羊皮心配深棕（R7 加深提对比），未选中=青玉底配米白。
+                        skillNameTexts[i].color = i == selected
+                            ? new Color(0.21f, 0.11f, 0.03f)
+                            : new Color(0.94f, 0.94f, 0.87f);
+                    }
+                }
+            }
+
             if (skillIcons == null) return;
             for (var i = 0; i < skillIcons.Length; i++)
             {
                 if (skillIcons[i] != null)
                 {
-                    skillIcons[i].color = i == selected
-                        ? new Color(1f, 0.88f, 0.58f)
-                        : new Color(0.67f, 0.96f, 1f);
+                    // 接入真实技能立绘后不再叠青色 tint，未选中略压暗即可。
+                    skillIcons[i].color = i == selected ? Color.white : new Color(0.78f, 0.78f, 0.78f);
                 }
             }
         }
 
-        /// <summary>自动/手动技能状态由控制器在切换后回填。</summary>
+        /// <summary>自动/手动技能状态由控制器在切换后回填：文案 + 两态开关底图。</summary>
         public void SetSkillMode(bool auto)
         {
             if (skillModeText != null) skillModeText.text = auto ? "技能：自动释放（点击切换）" : "技能：手动释放（点击切换）";
+            if (autoSkillToggle != null)
+            {
+                autoSkillToggle.sprite = auto ? toggleOnSprite : toggleOffSprite;
+                autoSkillToggle.enabled = autoSkillToggle.sprite != null;
+            }
         }
 
         /// <summary>挑战次数、解锁与按钮可用性由真实状态决定。</summary>

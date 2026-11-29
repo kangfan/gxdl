@@ -85,7 +85,7 @@ public static class GuxuIterationCheck {
  }
  static IEnumerator BindingRun(){
   using(var f=new Fixture()){
-   var g=f.game;var r=f.rules;yield return Ready(g);SetSize(750,1334);yield return null;yield return null;
+   var g=f.game;var r=f.rules;yield return Ready(g);SetSize(720,1280);yield return null;yield return null;
    Fresh(f,201,10);g.ShowForge();int ore=r.Save.forgeOre,dust=r.Save.coins,cost=r.ForgeCost(0),dustCost=r.ForgeDustCost(0);var old=r.Attributes;
    yield return Click("Forge Upgrade");
    var bonus=GameRules.ForgeBonus(1);Require(r.Save.forgeLevels[0]==1&&r.Save.forgeOre==ore-cost&&r.Save.coins==dust-dustCost,"forge exact real cost");
@@ -139,7 +139,7 @@ public static class GuxuIterationCheck {
  }
  static IEnumerator SubmissionFeedbackRun(){
   using(var f=new Fixture()){
-   var g=f.game;var r=f.rules;var catalog=GuxuStageConfig.Load();yield return Ready(g);SetSize(750,1334);yield return null;
+   var g=f.game;var r=f.rules;var catalog=GuxuStageConfig.Load();yield return Ready(g);SetSize(720,1280);yield return null;
    foreach(int id in new[]{20,199,200}){
     SubmissionVictoryBuild(f,id);g.ShowChapter((id-1)/20);
     yield return Fight(f,catalog.stages[id-1]);string settled=JsonConvert.SerializeObject(r.Save);
@@ -177,7 +177,7 @@ public static class GuxuIterationCheck {
  }
  static IEnumerator FullRun(){
   using(var f=new Fixture()){
-   var g=f.game;var r=f.rules;var catalog=GuxuStageConfig.Load();yield return Ready(g);SetSize(750,1334);yield return null;yield return null;
+   var g=f.game;var r=f.rules;var catalog=GuxuStageConfig.Load();yield return Ready(g);SetSize(720,1280);yield return null;yield return null;
    Fresh(f);g.ShowWorldMap();yield return new WaitForEndOfFrame();Require(Find("Chapter 1").interactable&&!Find("Chapter 2").interactable,"new player chapter locks");
    g.ShowDungeons();for(int k=0;k<4;k++)Require(!Find("Dungeon "+k).interactable,"new player dungeon lock "+k);g.ShowForge();Require(!Find("Forge Upgrade").interactable,"new player forge lock");g.ShowTalents();Require(!Find("Talent Train").interactable,"new player talent lock");g.ShowGems();Require(!Find("Gem Equip").interactable,"new player gem lock");g.ShowTower();Require(!Find("Tower Challenge").interactable,"tower lock");Note("New-player unlock gates passed.");
    g.Home();int seals=r.Save.peaches;yield return Click("Unseal");g.Chop();g.SkipCurrentUnseal();yield return new WaitForSeconds(3.3f);Require(r.Save.pending!=null&&r.Save.peaches==seals-1,"unseal double input spends once");var drop=r.Save.pending;yield return Click("Equip Relic");yield return new WaitForSeconds(2.3f);Require(r.Save.gear[drop.slot]==drop&&r.Save.pending==null,"explicit equip");
@@ -235,13 +235,13 @@ public static class GuxuIterationCheck {
  }
  static IEnumerator Review(){
   using(var f=new Fixture()){
-   yield return Ready(f.game);SetSize(750,1334);yield return null;yield return null;
+   yield return Ready(f.game);SetSize(720,1280);yield return null;yield return null;
    var recorder=new GameObject("Iteration Recorder").AddComponent<GuxuIterationRecorder>();
    try{
     recorder.Begin(Path.GetFullPath(Output+"/古墟大陆-系统与战斗验收.mp4"));
     var g=f.game;var r=f.rules;var catalog=GuxuStageConfig.Load();
     Fresh(f,41,10);recorder.Caption("隔离测试存档 · 破封 / 装备 / 四组养成");g.Home();yield return new WaitForSeconds(2);yield return Click("Unseal");yield return new WaitForSeconds(4);yield return Click("Equip Relic");yield return new WaitForSeconds(2.5f);
-    yield return Click("修炼");yield return new WaitForSeconds(2);yield return Click("Growth Forge");yield return Click("Forge Slot 0");yield return Click("Forge Upgrade");yield return new WaitForSeconds(2);yield return Click("返回修行");yield return Click("Growth Realm");r.Save.exp=r.ExpNeeded;g.ShowRealmPage();yield return new WaitForSeconds(1);yield return Click("境界突破");yield return new WaitForSeconds(2);
+    yield return Click("修炼");yield return new WaitForSeconds(2);yield return Click("Growth Forge");yield return Click("Forge Slot 0");yield return Click("Forge Upgrade");yield return new WaitForSeconds(2);yield return Click("返回");yield return Click("Growth Realm");r.Save.exp=r.ExpNeeded;g.ShowRealmPage();yield return new WaitForSeconds(1);yield return Click("境界突破");yield return new WaitForSeconds(2);
     g.ShowGrowthHub();yield return Click("Growth Talents");yield return Click("Talent 0");yield return Click("Talent Train");yield return Click("Talent 1");yield return Click("Talent Train");yield return new WaitForSeconds(2);g.ShowGrowthHub();yield return Click("Growth Gems");r.Save.gemInventory[0]=6;g.ShowGems(0,0,0);yield return Click("Gem Inventory 0");yield return Click("Gem Equip");yield return Click("Gem Combine");yield return new WaitForSeconds(2);
     recorder.Caption("隔离测试存档 · 十域主线 / 章节解锁 / Boss");CombatBuild(f,40);g.ShowWorldMap();yield return new WaitForSeconds(3);yield return Click("Chapter 2");yield return new WaitForSeconds(2);yield return Click("Stage 40");yield return Click("Chapter Challenge");yield return new WaitForSeconds(3);typeof(GxdlGame).GetField("fightSpeed",Private).SetValue(g,2);yield return Fight(f,catalog.stages[39]);yield return new WaitForSeconds(3);yield return Click("返回");yield return Click("领取章节宝匣");yield return new WaitForSeconds(2);
     string[] labels={"淬兵遗窟 · 玄铁 / 锻造","灵玉秘境 · 三波 / 镶嵌","悟道幻境 · 悟道点 / 天赋","聚灵洞天 · 12回合 / 境界"};
@@ -264,7 +264,7 @@ public sealed class GuxuIterationRecorder:MonoBehaviour {
  public void Begin(string path){
   output=path;captureRate=Time.captureFramerate;targetRate=Application.targetFrameRate;Time.captureFramerate=30;Application.targetFrameRate=30;
   var video=new VideoTrackAttributes{frameRate=new MediaRational(30),width=(uint)Screen.width,height=(uint)Screen.height,includeAlpha=false,bitRateMode=VideoBitrateMode.High};encoder=new MediaEncoder(path,video);
-  overlay=new GameObject("QA Recording Label",typeof(Canvas),typeof(CanvasScaler));var canvas=overlay.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=30000;var scaler=overlay.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(750,1334);
+  overlay=new GameObject("QA Recording Label",typeof(Canvas),typeof(CanvasScaler));var canvas=overlay.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=30000;var scaler=overlay.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(720,1280);
   var panel=new GameObject("QA Label",typeof(RectTransform),typeof(Image));var rect=(RectTransform)panel.transform;rect.SetParent(overlay.transform,false);rect.anchorMin=new Vector2(0,1);rect.anchorMax=new Vector2(1,1);rect.pivot=new Vector2(.5f,1);rect.sizeDelta=new Vector2(0,29);rect.anchoredPosition=Vector2.zero;var image=panel.GetComponent<Image>();image.color=new Color(0,.03f,.06f,.85f);image.raycastTarget=false;
   var label=new GameObject("Caption",typeof(RectTransform),typeof(Text));var textRect=(RectTransform)label.transform;textRect.SetParent(rect,false);textRect.anchorMin=Vector2.zero;textRect.anchorMax=Vector2.one;textRect.offsetMin=textRect.offsetMax=Vector2.zero;caption=label.GetComponent<Text>();caption.font=Resources.Load<Font>("Original/GameFont");caption.fontSize=20;caption.alignment=TextAnchor.MiddleCenter;caption.color=Color.white;caption.raycastTarget=false;StartCoroutine(Capture());
  }
