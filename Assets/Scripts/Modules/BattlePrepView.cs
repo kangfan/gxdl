@@ -178,7 +178,7 @@ namespace Gxdl.Modules
         /// <summary>自动/手动技能状态由控制器在切换后回填：文案 + 两态开关底图。</summary>
         public void SetSkillMode(bool auto)
         {
-            if (skillModeText != null) skillModeText.text = auto ? "技能：自动释放（点击切换）" : "技能：手动释放（点击切换）";
+            if (skillModeText != null) skillModeText.text = auto ? "自动释放" : "手动释放";
             if (autoSkillToggle != null)
             {
                 autoSkillToggle.sprite = auto ? toggleOnSprite : toggleOffSprite;

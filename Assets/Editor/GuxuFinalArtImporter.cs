@@ -22,6 +22,10 @@ public sealed class GuxuFinalArtImporter:AssetPostprocessor {
   if(Path.GetFileNameWithoutExtension(assetPath).StartsWith("dungeon-detail-")){
    t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=2048;
   }
+  // 战前页重设计切片（battle-prep-reskin-20261130 批次）。
+  if(Path.GetFileNameWithoutExtension(assetPath).StartsWith("battle-prep-")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=1024;
+  }
   // 洞府/背包换皮切片：prefab 生成器按 Sprite 引用，必须以 Sprite 类型导入。
   string lowerAsset=assetPath.ToLowerInvariant();
   if(lowerAsset.Contains("/residence-")||lowerAsset.Contains("/relic-")||lowerAsset.Contains("/bag-")||lowerAsset.Contains("/gear-detail-")||lowerAsset.Contains("/gear-btn-")||lowerAsset.Contains("/shop-")||lowerAsset.Contains("/codex-")||lowerAsset.Contains("/growth-")||lowerAsset.Contains("/ruins-")||lowerAsset.Contains("/prep-")){

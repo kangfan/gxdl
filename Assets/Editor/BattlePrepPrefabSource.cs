@@ -6,12 +6,10 @@ using UnityEngine.UI;
 namespace Gxdl.EditorTools
 {
     /// <summary>
-    /// 战前准备 prefab 生成器（批次 batchc-20261126 C0 换皮）。
-    /// 720×1280 设计口径；切片按原生尺寸摆放、绝不缩放（specs §0.1），
-    /// 技能卡 654×119 原生宽 → 单列四行重排；面板 prep-modal-panel 九宫格纵向拉伸。
-    /// 节点名 = Bind 契约，重皮不改名；新增子节点仅 Card/Toggle 两个两态底图挂点。
-    /// 未使用的 C0 切片：prep-power-plate / prep-chip / prep-assess-line（原生尺寸累计
-    /// 超出 1280 高度预算，对应信息改实时文本行呈现，偏差已记录交设计师复核）。
+    /// 战前准备 prefab 生成器（批次 battle-prep-reskin-20261130 重设计）。
+    /// 720×1280 设计口径；2×2 半宽技能卡网格（310×134）、金匾小标题条、战力带，
+    /// 对照已裁决概念稿 battleprep-concept-01；Bind 契约节点名与 batchc-20261126 C0 一致。
+    /// 三维横幅、羊皮面板、顶部金匾、关闭钮沿用 C0 切片。
     /// </summary>
     [InitializeOnLoad]
     public static class BattlePrepPrefabSource
@@ -82,7 +80,7 @@ namespace Gxdl.EditorTools
         {
             // 标题牌（复用 prep-title 540×111）+ 圆形关闭钮（prep-btn-close 113×112 原生）。
             SkinImage(builder, "", "Title Plaque", 58f, 8f, 540f, 111f, "prep-title");
-            var stage = builder.TextNode("Title Plaque", "Prep Stage", 20f, 24f, 500f, 62f, string.Empty, 34,
+            var stage = builder.TextNode("Title Plaque", "Prep Stage", 20f, 30f, 500f, 54f, string.Empty, 28,
                 TitleInk, TextAnchor.MiddleCenter);
             Fit(stage);
 
@@ -96,42 +94,40 @@ namespace Gxdl.EditorTools
             // 主面板：原生 670×952，九宫格纵向拉伸到 1160（拉伸区属布局适配惯例）。
             SkinImage(builder, "", "Prep Panel", 25f, 108f, 670f, 1160f, "prep-modal-panel");
 
-            var guardian = builder.TextNode("", "Prep Guardian", 60f, 120f, 600f, 42f, string.Empty, 34, Ink,
+            var guardian = builder.TextNode("", "Prep Guardian", 60f, 150f, 600f, 50f, string.Empty, 34, Ink,
                 TextAnchor.MiddleCenter);
             Fit(guardian);
 
-            // 敌方特性一行：标签 + 机制描述（R1：移除无精灵深色占位块，效果图口径为纯文字）。
-            builder.TextNode("", "Prep Trait Label", 52f, 164f, 110f, 32f, "敌方特性", 20, InkSoft);
-            var mechanic = builder.TextNode("", "Prep Mechanic", 168f, 164f, 498f, 32f, string.Empty, 20, Ink,
+            // 敌方特性一行：标签 + 机制描述。
+            builder.TextNode("", "Prep Trait Label", 100f, 208f, 110f, 32f, "敌方特性", 20, InkSoft);
+            var mechanic = builder.TextNode("", "Prep Mechanic", 216f, 208f, 450f, 32f, string.Empty, 20, Ink,
                 TextAnchor.MiddleLeft);
             Fit(mechanic);
 
-            // 三维横幅（prep-stat-bar 652×110 原生，深青底）：三栏数值米白；x 从 100 起
-            // 避开卷轴左端装饰（R2：攻击力首字不再压卷轴端）。
-            SkinImage(builder, "", "Prep Stat Bar", 34f, 204f, 652f, 110f, "prep-stat-bar");
-            Fit(builder.TextNode("", "Prep Enemy Attack", 100f, 236f, 170f, 40f, string.Empty, 24, Cream));
-            Fit(builder.TextNode("", "Prep Enemy HP", 285f, 236f, 170f, 40f, string.Empty, 24, Cream));
-            Fit(builder.TextNode("", "Prep Enemy Defense", 470f, 236f, 190f, 40f, string.Empty, 24, Cream));
-            Fit(builder.TextNode("", "Prep Wave", 100f, 282f, 560f, 24f, string.Empty, 16,
-                new Color(0.85f, 0.82f, 0.72f), TextAnchor.MiddleCenter));
+            // 三维横幅（沿用 C0 prep-stat-bar 深青底）；Wave 行概念稿没有，不再生成。
+            SkinImage(builder, "", "Prep Stat Bar", 34f, 248f, 652f, 110f, "prep-stat-bar");
+            Fit(builder.TextNode("", "Prep Enemy Attack", 100f, 270f, 170f, 40f, string.Empty, 24, Cream));
+            Fit(builder.TextNode("", "Prep Enemy HP", 285f, 270f, 170f, 40f, string.Empty, 24, Cream));
+            Fit(builder.TextNode("", "Prep Enemy Defense", 470f, 270f, 190f, 40f, string.Empty, 24, Cream));
 
-            // 首通奖励：标题 + 次数上限 + 单行五槽（图标 72 + 名称）；内文左边距 52（R2）。
-            Fit(builder.TextNode("", "Prep Reward Title", 52f, 320f, 180f, 30f, string.Empty, 22, TitleInk,
-                TextAnchor.MiddleLeft));
-            Fit(builder.TextNode("", "Prep Reward Limit", 400f, 320f, 268f, 30f, string.Empty, 20, Ink,
+            // 首通奖励：金匾小标题条 + 次数上限 + 单行槽位。
+            SkinImage(builder, "", "Prep Reward Ribbon", 52f, 368f, 260f, 70f, "battle-prep-ribbon");
+            Fit(builder.TextNode("Prep Reward Ribbon", "Prep Reward Title", 20f, 10f, 220f, 50f, "首通奖励", 22,
+                TitleInk, TextAnchor.MiddleCenter));
+            Fit(builder.TextNode("", "Prep Reward Limit", 500f, 382f, 190f, 30f, string.Empty, 20, Ink,
                 TextAnchor.MiddleRight));
             for (var i = 0; i < 6; i++)
             {
-                var x = 58f + i * 122f;
-                var slot = builder.Node("", "Prep Reward Slot " + i, x, 354f, 116f, 106f);
-                builder.ImageNode("Prep Reward Slot " + i, "Icon", 22f, 0f, 72f, 72f, Color.white).raycastTarget = false;
-                var label = builder.TextNode("Prep Reward Slot " + i, "Label", -2f, 74f, 120f, 30f, string.Empty, 18,
+                var x = 58f + i * 130f;
+                var slot = builder.Node("", "Prep Reward Slot " + i, x, 432f, 130f, 104f);
+                builder.ImageNode("Prep Reward Slot " + i, "Icon", 20f, 0f, 90f, 78f, Color.white).raycastTarget = false;
+                var label = builder.TextNode("Prep Reward Slot " + i, "Label", 0f, 76f, 130f, 26f, string.Empty, 18,
                     Ink, TextAnchor.MiddleCenter);
                 label.horizontalOverflow = HorizontalWrapMode.Overflow;
                 slot.gameObject.SetActive(false);
             }
 
-            var none = builder.TextNode("", "Prep No Reward", 60f, 380f, 600f, 42f, "本层首通奖励已领取", 22, Ink,
+            var none = builder.TextNode("", "Prep No Reward", 60f, 470f, 600f, 42f, "本层首通奖励已领取", 22, Ink,
                 TextAnchor.MiddleCenter);
             Fit(none);
 
@@ -141,105 +137,100 @@ namespace Gxdl.EditorTools
 
         static void BuildSkills(UiPrefabBuilder builder)
         {
-            builder.TextNode("", "Prep Skill Heading", 52f, 466f, 110f, 30f, "出战技能", 22, TitleInk,
-                TextAnchor.MiddleLeft);
-            var hint = builder.TextNode("", "Prep Skill Hint", 168f, 466f, 500f, 30f, "天赋、装备词条与灵玉自动生效。",
-                18, InkSoft, TextAnchor.MiddleLeft);
-            Fit(hint);
+            // 出战技能：金匾小标题条 + 右侧自动释放开关（概念稿同排）。
+            SkinImage(builder, "", "Prep Skill Ribbon", 52f, 540f, 260f, 70f, "battle-prep-ribbon");
+            Fit(builder.TextNode("Prep Skill Ribbon", "Prep Skill Heading", 20f, 10f, 220f, 50f, "出战技能", 22,
+                TitleInk, TextAnchor.MiddleCenter));
 
-            // 技能卡 654×119 原生宽 → 720 宽下单列四行（不得缩放，批次硬约束）。
-            // 两态底图 prep-skill-card / prep-skill-card-active 由 SetSkill 运行时切换。
+            var mode = builder.Node("", "Prep Auto Skill", 440f, 540f, 230f, 70f);
+            var modeImage = mode.gameObject.AddComponent<Image>();
+            modeImage.color = Color.clear;
+            modeImage.raycastTarget = true;
+            mode.gameObject.AddComponent<Button>().targetGraphic = modeImage;
+            var toggle = builder.ImageNode("Prep Auto Skill", "Toggle", 0f, 10f, 105f, 48f, Color.white);
+            toggle.sprite = Skin("battle-prep-toggle-off");
+            toggle.enabled = toggle.sprite != null;
+            toggle.raycastTarget = false;
+            var modeText = builder.TextNode("Prep Auto Skill", "Label", 112f, 0f, 118f, 70f, string.Empty, 18, Ink,
+                TextAnchor.MiddleCenter);
+            Fit(modeText);
+
+            // 2×2 半宽技能卡网格（battle-prep-card 535×231 → 显示 310×134，等比）。
+            // 两态底图 battle-prep-card / battle-prep-card-active 由 SetSkill 运行时切换。
             for (var i = 0; i < 4; i++)
             {
-                var y = 500f + i * 119f;
-                var card = builder.Node("", "Skill Choice " + i, 33f, y, 654f, 119f);
+                var x = 38f + (i % 2) * 334f;
+                var y = 640f + (i / 2) * 144f;
+                var card = builder.Node("", "Skill Choice " + i, x, y, 310f, 134f);
                 var cardImage = card.gameObject.AddComponent<Image>();
-                cardImage.sprite = Skin(i == 0 ? "prep-skill-card-active" : "prep-skill-card");
+                cardImage.sprite = Skin(i == 0 ? "battle-prep-card-active" : "battle-prep-card");
                 cardImage.enabled = cardImage.sprite != null;
                 cardImage.raycastTarget = true;
                 var button = card.gameObject.AddComponent<Button>();
                 button.targetGraphic = cardImage;
 
-                var icon = builder.ImageNode("Skill Choice " + i, "Icon", 30f, 14f, 90f, 90f, Color.white);
+                // 玉璧圆窗 + 技能图标叠层。
+                SkinImage(builder, "Skill Choice " + i, "Jade Window", 14f, 10f, 110f, 111f, "battle-prep-jade-window");
+                var icon = builder.ImageNode("Skill Choice " + i, "Icon", 26f, 24f, 86f, 86f, Color.white);
                 icon.raycastTarget = false;
                 var skillSprite = Skin("prep-skill-" + (i + 1));
                 if (skillSprite != null) { icon.sprite = skillSprite; icon.preserveAspect = true; }
 
-                var name = builder.TextNode("Skill Choice " + i, "Name", 124f, 22f, 320f, 76f, string.Empty, 30,
-                    Cream, TextAnchor.MiddleLeft);
+                var name = builder.TextNode("Skill Choice " + i, "Name", 130f, 0f, 172f, 134f, string.Empty, 26,
+                    Cream, TextAnchor.MiddleCenter);
                 Fit(name);
 
-                // 选中标记（契约节点 Selected 保留但不再自绘圆徽：active 底图自带绶带✓，
-                // R7 去重——此前圆徽与绶带角标双✓重复）。
-                var check = builder.Node("Skill Choice " + i, "Selected", 592f, 8f, 44f, 44f);
-                check.gameObject.SetActive(i == 0);
+                // 选中标记契约节点保留：active 金卡底图自带空白绶带，不再自绘圆徽。
+                var check = builder.Node("Skill Choice " + i, "Selected", 268f, 8f, 34f, 34f);
+                check.gameObject.SetActive(false);
             }
 
-            var detail = builder.TextNode("", "Prep Skill Detail", 52f, 980f, 616f, 26f, string.Empty, 18, Ink,
+            var detail = builder.TextNode("", "Prep Skill Detail", 52f, 935f, 616f, 28f, string.Empty, 18, Ink,
                 TextAnchor.MiddleCenter);
             Fit(detail);
-
-            // 自动释放开关（Bind：Prep Auto Skill / Label；新增 Toggle 子节点绑两态底图）。
-            var mode = builder.Node("", "Prep Auto Skill", 34f, 1008f, 620f, 75f);
-            var modeImage = mode.gameObject.AddComponent<Image>();
-            modeImage.color = Color.clear;
-            modeImage.raycastTarget = true;
-            mode.gameObject.AddComponent<Button>().targetGraphic = modeImage;
-            var toggle = builder.ImageNode("Prep Auto Skill", "Toggle", 0f, 0f, 185f, 75f, Color.white);
-            toggle.sprite = Skin("prep-toggle-off");
-            toggle.enabled = toggle.sprite != null;
-            toggle.raycastTarget = false;
-            var modeText = builder.TextNode("Prep Auto Skill", "Label", 200f, 0f, 420f, 75f, string.Empty, 21, Ink,
-                TextAnchor.MiddleLeft);
-            Fit(modeText);
         }
 
         static void BuildAssessment(UiPrefabBuilder builder)
         {
-            // 战力行改实时文本（prep-power-plate 原生 107 高放不下，偏差记录）；左边距 52（R2）。
-            builder.TextNode("", "Prep Power Label", 52f, 1089f, 130f, 40f, "基础战力", 22, InkSoft,
-                TextAnchor.MiddleLeft);
-            Fit(builder.TextNode("", "Prep Power", 187f, 1085f, 308f, 44f, string.Empty, 36, PowerInk,
-                TextAnchor.MiddleLeft));
-
-            // 三条战斗属性一行（prep-chip 原生尺寸放不下，改文本行，偏差记录）。
-            Fit(builder.TextNode("", "Prep Critical", 52f, 1133f, 200f, 28f, string.Empty, 19, Ink,
-                TextAnchor.MiddleLeft));
-            Fit(builder.TextNode("", "Prep Combo", 262f, 1133f, 200f, 28f, string.Empty, 19, Ink,
-                TextAnchor.MiddleLeft));
-            Fit(builder.TextNode("", "Prep Counter", 472f, 1133f, 212f, 28f, string.Empty, 19, Ink,
-                TextAnchor.MiddleLeft));
-
-            // 校验行 + 条件说明同行两段（prep-assess-line 原生尺寸放不下，偏差记录）。
-            Fit(builder.TextNode("", "Prep Assessment", 52f, 1163f, 310f, 24f, string.Empty, 17, Ink,
-                TextAnchor.MiddleLeft));
-            Fit(builder.TextNode("", "Prep Assessment Conditions", 366f, 1163f, 320f, 24f,
-                "当前配装 / 自动释放抽样估计，手动时机影响结果", 13, InkSoft, TextAnchor.MiddleLeft));
+            // 战力带底图（battle-prep-power-band 375×97 原生）：金匾区放基础战力，
+            // 会心/连击/反击在带右侧自由区一行三列。
+            SkinImage(builder, "", "Prep Power Band", 30f, 978f, 375f, 97f, "battle-prep-power-band");
+            Fit(builder.TextNode("", "Prep Power Label", 44f, 993f, 120f, 26f, "基础战力", 18, TitleInk,
+                TextAnchor.MiddleCenter));
+            Fit(builder.TextNode("", "Prep Power", 44f, 1020f, 130f, 46f, string.Empty, 28, PowerInk,
+                TextAnchor.MiddleCenter));
+            // 会心/连击/反击按概念稿两行式（词上数下），框放战力带右侧延长区。
+            Fit(builder.TextNode("", "Prep Critical", 400f, 998f, 92f, 58f, string.Empty, 18, Ink,
+                TextAnchor.MiddleCenter));
+            Fit(builder.TextNode("", "Prep Combo", 498f, 998f, 92f, 58f, string.Empty, 18, Ink,
+                TextAnchor.MiddleCenter));
+            Fit(builder.TextNode("", "Prep Counter", 596f, 998f, 94f, 58f, string.Empty, 18, Ink,
+                TextAnchor.MiddleCenter));
         }
 
         static void BuildFooter(UiPrefabBuilder builder)
         {
-            // 双按钮：复用既有 prep-btn-teal（305×69）/ prep-btn-gold（320×72）原生尺寸。
-            var growth = builder.Node("", "Prep Growth", 37f, 1191f, 305f, 69f);
+            // 双按钮：概念稿口径几乎铺满底宽（切片轻微放大 ≤1.3×，按钮大色块可接受）。
+            var growth = builder.Node("", "Prep Growth", 40f, 1138f, 285f, 102f);
             var growthImage = growth.gameObject.AddComponent<Image>();
-            growthImage.sprite = Skin("prep-btn-teal");
+            growthImage.sprite = Skin("battle-prep-btn-teal");
             growthImage.enabled = growthImage.sprite != null;
             growthImage.raycastTarget = true;
             growth.gameObject.AddComponent<Button>().targetGraphic = growthImage;
-            builder.TextNode("Prep Growth", "Label", 0f, 0f, 305f, 69f, "调整养成", 26, Cream, TextAnchor.MiddleCenter);
+            builder.TextNode("Prep Growth", "Label", 0f, 0f, 285f, 102f, "调整养成", 26, Cream, TextAnchor.MiddleCenter);
 
-            var challenge = builder.Node("", "Ruins Challenge", 378f, 1191f, 320f, 72f);
+            var challenge = builder.Node("", "Ruins Challenge", 345f, 1132f, 315f, 112f);
             var challengeImage = challenge.gameObject.AddComponent<Image>();
-            challengeImage.sprite = Skin("prep-btn-gold");
+            challengeImage.sprite = Skin("battle-prep-btn-gold");
             challengeImage.enabled = challengeImage.sprite != null;
             challengeImage.raycastTarget = true;
             challenge.gameObject.AddComponent<Button>().targetGraphic = challengeImage;
-            var challengeLabel = builder.TextNode("Ruins Challenge", "Challenge Caption", 0f, 0f, 320f, 72f,
+            var challengeLabel = builder.TextNode("Ruins Challenge", "Challenge Caption", 0f, 0f, 315f, 112f,
                 "开始挑战", 26, new Color(0.18f, 0.09f, 0.02f), TextAnchor.MiddleCenter);
             Fit(challengeLabel);
 
             // 不可挑战时的压暗层，默认隐藏，由 SetChallenge 控制。
-            var block = builder.ImageNode("", "Prep Challenge Block", 388f, 1198f, 300f, 58f,
+            var block = builder.ImageNode("", "Prep Challenge Block", 345f, 1132f, 315f, 112f,
                 new Color(0.03f, 0.06f, 0.08f, 0.35f));
             block.raycastTarget = false;
             block.rectTransform.SetAsLastSibling();
@@ -289,10 +280,10 @@ namespace Gxdl.EditorTools
                 Set(so, "challengeButton", Get<Button>(contents, "Ruins Challenge"));
                 Set(so, "challengeLabel", FindText(contents, "Ruins Challenge/Challenge Caption"));
                 Set(so, "challengeBlock", Find(contents, "Prep Challenge Block"));
-                Set(so, "skillCardNormal", Skin("prep-skill-card"));
-                Set(so, "skillCardActive", Skin("prep-skill-card-active"));
-                Set(so, "toggleOnSprite", Skin("prep-toggle-on"));
-                Set(so, "toggleOffSprite", Skin("prep-toggle-off"));
+                Set(so, "skillCardNormal", Skin("battle-prep-card"));
+                Set(so, "skillCardActive", Skin("battle-prep-card-active"));
+                Set(so, "toggleOnSprite", Skin("battle-prep-toggle-on"));
+                Set(so, "toggleOffSprite", Skin("battle-prep-toggle-off"));
 
                 var slots = new System.Collections.Generic.List<GameObject>();
                 var icons = new System.Collections.Generic.List<Image>();

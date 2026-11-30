@@ -144,8 +144,8 @@ public partial class GxdlGame {
    Rewards=cells.ToArray(),SelectedSkill=Rules.Save.activeSkill,SkillDetail=GameRules.SkillDetails[Rules.Save.activeSkill],
    AutoSkill=Rules.Save.autoSkill,
    Assessment=assessment.Label+" · "+assessment.wins+" / "+assessment.samples+" 场通过",
-   Power=Rules.Attributes.Power.ToString(),Critical="会心 "+traits.criticalPercent+"%",
-   Combo="连击 "+traits.comboPercent+"%",Counter="反击 "+traits.counterPercent+"%",
+   Power=Rules.Attributes.Power.ToString(),Critical="会心\n"+traits.criticalPercent+"%",
+   Combo="连击\n"+traits.comboPercent+"%",Counter="反击\n"+traits.counterPercent+"%",
    CanChallenge=available,ChallengeLabel=available?"开始挑战":"今日次数已满"};
  }
 }
