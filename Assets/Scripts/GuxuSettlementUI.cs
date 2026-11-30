@@ -31,7 +31,7 @@ public partial class GxdlGame {
   string unlock=simulation.Won&&paid&&stage.mode==0?UnlockMessage(stage.id):"";
   float statsTop=contentBottom+18+(unlock.Length>0?54:0),actionsTop=statsTop+94,height=actionsTop+(finished?102:174)+(receipt!=null?86:0);
   var p=OpenModal(simulation.Won?"挑战成功":"挑战未果",height);
-  var close=p.Find("Close Modal").GetComponent<Button>();close.onClick.RemoveAllListeners();close.onClick.AddListener(()=>ReturnToEncounter(stage));
+  var close=p.Find("Close Modal").GetComponent<Button>();close.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(close, ()=>ReturnToEncounter(stage));
   modal.Find("Full Canvas Modal Shade").GetComponent<Image>().color=new Color(.01f,.05f,.07f,.68f);
   var paper=p.Find("Modal Paper").GetComponent<Image>();paper.rectTransform.anchoredPosition=new Vector2(0,-226);paper.rectTransform.sizeDelta=new Vector2(680,height-226);
   p.Find("Modal Header").gameObject.SetActive(false);p.Find("Modal Separator").gameObject.SetActive(false);
@@ -83,10 +83,10 @@ public partial class GxdlGame {
   if(page.Growth)page.Growth.onClick.RemoveAllListeners();
   if(page.Challenge)page.Challenge.onClick.RemoveAllListeners();
   if(page.Bonus)page.Bonus.onClick.RemoveAllListeners();
-  if(page.Close)page.Close.onClick.AddListener(()=>{CloseScreen();ReturnToEncounter(stage);});
-  if(page.Back)page.Back.onClick.AddListener(()=>{CloseScreen();ReturnToEncounter(stage);});
-  if(page.Growth)page.Growth.onClick.AddListener(()=>{CloseScreen();CloseModal();ShowGrowthHub();});
-  if(page.Challenge)page.Challenge.onClick.AddListener(()=>{CloseScreen();ShowBattlePrep(simulation.Won?next:stage);});
+  if(page.Close)GuxuUiAudio.AddButtonListener(page.Close, ()=>{CloseScreen();ReturnToEncounter(stage);});
+  if(page.Back)GuxuUiAudio.AddButtonListener(page.Back, ()=>{CloseScreen();ReturnToEncounter(stage);});
+  if(page.Growth)GuxuUiAudio.AddButtonListener(page.Growth, ()=>{CloseScreen();CloseModal();ShowGrowthHub();});
+  if(page.Challenge)GuxuUiAudio.AddButtonListener(page.Challenge, ()=>{CloseScreen();ShowBattlePrep(simulation.Won?next:stage);});
   if(page.Bonus){
    bool hasReceipt=receipt!=null;
    page.Bonus.gameObject.SetActive(hasReceipt);
@@ -95,7 +95,7 @@ public partial class GxdlGame {
     page.Bonus.interactable=!receipt.doubled;
     var bonusLabel=page.Bonus.GetComponentInChildren<Text>();
     if(bonusLabel)bonusLabel.text=receipt.doubled?"已领取双倍奖励":"▷ 双倍奖励 · 点击即领";
-    page.Bonus.onClick.AddListener(()=>ClaimRewardBonus(id,()=>ShowBattleResult(simulation,reward,paid)));
+    GuxuUiAudio.AddButtonListener(page.Bonus, ()=>ClaimRewardBonus(id,()=>ShowBattleResult(simulation,reward,paid)));
    }
   }
   string[] labels=paid?reward.ToString().Split(new[]{"  "},StringSplitOptions.RemoveEmptyEntries):new string[0];

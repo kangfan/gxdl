@@ -34,17 +34,9 @@ public partial class GxdlGame {
  }
  Gxdl.Modules.ChapterMapView.ChapterNodeState ChapterNode(int id){
   var stage=Stages.stages[id-1];bool elite=stage.room%5==0&&!stage.boss,cleared=Rules.Save.firstClears[stage.id-1],open=GuxuStageRules.CanEnter(stage,Rules.Save),current=stage.id==Rules.Save.stage;
-  // P1-1/P2-6 返工：精英/首领牌面内显示关名+状态（两行），类型副题由 prefab 横条固定展示；
-  // 当前节点的"当前"语义由绶带承担，牌面状态词不再重复"当前"（显示可挑战）。
-  // 普通关铭牌：固定关号 + 状态标签（当前时同样显示可挑战）。
-  string state=cleared?"已通关":current||open?"可挑战":"未解锁";
-  string label=stage.boss||elite?"第"+stage.id+"关\n"+state:cleared?"已通关":current?"可挑战":stage.waves>1?"双波试炼":open?"可挑战":"未解锁";
-  return new Gxdl.Modules.ChapterMapView.ChapterNodeState{Label=label,Unlocked=open,Cleared=cleared,Current=current};
- }
- // P1-2：章节头部文字色随底图明暗由配置提供（regions.headerInk，#RRGGBB[AA]），缺省回退深墨。
- Color RegionHeaderInk(GuxuRegion region){
-  if(region!=null&&!string.IsNullOrEmpty(region.headerInk)&&ColorUtility.TryParseHtmlString(region.headerInk,out var ink))return ink;
-  return new Color(.22f,.3f,.36f);
+  string type=stage.boss?" · 首领":elite?" · 精英":"";
+  string state=cleared?"已通关":open?"可挑战":"未解锁";
+  return new Gxdl.Modules.ChapterMapView.ChapterNodeState{Label="第"+stage.id+"关"+type+"\n"+state,Unlocked=open,Cleared=cleared,Current=current,Boss=stage.boss,Elite=elite};
  }
  Gxdl.Modules.ChapterMapView.ChapterDetail ChapterDetailOf(int id){
   var stage=Stages.stages[id-1];bool open=GuxuStageRules.CanEnter(stage,Rules.Save),first=!Rules.Save.firstClears[stage.id-1];
@@ -66,14 +58,13 @@ public partial class GxdlGame {
   int first=regionIndex*20+1,count=Mathf.Clamp(Rules.HighestClear-regionIndex*20,0,20);var region=Stages.regions[regionIndex];
   bool claimed=Rules.Save.chapterChests[regionIndex],ready=Rules.CanClaimChapter(regionIndex);
   var nodes=new Gxdl.Modules.ChapterMapView.ChapterNodeState[20];for(int i=0;i<20;i++)nodes[i]=ChapterNode(first+i);
-  if(page.Back){page.Back.onClick.RemoveAllListeners();page.Back.onClick.AddListener(ShowWorldMap);}
-  if(page.Chest){page.Chest.onClick.RemoveAllListeners();page.Chest.onClick.AddListener(()=>{
+  if(page.Back){page.Back.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.Back, ShowWorldMap);}
+  if(page.Chest){page.Chest.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.Chest, ()=>{
    if(Rules.ClaimChapter(regionIndex)){string id=Rules.LastRewardReceipt.id;Rules.Store();ShowChapter(regionIndex);ShowRewardReceipt(id);}
    else{ShowChapter(regionIndex);Notify("通关本章后可领取一次");}
   });}
-  page.BindNodeCallbacks(SelectChapterStage);page.BindChallenge(()=>ShowBattlePrep(Stages.stages[chapterSelections[regionIndex]-1]));page.BindGrowth(ShowGrowthHub);
-  page.Apply(regionIndex,new Gxdl.Modules.ChapterMapView.ChapterHeader{Name=region.name,Story=region.story,Progress="已通关 "+count+" / 20",ClearedCount=count,ChestReady=ready,ChestState=claimed?"已领取":ready?"可领取":"宝匣锁定",Ink=RegionHeaderInk(region)},nodes);
-  page.SetTerrainTint(regionIndex==0?Color.white:EncounterColors[regionIndex]);page.SetHintVisible(true);
+  page.BindNodeCallbacks(index=>SelectChapterStage(first+index));page.BindChallenge(()=>ShowBattlePrep(Stages.stages[chapterSelections[regionIndex]-1]));page.BindGrowth(ShowGrowthHub);
+  page.Apply(regionIndex,new Gxdl.Modules.ChapterMapView.ChapterHeader{Name=region.name,Story=region.story,Progress="已通关 "+count+" / 20",ClearedCount=count,ChestReady=ready,ChestState=claimed?"已领取":ready?"可领取":"宝匣锁定"},nodes);
   page.Select(chapterSelections[regionIndex]-first);page.Focus(chapterSelections[regionIndex]-first);page.ApplyDetail(ChapterDetailOf(chapterSelections[regionIndex]));
   return true;
  }

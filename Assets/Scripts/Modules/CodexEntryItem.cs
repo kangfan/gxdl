@@ -16,7 +16,7 @@ namespace Gxdl.Modules
             icon.sprite = GuxuUiArt.Item(index);
             button.interactable = entry.Enabled;
             button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(() => onSelect?.Invoke(index));
+            GuxuUiAudio.AddButtonListener(button, () => onSelect?.Invoke(index));
         }
     }
 }

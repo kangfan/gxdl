@@ -24,9 +24,9 @@ public partial class GxdlGame {
   int lastOpen=0;for(int i=1;i<=10;i++)if(GuxuStageRules.CanEnter(Stages.Dungeon(kind,i),Rules.Save))lastOpen=i;
   int selected=difficultySelections[kind];var tiers=new Gxdl.Modules.DungeonDetailView.TierNodeState[10];
   for(int t=1;t<=10;t++)tiers[t-1]=new Gxdl.Modules.DungeonDetailView.TierNodeState{Unlocked=GuxuStageRules.CanEnter(Stages.Dungeon(kind,t),Rules.Save),Cleared=t<=Rules.Save.dungeonClears[kind],Selected=t==selected};
-  if(page.Back){page.Back.onClick.RemoveAllListeners();page.Back.onClick.AddListener(ShowDungeons);}
+  if(page.Back){page.Back.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.Back, ShowDungeons);}
   // 奖励记录入口与新页同一口径（dungeon 源）。
-  if(page.History){page.History.onClick.RemoveAllListeners();page.History.onClick.AddListener(()=>ShowRewardHistory("dungeon",0));}
+  if(page.History){page.History.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.History, ()=>ShowRewardHistory("dungeon",0));}
   page.BindTierCallbacks(SelectDifficulty);
   // 点击时再取当前选择，避免捕获打开页面时的旧难度。
   page.BindChallenge(()=>ShowBattlePrep(Stages.Dungeon(kind,difficultySelections[kind])));
@@ -94,7 +94,7 @@ public partial class GxdlGame {
   int kind=difficultyKind,selected=difficultySelections[kind];
   var tiers=new Gxdl.Modules.DifficultyView.TierState[10];
   for(int t=1;t<=10;t++)tiers[t-1]=new Gxdl.Modules.DifficultyView.TierState{Open=GuxuStageRules.CanEnter(Stages.Dungeon(kind,t),Rules.Save),Cleared=t<=Rules.Save.dungeonClears[kind]};
-  if(page.Back)page.Back.onClick.AddListener(ShowDungeons);
+  if(page.Back)GuxuUiAudio.AddButtonListener(page.Back, ShowDungeons);
   page.BindTierCallbacks(SelectDifficulty);
   page.ApplyHeader(GuxuStageRules.DungeonNames[kind],"今日剩余 "+(3-Rules.Save.dungeonClaims[kind])+" 次 · 失败不扣次数");
   page.SetPath(tiers,selected);page.ApplyDetail(DifficultyViewDetail(kind,selected));

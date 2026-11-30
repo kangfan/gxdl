@@ -1,0 +1,7 @@
+2026-11-29 20:18:49 [50076] Failed to mount fridge (error 0xffff)
+2026-11-29 20:18:49 [50076] Failed to remount user fridge (error 0xffff)
+2026-11-29 20:18:49 [50076] Disabling fingerprint due disabled storage
+2026-11-29 20:18:49 [50076] Fridge is not supported in this machine
+2026-11-29 20:18:49 [50076] Failure in adding the v2c available in license file '1088585282266200544_provisional.v2c' (error 0x7000002b)
+2026-11-29 20:18:49 [50076] Fridge is not supported in this machine
+2026-11-29 20:18:49 [50076] Failure in adding the v2c available in license file '1132342167658355861_provisional.v2c' (error 0x7000002b)

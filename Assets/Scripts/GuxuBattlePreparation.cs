@@ -60,7 +60,7 @@ public partial class GxdlGame {
    int skill=i;float x=134+i%2*345,y=798+i/2*99;
    var im=Art(GuxuUiArt.BattlePrepButton(false),p,x,y,330,94,false);im.name="Skill Choice "+i;im.raycastTarget=true;
    var b=im.gameObject.AddComponent<Button>();b.targetGraphic=im;
-   b.onClick.AddListener(()=>{Rules.Save.activeSkill=skill;Rules.Store();refreshSkills();});choices[i]=b;
+   GuxuUiAudio.AddButtonListener(b, ()=>{Rules.Save.activeSkill=skill;Rules.Store();refreshSkills();});choices[i]=b;
    icons[i]=Art(GuxuUiArt.BattlePrepSkill(i),im.transform,22,-5,104,104);
    checks[i]=Rect("Skill Selected "+i,im.transform,284,1,40,40);
    var rim=checks[i].gameObject.AddComponent<GuxuPortraitDisc>();rim.color=new Color(1f,.88f,.52f);rim.raycastTarget=false;
@@ -113,10 +113,10 @@ public partial class GxdlGame {
    Rules.Save.activeSkill=skill;Rules.Store();page.SetSkill(skill);
    page.Apply(new Gxdl.Modules.BattlePrepView.Model{SelectedSkill=skill,SkillDetail=GameRules.SkillDetails[skill]});
   });
-  if(page.Close){page.Close.onClick.RemoveAllListeners();page.Close.onClick.AddListener(()=>CloseBattlePrep(stage));}
-  if(page.Growth){page.Growth.onClick.RemoveAllListeners();page.Growth.onClick.AddListener(()=>{CloseScreen();ShowGrowthHub();});}
-  if(page.AutoSkill){page.AutoSkill.onClick.RemoveAllListeners();page.AutoSkill.onClick.AddListener(()=>{Rules.Save.autoSkill=!Rules.Save.autoSkill;Rules.Store();page.SetSkillMode(Rules.Save.autoSkill);});}
-  if(page.Challenge){page.Challenge.onClick.RemoveAllListeners();page.Challenge.onClick.AddListener(StartBattle);}
+  if(page.Close){page.Close.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.Close, ()=>CloseBattlePrep(stage));}
+  if(page.Growth){page.Growth.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.Growth, ()=>{CloseScreen();ShowGrowthHub();});}
+  if(page.AutoSkill){page.AutoSkill.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.AutoSkill, ()=>{Rules.Save.autoSkill=!Rules.Save.autoSkill;Rules.Store();page.SetSkillMode(Rules.Save.autoSkill);});}
+  if(page.Challenge){page.Challenge.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.Challenge, StartBattle);}
   page.Apply(BattlePrepModel(stage));
   return true;
  }

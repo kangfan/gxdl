@@ -47,7 +47,7 @@ namespace Gxdl.Modules
         {
             if (button == null) return;
             button.onClick.RemoveAllListeners();
-            if (handler != null) button.onClick.AddListener(() => handler());
+            if (handler != null) GuxuUiAudio.AddButtonListener(button, () => handler());
         }
 
         static void SetText(Text target, string value)

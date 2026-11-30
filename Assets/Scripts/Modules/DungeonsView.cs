@@ -41,11 +41,11 @@ namespace Gxdl.Modules
                 if (gateButtons[i] == null) continue;
                 var index = i;
                 gateButtons[i].onClick.RemoveAllListeners();
-                gateButtons[i].onClick.AddListener(() => handler(index));
+                GuxuUiAudio.AddButtonListener(gateButtons[i], () => handler(index));
                 if (gateEntryButtons != null && i < gateEntryButtons.Length && gateEntryButtons[i] != null)
                 {
                     gateEntryButtons[i].onClick.RemoveAllListeners();
-                    gateEntryButtons[i].onClick.AddListener(() => handler(index));
+                    GuxuUiAudio.AddButtonListener(gateEntryButtons[i], () => handler(index));
                 }
             }
         }
@@ -54,14 +54,14 @@ namespace Gxdl.Modules
         {
             if (towerButton == null || handler == null) return;
             towerButton.onClick.RemoveAllListeners();
-            towerButton.onClick.AddListener(() => handler());
+            GuxuUiAudio.AddButtonListener(towerButton, () => handler());
         }
 
         public void BindGrowth(System.Action handler)
         {
             if (growthButton == null || handler == null) return;
             growthButton.onClick.RemoveAllListeners();
-            growthButton.onClick.AddListener(() => handler());
+            GuxuUiAudio.AddButtonListener(growthButton, () => handler());
         }
 
         /// <summary>按 Rules.Save 刷新四个入口。</summary>

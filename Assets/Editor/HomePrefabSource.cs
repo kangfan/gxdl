@@ -92,6 +92,7 @@ namespace Gxdl.EditorTools
             var portrait = SkinImage(builder, "Player HUD", "Home Player Portrait", 28f, 15f, 83f, 89f, "img_toux");
             portrait.raycastTarget = true;
             portrait.gameObject.AddComponent<Button>().targetGraphic = portrait;
+            CreateRenameEntry(portrait.transform.parent);
             var identity = builder.TextNode("Player HUD", "Player Identity", 119f, 20f, 103f, 31f, string.Empty, 28, Cream);
             identity.resizeTextForBestFit = true; identity.resizeTextMinSize = 16; identity.supportRichText = false; HeaderOutline(identity);
             HeaderOutline(builder.TextNode("Player HUD", "Player Level", 223f, 22f, 96f, 26f, string.Empty, 16, Gold));
@@ -102,6 +103,48 @@ namespace Gxdl.EditorTools
             BuildBalance(builder, "Spirit Dust Plate", "Spirit Dust Icon", "Spirit Stone Balance", "formal-resource-dust", 521f, 125f);
             HitArea(builder, "Player HUD", "Home Settings", 654f, 19f, 50f, 50f);
             SkinImage(builder, "Player HUD/Home Settings", "Icon", 8f, 8f, 33f, 33f, "formal-settings");
+        }
+
+        public static Button CreateRenameEntry(Transform hud)
+        {
+            var node = new GameObject("Home Rename", typeof(RectTransform));
+            var rect = (RectTransform)node.transform;
+            rect.SetParent(hud, false);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(25f, -106f);
+            rect.sizeDelta = new Vector2(89f, 64f);
+
+            node.AddComponent<UiRaycast>().raycastTarget = true;
+            var artNode = new GameObject("Art", typeof(RectTransform));
+            var artRect = (RectTransform)artNode.transform;
+            artRect.SetParent(rect, false);
+            artRect.anchorMin = new Vector2(0f, .5f);
+            artRect.anchorMax = new Vector2(1f, .5f);
+            artRect.sizeDelta = new Vector2(0f, 30f);
+            artRect.anchoredPosition = Vector2.zero;
+            var art = artNode.AddComponent<Image>();
+            art.raycastTarget = false;
+            var sprite = GetSkin("Rename/rename-entry");
+            art.sprite = sprite ?? GetSkin("ui23-button-secondary");
+            if (sprite == null && art.sprite != null && art.sprite.border.sqrMagnitude > 0f)
+                art.type = Image.Type.Sliced;
+            var button = node.AddComponent<Button>();
+            button.targetGraphic = art;
+
+            var labelNode = new GameObject("Label", typeof(RectTransform));
+            var labelRect = (RectTransform)labelNode.transform;
+            labelRect.SetParent(rect, false);
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
+            var label = labelNode.AddComponent<Text>();
+            label.font = Resources.Load<Font>("Original/GameFont");
+            label.text = "改名";
+            label.fontSize = 22;
+            label.color = Cream;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.raycastTarget = false;
+            return button;
         }
 
         static void BuildBalance(UiPrefabBuilder builder, string plateName, string iconName, string textName, string itemKey, float x, float width)
@@ -287,6 +330,7 @@ namespace Gxdl.EditorTools
                 Set(so, "companion", FindRect(contents, "Companion A Zhuan"));
 
                 Set(so, "portraitButton", FindButton(contents, "Player HUD/Home Player Portrait"));
+                Set(so, "renameButton", FindButton(contents, "Player HUD/Home Rename"));
                 Set(so, "identityText", FindText(contents, "Player HUD/Player Identity"));
                 Set(so, "levelText", FindText(contents, "Player HUD/Player Level"));
                 Set(so, "settingsButton", FindButton(contents, "Player HUD/Home Settings"));

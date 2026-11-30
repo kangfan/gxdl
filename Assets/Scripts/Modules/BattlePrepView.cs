@@ -79,7 +79,7 @@ namespace Gxdl.Modules
                 if (skillButtons[i] == null) continue;
                 var index = i;
                 skillButtons[i].onClick.RemoveAllListeners();
-                skillButtons[i].onClick.AddListener(() => handler(index));
+                GuxuUiAudio.AddButtonListener(skillButtons[i], () => handler(index));
             }
         }
 

@@ -108,7 +108,7 @@ public partial class GxdlGame {
  public void ShowCodex(){
   if(busy)return;auto=false;
   if(ShowCodexPrefab())return;
-  var p=OpenModal("遗宝图鉴 · 五品质三阶",760);
+  var p=OpenModal("图鉴",760);
   for(int i=0;i<12;i++){
    int slot=i;float x=35+i%4*156,y=112+i/4*185;
    var shadow=Rect("Relic Rest "+i,p,x+19,y+102,106,22).gameObject.AddComponent<GuxuSoftVfx>();shadow.raycastTarget=false;shadow.color=new Color(.31f,.28f,.16f,.25f);
@@ -123,8 +123,8 @@ public partial class GxdlGame {
   if(page==null)return false;
   CloseModal();
   // 顶部返回回到主界面；品质表的返回只收起表格。
-  if(page.Back){page.Back.onClick.RemoveAllListeners();page.Back.onClick.AddListener(Home);}
-  if(page.CloseTable){page.CloseTable.onClick.RemoveAllListeners();page.CloseTable.onClick.AddListener(()=>page.ShowTable(false));}
+  if(page.Back){page.Back.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.Back, Home);}
+  if(page.CloseTable){page.CloseTable.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.CloseTable, ()=>page.ShowTable(false));}
   page.BindCallbacks(ShowTierTable,null);
   page.ApplyEntries(CodexSnapshot());
   page.ShowTable(false);

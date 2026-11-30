@@ -54,14 +54,14 @@ namespace Gxdl.Modules
                     var index = i;
                     if (slotButtons[i] == null) continue;
                     slotButtons[i].onClick.RemoveAllListeners();
-                    slotButtons[i].onClick.AddListener(() => onSlot(index));
+                    GuxuUiAudio.AddButtonListener(slotButtons[i], () => onSlot(index));
                 }
             }
 
             if (upgradeButton != null && onUpgrade != null)
             {
                 upgradeButton.onClick.RemoveAllListeners();
-                upgradeButton.onClick.AddListener(() => onUpgrade());
+                GuxuUiAudio.AddButtonListener(upgradeButton, () => onUpgrade());
             }
         }
 

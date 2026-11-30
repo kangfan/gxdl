@@ -26,7 +26,7 @@ namespace Gxdl.Modules
                 if (tabs[i] == null) continue;
                 var index = i;
                 tabs[i].onClick.RemoveAllListeners();
-                tabs[i].onClick.AddListener(() => Select(index, true));
+                GuxuUiAudio.AddButtonListener(tabs[i], () => Select(index, true), GuxuUiAudio.Cue.Tab);
             }
 
             if (Current < 0 && tabs.Length > 0) Select(0, false);

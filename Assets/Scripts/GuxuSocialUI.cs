@@ -14,8 +14,8 @@ public partial class GxdlGame {
  int socialRateEpoch=-1;
  string socialRateScope;
  string PlayerNickname=>string.IsNullOrWhiteSpace(Rules.Save.nickname)?"寻墟者":Rules.Save.nickname;
- InputField SocialInput(Transform parent,float x,float y,float width,string hint,int limit){
-  var input=AccountInput("Social Input",parent,x,y,width,hint,limit,false);
+ InputField SocialInput(Transform parent,float x,float y,float width,string hint,int limit,bool showIcon=true){
+  var input=AccountInput("Social Input",parent,x,y,width,hint,limit,false,showIcon);
   input.contentType=InputField.ContentType.Standard;input.keyboardType=TouchScreenKeyboardType.Default;input.characterLimit=limit;
   input.textComponent.supportRichText=false;return input;
  }
@@ -24,7 +24,7 @@ public partial class GxdlGame {
   if(Rules==null)return;
   if(Rules.Save.nickname!=(name??"")){Rules.Save.nickname=name??"";Rules.Store();}
   if(activeModule is Gxdl.Modules.HomeView home&&home.IdentityText)home.IdentityText.text=PlayerNickname;
-  else if(view){var identity=view.Find("Home Header/Player Identity");if(identity&&identity.GetComponent<Text>())identity.GetComponent<Text>().text="等级"+Rules.Save.level+"  "+PlayerNickname;}
+  else if(view){var identity=view.Find("Player HUD/Player Identity");if(identity&&identity.GetComponent<Text>())identity.GetComponent<Text>().text="等级"+Rules.Save.level+"  "+PlayerNickname;}
  }
  async Task<bool?> ConnectSocial(){
   if(!accounts||!CanPlay)return false;
@@ -35,19 +35,55 @@ public partial class GxdlGame {
   return connected;
  }
  void ShowRename(){
-  if(!CanPlay||busy||socialBusy)return;var p=OpenModal("修改昵称",470);
-  var input=SocialInput(p,50,150,580,"2至12个汉字、字母或数字",12);input.text=PlayerNickname;
-  Txt("昵称由服务器保存，重名时请重新输入。",p,50,240,580,50,24,ink);
-  var save=SealButton("保存昵称",p,180,340,320,70,async()=>{
+  if(!CanPlay||busy||socialBusy)return;
+  var p=OpenModal("修改昵称",464);
+  var paper=p.Find("Modal Paper").GetComponent<Image>();
+  paper.sprite=GuxuUiArt.Optional("Rename/rename-panel");
+  paper.type=Image.Type.Simple;
+  paper.color=paper.sprite?Color.white:new Color(.95f,.92f,.84f);
+  paper.rectTransform.anchoredPosition=new Vector2(16,0);
+  paper.rectTransform.sizeDelta=new Vector2(648,464);
+  var heading=p.Find("Modal Header").GetComponent<Text>();
+  heading.rectTransform.anchoredPosition=new Vector2(62,-36);
+  heading.fontSize=34;
+  if(paper.sprite)heading.color=cream;
+  p.Find("Modal Separator").gameObject.SetActive(false);
+  var close=p.Find("Close Modal").GetComponent<Image>();
+  close.rectTransform.anchoredPosition=new Vector2(576,-12);
+  close.rectTransform.sizeDelta=new Vector2(88,88);
+  close.preserveAspect=true;
+  Txt("请输入新名称",p,65,118,550,42,26,ink,TextAnchor.MiddleLeft).name="Rename Prompt";
+  var input=SocialInput(p,63,167,554,"2至12个汉字、字母或数字",12,false);
+  input.text=PlayerNickname;
+  var status=Txt("",p,65,251,550,58,23,new Color(.49f,.21f,.14f),TextAnchor.MiddleLeft);
+  status.name="Rename Status";
+  input.onValueChanged.AddListener(_=>{if(!socialBusy)status.text="";});
+  var save=SealButton("保存昵称",p,163,325,354,80,async()=>{
    if(socialBusy)return;
+   var nickname=input.text;
+   if(string.IsNullOrWhiteSpace(nickname)){status.text="请输入新名称";return;}
+   status.text="正在保存……";
    var connected=await ConnectSocial();if(!connected.HasValue)return;
-   if(!connected.Value){Notify("请连接账号服务后重试，昵称未修改。");return;}
-   var reply=await SocialRequest("rename",new{nickname=input.text});if(reply==null)return;
+   if(!connected.Value){status.text="连接账号服务后可重试，昵称未修改。";return;}
+   var reply=await SocialRequest("rename",new{nickname},status,true);if(reply==null)return;
    ApplyServerNickname(reply["profile"] as JObject);CloseModal();Notify("昵称已更新。");
   },true);
-  StartCoroutine(SocialButtonState(p,save));
+  CenterRenameButtonLabel(save);
+  StartCoroutine(RenameControlState(p,input,save));
  }
- IEnumerator SocialButtonState(RectTransform panel,Button button){while(panel&&panel.gameObject.activeInHierarchy){button.interactable=!socialBusy;yield return null;}}
+ static void CenterRenameButtonLabel(Button button){
+  var label=button.GetComponentInChildren<Text>();
+  var rect=label.rectTransform;
+  rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;
+  rect.offsetMin=rect.offsetMax=Vector2.zero;
+  label.alignment=TextAnchor.MiddleCenter;
+ }
+ IEnumerator RenameControlState(RectTransform panel,InputField input,Button button){
+  while(panel&&panel.gameObject.activeInHierarchy){
+   input.interactable=button.interactable=!socialBusy;
+   yield return null;
+  }
+ }
  async Task<JObject> SocialRequest(string action,object payload,Text status=null,bool silent=false){
   if(socialBusy)return null;
   if(!accounts||string.IsNullOrEmpty(accounts.SocialToken)){if(status)status.text="登录已失效，请返回重连";if(!silent)Notify("请连接账号服务后重试。");return null;}

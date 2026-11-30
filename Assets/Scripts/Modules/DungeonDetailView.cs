@@ -72,7 +72,7 @@ namespace Gxdl.Modules
                 if (tierButtons[i] == null) continue;
                 var tier = i + 1;
                 tierButtons[i].onClick.RemoveAllListeners();
-                tierButtons[i].onClick.AddListener(() => handler(tier));
+                GuxuUiAudio.AddButtonListener(tierButtons[i], () => handler(tier));
             }
         }
 
@@ -80,14 +80,14 @@ namespace Gxdl.Modules
         {
             if (challengeButton == null || handler == null) return;
             challengeButton.onClick.RemoveAllListeners();
-            challengeButton.onClick.AddListener(() => handler());
+            GuxuUiAudio.AddButtonListener(challengeButton, () => handler());
         }
 
         public void BindSweep(System.Action handler)
         {
             if (sweepButton == null || handler == null) return;
             sweepButton.onClick.RemoveAllListeners();
-            sweepButton.onClick.AddListener(() => handler());
+            GuxuUiAudio.AddButtonListener(sweepButton, () => handler());
         }
 
         /// <summary>按秘境与存档刷新头部与十层路径。</summary>

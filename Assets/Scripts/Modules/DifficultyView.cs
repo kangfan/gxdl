@@ -62,7 +62,7 @@ namespace Gxdl.Modules
                 if (tierButtons[i] == null) continue;
                 var tier = i + 1;
                 tierButtons[i].onClick.RemoveAllListeners();
-                tierButtons[i].onClick.AddListener(() => handler(tier));
+                GuxuUiAudio.AddButtonListener(tierButtons[i], () => handler(tier));
             }
         }
 

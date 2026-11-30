@@ -170,7 +170,7 @@ namespace Gxdl.Modules
                 var index = i;
                 if (target[i] == null) continue;
                 target[i].onClick.RemoveAllListeners();
-                target[i].onClick.AddListener(() => handler(index));
+                GuxuUiAudio.AddButtonListener(target[i], () => handler(index));
             }
         }
 
@@ -178,7 +178,7 @@ namespace Gxdl.Modules
         {
             if (target == null || handler == null) return;
             target.onClick.RemoveAllListeners();
-            target.onClick.AddListener(() => handler());
+            GuxuUiAudio.AddButtonListener(target, () => handler());
         }
 
         static void Set(Text[] target, int index, string value)

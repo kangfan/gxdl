@@ -95,7 +95,7 @@ namespace Gxdl.Modules
                 if (slotButtons[i] == null) continue;
                 var index = i;
                 slotButtons[i].onClick.RemoveAllListeners();
-                slotButtons[i].onClick.AddListener(() => slotClicked(index));
+                GuxuUiAudio.AddButtonListener(slotButtons[i], () => slotClicked(index));
             }
         }
 
@@ -159,14 +159,14 @@ namespace Gxdl.Modules
         {
             if (button == null) return;
             button.onClick.RemoveAllListeners();
-            if (handler != null) button.onClick.AddListener(() => handler());
+            if (handler != null) GuxuUiAudio.AddButtonListener(button, () => handler());
         }
 
         static void Bind(Button button, Action<int> handler)
         {
             if (button == null || handler == null) return;
             button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(() => handler(0));
+            GuxuUiAudio.AddButtonListener(button, () => handler(0));
         }
 
         IEnumerator ScaleTo(RectTransform target, float from, float to, float seconds)

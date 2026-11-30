@@ -156,7 +156,7 @@ namespace Gxdl.Core
 
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            if (action != null) button.onClick.AddListener(() => action());
+            if (action != null) GuxuUiAudio.AddButtonListener(button, () => action());
             if (!string.IsNullOrEmpty(value))
             {
                 Txt(value, image.transform, 0f, 0f, w, h, size);

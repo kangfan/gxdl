@@ -32,7 +32,7 @@ public partial class GxdlGame {
    var back=Instantiate(backPrefab,view);back.name="Header Back";var rect=(RectTransform)back.transform;
    rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.up;rect.anchoredPosition=new Vector2(18,-21);rect.sizeDelta=new Vector2(136,46);
    var label=back.GetComponentInChildren<Text>();label.text="返回";label.fontSize=label.resizeTextMaxSize=20;
-   back.GetComponent<Button>().onClick.AddListener(Home);
+   GuxuUiAudio.AddButtonListener(back.GetComponent<Button>(), Home);
   }else Btn("返回",view,18,21,136,46,Home).name="Header Back";
   Txt("主线 "+Rules.HighestClear+" / 200 关",view,115,149,194,36,20,cream,TextAnchor.MiddleLeft).name="World Progress";
   Txt("每章20关",view,350,149,125,36,20,cream,TextAnchor.MiddleLeft);
@@ -72,7 +72,7 @@ public partial class GxdlGame {
   if(map==null)return false;
   var snapshot=MapSnapshot();
   if(!map.CanDisplay(snapshot.Chapters.Length)){CloseScreen();return false;}
-  if(map.Back){map.Back.onClick.RemoveAllListeners();map.Back.onClick.AddListener(Home);}
+  if(map.Back){map.Back.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(map.Back, Home);}
   map.BindChapterCallbacks(index=>ShowChapter(index));
   map.Apply(snapshot);
   return true;

@@ -86,13 +86,18 @@ public partial class GxdlGame {
   Txt(GuxuPhoneTestLogin.Enabled?"真机测试包 · 短信与实名验证已跳过":"实名信息由登录平台的认证页面处理",view,65,1235,620,40,20,cream);
 #endif
  }
- InputField AccountInput(string name,Transform parent,float x,float y,float width,string hint,int length,bool code){
+ InputField AccountInput(string name,Transform parent,float x,float y,float width,string hint,int length,bool code,bool showIcon=true){
   var background=LoginImage("input-normal",parent,x,y,width,72);background.name=name;background.raycastTarget=true;
-  if(!GuxuUiArt.Optional("ui23-input-field"))LoginImage(code?"shield":"phone",background.transform,20,16,32,40);else Txt(code?"◇":"◉",background.transform,20,16,32,40,25,cream);
-  var text=Txt("",background.transform,68,0,width-86,72,27,GuxuUiArt.Optional("ui23-input-field")?cream:new Color(.19f,.25f,.31f),TextAnchor.MiddleLeft);text.supportRichText=false;
-  var placeholder=Txt(hint,background.transform,68,0,width-86,72,24,GuxuUiArt.Optional("ui23-input-field")?new Color(.72f,.79f,.77f):new Color(.36f,.40f,.44f),TextAnchor.MiddleLeft);
+  var jadeInput=GuxuUiArt.Optional("ui23-input-field");
+  if(showIcon){
+   if(jadeInput)Txt(code?"◇":"◉",background.transform,20,16,32,40,25,cream);
+   else LoginImage(code?"shield":"phone",background.transform,20,16,32,40);
+  }
+  float left=showIcon?68:36;
+  var text=Txt("",background.transform,left,0,width-left-18,72,27,jadeInput?cream:new Color(.19f,.25f,.31f),TextAnchor.MiddleLeft);text.supportRichText=false;
+  var placeholder=Txt(hint,background.transform,left,0,width-left-18,72,24,jadeInput?new Color(.72f,.79f,.77f):new Color(.36f,.40f,.44f),TextAnchor.MiddleLeft);
   var input=background.gameObject.AddComponent<InputField>();input.textComponent=text;input.placeholder=placeholder;input.characterLimit=length;
-  input.targetGraphic=background;input.transition=GuxuUiArt.Optional("ui23-input-field")?Selectable.Transition.ColorTint:Selectable.Transition.SpriteSwap;
+  input.targetGraphic=background;input.transition=jadeInput?Selectable.Transition.ColorTint:Selectable.Transition.SpriteSwap;
   input.spriteState=new SpriteState{highlightedSprite=LoginSprite("input-focus"),selectedSprite=LoginSprite("input-focus"),pressedSprite=LoginSprite("input-focus"),disabledSprite=LoginSprite("input-normal")};
   input.contentType=InputField.ContentType.IntegerNumber;input.keyboardType=code?TouchScreenKeyboardType.NumberPad:TouchScreenKeyboardType.PhonePad;
   input.lineType=InputField.LineType.SingleLine;return input;
@@ -111,7 +116,7 @@ public partial class GxdlGame {
   bool primary=kind=="login";var sprite=GuxuUiArt.Optional(primary?"ui23-button-primary":"ui23-button-secondary",true);
   var image=sprite?Art(sprite,parent,x,y,width,height,false):LoginImage(kind+"-normal",parent,x,y,width,height);image.raycastTarget=true;if(sprite)image.pixelsPerUnitMultiplier=sprite.rect.height/height;
   var button=image.gameObject.AddComponent<Button>();button.targetGraphic=image;button.transition=Selectable.Transition.ColorTint;
-  button.onClick.AddListener(()=>action());string text=label.Length>0?label:kind=="tap"?"平台账号登录":"验证并登录";
+  GuxuUiAudio.AddButtonListener(button, ()=>action());string text=label.Length>0?label:kind=="tap"?"平台账号登录":"验证并登录";
   if(sprite||label.Length>0||kind=="tap")Txt(text,image.transform,16,0,width-32,height,size,primary?ink:cream);return button;
  } void UpdateAccountUI(){MonitorGameEntry();if(accounts&&resendLabel&&resendButton){int remaining=accounts.ResendSeconds;resendLabel.text=remaining>0?remaining+"秒后重发":"获取验证码";resendButton.interactable=!accounts.IsBusy&&remaining==0;}}
  void DrawAccountEntry(){if(accounts&&CanPlay)SealButton("账号",view,590,165,120,45,ShowAccountPanel).name="Account Settings";}

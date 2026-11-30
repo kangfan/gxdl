@@ -14,7 +14,7 @@ namespace Gxdl
             CloseScreen();
             var page = OpenScreen<Gxdl.Modules.ShopView>(Gxdl.Modules.UiScreens.Shop);
             if (page == null) return false;
-            if (page.Back != null) page.Back.onClick.AddListener(Home);
+            if (page.Back != null) GuxuUiAudio.AddButtonListener(page.Back, Home);
             page.BindBuy(BuyShopItem);
             RefreshShopPage(page);
             return true;
@@ -50,6 +50,7 @@ namespace Gxdl
                 return;
             }
             if (!Rules.BuyShopGood(index)) return;
+            GuxuUiAudio.Play(GuxuUiAudio.Cue.Purchase);
             Rules.Store();
             RefreshHomeBalances();
             RefreshShopPage(activeModule as Gxdl.Modules.ShopView);
@@ -85,7 +86,7 @@ namespace Gxdl
             CloseScreen();
             page = OpenScreen<Gxdl.Modules.RankView>(Gxdl.Modules.UiScreens.Rank);
             if (page == null) return false;
-            if (page.Back != null) page.Back.onClick.AddListener(Home);
+            if (page.Back != null) GuxuUiAudio.AddButtonListener(page.Back, Home);
             page.Apply(RankRows(), "本机记录 · 联网排行榜待服务器接入");
             return true;
         }

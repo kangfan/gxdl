@@ -42,10 +42,10 @@ public partial class GxdlGame {
   Txt(receipt.doubled?"额外已领取\n"+receipt.basis:"点击后额外获得\n"+receipt.basis,p,44,306,612,124,24,new Color(.82f,.88f,.94f),TextAnchor.MiddleLeft).name="Reward Receipt Extra";
   var claimImage=RewardArt("reward-btn-claim",p,3,444,693,144);claimImage.raycastTarget=true;
   var claim=claimImage.gameObject.AddComponent<Button>();claim.targetGraphic=claimImage;
-  claim.onClick.AddListener(()=>ClaimRewardBonus(id,()=>ShowRewardReceipt(id,back)));claim.name="Reward Double";
+  GuxuUiAudio.AddButtonListener(claim, ()=>ClaimRewardBonus(id,()=>ShowRewardReceipt(id,back)));claim.name="Reward Double";
   Txt(receipt.doubled?"已领取双倍奖励":"双倍奖励 · 点击即领",claimImage.transform,0,34,693,76,30,receipt.doubled?inkSoft:new Color(.18f,.09f,.02f));
   claim.interactable=!receipt.doubled;
-  if(back!=null){var close=p.Find("Close Modal").GetComponent<Button>();close.onClick.RemoveAllListeners();close.onClick.AddListener(()=>{CloseModal();back();});}
+  if(back!=null){var close=p.Find("Close Modal").GetComponent<Button>();close.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(close, ()=>{CloseModal();back();});}
  }
  // reward 族弹层骨架：reward-modal-panel（678×939 九宫格纵向拉伸）+ 圆形关闭钮，结构与 OpenModal 同名兼容。
  RectTransform OpenRewardModal(string title,float height){
@@ -60,19 +60,19 @@ public partial class GxdlGame {
   outline.effectColor=new Color(0f,0f,0f,.65f);outline.effectDistance=new Vector2(1.5f,-1.5f);
   var closeSprite=RewardArt("close",panel,570,14,88,98);closeSprite.raycastTarget=true;
   var close=closeSprite.gameObject.AddComponent<Button>();close.targetGraphic=closeSprite;
-  close.onClick.AddListener(CloseModal);close.name="Close Modal";UiFeedback.Pop(panel);return panel;
+  GuxuUiAudio.AddButtonListener(close, CloseModal);close.name="Close Modal";UiFeedback.Pop(panel);return panel;
  }
  Image RewardArt(string key,Transform parent,float x,float y,float w,float h){
   var image=Img("",parent,x,y,w,h);var sprite=GuxuUiArt.Optional(key);if(sprite!=null){image.sprite=sprite;image.type=Image.Type.Sliced;}return image;
  }
  Button RewardPagingButton(string label,RectTransform p,float x,float y,Action action){
   var image=RewardArt("map-btn-secondary",p,x,y,180,56);image.raycastTarget=true;
-  var b=image.gameObject.AddComponent<Button>();b.targetGraphic=image;b.onClick.AddListener(()=>action());
+  var b=image.gameObject.AddComponent<Button>();b.targetGraphic=image;GuxuUiAudio.AddButtonListener(b, ()=>action());
   Txt(label,image.transform,0,0,180,56,22,cream);return b;
  }
  Button RewardRowCard(Transform p,float x,float y,bool claimed,Action action){
   var image=RewardArt(claimed?"reward-row-card-claimed":"reward-row-card",p,x,y,673,162);image.raycastTarget=true;
-  var b=image.gameObject.AddComponent<Button>();b.targetGraphic=image;b.onClick.AddListener(()=>action());return b;
+  var b=image.gameObject.AddComponent<Button>();b.targetGraphic=image;GuxuUiAudio.AddButtonListener(b, ()=>action());return b;
  }
  void ClaimRewardBonus(string id,Action refresh){
   if(!CanPlay)return;

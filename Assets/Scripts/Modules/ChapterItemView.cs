@@ -38,7 +38,7 @@ namespace Gxdl.Modules
             bound = true;
         }
 
-        void Click() => onClick?.Invoke(chapterIndex);
+        void Click() { GuxuUiAudio.Click(hit); onClick?.Invoke(chapterIndex); }
 
         public void Apply(WorldMapView.ChapterCell data, Art art)
         {

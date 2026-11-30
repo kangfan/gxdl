@@ -21,16 +21,16 @@ public partial class GxdlGame {
   auto=false;battle=false;ExpansionScreen="tower";
   var page=OpenScreen<Gxdl.Modules.TowerView>(Gxdl.Modules.UiScreens.Tower);if(page==null)return false;
   int selection=Mathf.Clamp(towerSelection,towerPage*10+1,towerPage*10+10),next=towerPage<9?(towerPage+1)*10+1:0;
-  if(page.Back){page.Back.onClick.RemoveAllListeners();page.Back.onClick.AddListener(()=>{if(towerFromDungeons)ShowDungeons();else ShowWorldMap();});}
-  if(page.RewardHistory){page.RewardHistory.onClick.RemoveAllListeners();page.RewardHistory.onClick.AddListener(()=>ShowRewardHistory("tower",0));}
+  if(page.Back){page.Back.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.Back, ()=>{if(towerFromDungeons)ShowDungeons();else ShowWorldMap();});}
+  if(page.RewardHistory){page.RewardHistory.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.RewardHistory, ()=>ShowRewardHistory("tower",0));}
   page.BindFloorCallbacks(floor=>{SelectTowerFloor(towerPage*10+floor+1);});
   // 索引跳转沿用旧 FocusTowerFloor；翻段调用 ShowTower 复用本分支。
   page.BindMarkerCallbacks(floor=>{SelectTowerFloor(towerPage*10+floor+1);page.ScrollToFloor(floor);});
   page.BindSegment(
    ()=>{if(towerPage<=0)return;towerPage--;towerSelection=towerPage*10+1;ShowTower();},
    ()=>{if(towerPage>=9)return;towerPage++;towerSelection=towerPage*10+1;ShowTower();});
-  if(page.Growth)page.Growth.onClick.AddListener(ShowGrowthHub);
-  if(page.Challenge){page.Challenge.onClick.RemoveAllListeners();page.Challenge.onClick.AddListener(()=>ShowBattlePrep(Stages.tower[Mathf.Clamp(towerSelection,1,100)-1]));}
+  if(page.Growth)GuxuUiAudio.AddButtonListener(page.Growth, ShowGrowthHub);
+  if(page.Challenge){page.Challenge.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.Challenge, ()=>ShowBattlePrep(Stages.tower[Mathf.Clamp(towerSelection,1,100)-1]));}
   page.SetHeader("返回","通天古塔","已登临 "+(Rules.Save.towerFloor-1)+" / 100 层",Rules.Save.towerFloor>100?"百层已通关":"当前目标 · 第 "+Rules.Save.towerFloor+" 层","滑动攀登");
   page.SetFloors(TowerFloorCells(selection));page.SetMarkers(TowerMarkerCells());
   page.ApplyFloorSkin(GuxuUiArt.Optional("tower-tier"));

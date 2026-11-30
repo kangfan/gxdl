@@ -82,12 +82,12 @@ namespace Gxdl.Modules
             if (previousButton != null && previous != null)
             {
                 previousButton.onClick.RemoveAllListeners();
-                previousButton.onClick.AddListener(() => previous());
+                GuxuUiAudio.AddButtonListener(previousButton, () => previous());
             }
             if (nextButton != null && next != null)
             {
                 nextButton.onClick.RemoveAllListeners();
-                nextButton.onClick.AddListener(() => next());
+                GuxuUiAudio.AddButtonListener(nextButton, () => next());
             }
         }
 
@@ -97,7 +97,7 @@ namespace Gxdl.Modules
             if (button == null) return;
             var captured = index;
             button.onClick.RemoveAllListeners();
-            button.onClick.AddListener(() => handler(captured));
+            GuxuUiAudio.AddButtonListener(button, () => handler(captured));
         }
 
         /// <summary>顶栏文案：来源返回、页标题、进度与当前目标。</summary>

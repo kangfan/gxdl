@@ -152,7 +152,7 @@ namespace Gxdl.Modules
         {
             if (button == null) return;
             button.onClick.RemoveAllListeners();
-            if (handler != null) button.onClick.AddListener(() => handler());
+            if (handler != null) GuxuUiAudio.AddButtonListener(button, () => handler());
         }
 
         /// <summary>登录页需要的会话快照，全部来自 GuxuAccountSession 与其配置。</summary>

@@ -23,6 +23,7 @@ namespace Gxdl.Modules
 
         [Header("顶栏")]
         [SerializeField] Button portraitButton;
+        [SerializeField] Button renameButton;
         [SerializeField] Text identityText;
         [SerializeField] Text levelText;
         [SerializeField] Button settingsButton;
@@ -145,7 +146,7 @@ namespace Gxdl.Modules
                 if (navButtons[i] == null) continue;
                 var index = i;
                 navButtons[i].onClick.RemoveAllListeners();
-                navButtons[i].onClick.AddListener(() => handler(index));
+                GuxuUiAudio.AddButtonListener(navButtons[i], () => handler(index));
             }
         }
 
@@ -166,6 +167,7 @@ namespace Gxdl.Modules
             System.Action equip)
         {
             Bind(portraitButton, portrait);
+            Bind(renameButton, portrait);
             Bind(cultivationButton, cultivation);
             Bind(accountButton, account);
             Bind(shopButton, shop);
@@ -377,7 +379,7 @@ namespace Gxdl.Modules
         {
             if (button == null) return;
             button.onClick.RemoveAllListeners();
-            if (handler != null) button.onClick.AddListener(() => handler());
+            if (handler != null) GuxuUiAudio.AddButtonListener(button, () => handler());
         }
 
         // 与 prefab 生成器同一套配色。

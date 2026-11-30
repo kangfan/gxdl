@@ -90,7 +90,7 @@ namespace Gxdl.EditorTools
         {
             // 面板大框（图集比例 0.71，显示 620x780 轻微拉伸；720 宽下居中）。
             SkinImage(builder, "", "Codex Panel", 50f, 300f, 620f, 780f, "codex-panel");
-            builder.TextNode("Codex Panel", "Title", 152f, 30f, 316f, 44f, "道宝图鉴 · 五品质三阶", 26, TitleInk,
+            builder.TextNode("Codex Panel", "Title", 152f, 30f, 316f, 44f, "图鉴", 26, TitleInk,
                 TextAnchor.MiddleCenter);
 
             // 关闭钮：图集金色圆形 X，复用 backButton 绑定。

@@ -57,7 +57,7 @@ namespace Gxdl.Modules
             if (view.SkipButton != null)
             {
                 view.SkipButton.onClick.RemoveAllListeners();
-                if (onSkip != null) view.SkipButton.onClick.AddListener(() => onSkip());
+                if (onSkip != null) GuxuUiAudio.AddButtonListener(view.SkipButton, () => onSkip());
             }
 
             if (view.Incoming != null) view.Incoming.color = Color.clear;

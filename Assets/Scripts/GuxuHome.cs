@@ -12,7 +12,7 @@ public partial class GxdlGame {
  readonly Color jade=new Color(.10f,.19f,.25f,1),bronze=new Color(.48f,.48f,.39f),paper=new Color(.93f,.93f,.86f);
  RectTransform Frame(string name,Transform parent,float x,float y,float w,float h,Color fill){var r=Rect(name,parent,x,y,w,h);var replacement=PageArt(name=="Status Toast"?"panel-toast":name.StartsWith("Battle")?"panel-combat":"panel-dark");if(replacement){var skin=Art(replacement,r,0,0,w,h,false);if(RedesignedPage)skin.pixelsPerUnitMultiplier=2*replacement.rect.width/512f;return r;}Img("",r,0,0,w,h,bronze);Img("",r,2,2,w-4,h-4,fill);Img("",r,7,7,w-14,1,new Color(.80f,.83f,.76f,.25f));Img("",r,7,h-8,w-14,1,new Color(.80f,.83f,.76f,.25f));return r;}
  Image Art(Sprite sprite,Transform p,float x,float y,float w,float h,bool preserve=true){var im=Img("",p,x,y,w,h);im.sprite=sprite;im.preserveAspect=preserve;if(preserve&&sprite!=null&&sprite.texture.name=="item-icons-20261110"){im.rectTransform.pivot=new Vector2(.5f,.5f);im.rectTransform.anchoredPosition=new Vector2(x+w*.5f,-y-h*.5f);}if(sprite!=null&&sprite.border.sqrMagnitude>0){im.type=Image.Type.Sliced;im.preserveAspect=false;}return im;}
- Button SealButton(string text,Transform p,float x,float y,float w,float h,Action action,bool primary=false){if(RedesignedPage&&h>=56){float expanded=Mathf.Max(80,h);y-=(expanded-h)*.5f;h=expanded;}var sprite=PageArt(!primary&&(h<56||w<220)?"button-flat":primary?"button-primary":"button-secondary")??(primary?GuxuUiArt.PrimaryButton:GuxuUiArt.SecondaryButton);var im=Art(sprite,p,x,y,w,h,false);if(RedesignedPage&&sprite)im.pixelsPerUnitMultiplier=sprite.rect.height/h;im.name=text;im.raycastTarget=true;var b=im.gameObject.AddComponent<Button>();b.targetGraphic=im;if(RedesignedPage){var colors=b.colors;colors.disabledColor=new Color(.55f,.60f,.58f,1f);b.colors=colors;}b.onClick.AddListener(()=>action());Txt(text,im.transform,8,4,w-16,h-8,Mathf.Min(primary?32:24,Mathf.FloorToInt(h*.48f)),primary?new Color(.25f,.14f,.05f):cream);return b;}
+ Button SealButton(string text,Transform p,float x,float y,float w,float h,Action action,bool primary=false){if(RedesignedPage&&h>=56){float expanded=Mathf.Max(80,h);y-=(expanded-h)*.5f;h=expanded;}var sprite=PageArt(!primary&&(h<56||w<220)?"button-flat":primary?"button-primary":"button-secondary")??(primary?GuxuUiArt.PrimaryButton:GuxuUiArt.SecondaryButton);var im=Art(sprite,p,x,y,w,h,false);if(RedesignedPage&&sprite)im.pixelsPerUnitMultiplier=sprite.rect.height/h;im.name=text;im.raycastTarget=true;var b=im.gameObject.AddComponent<Button>();b.targetGraphic=im;if(RedesignedPage){var colors=b.colors;colors.disabledColor=new Color(.55f,.60f,.58f,1f);b.colors=colors;}GuxuUiAudio.AddButtonListener(b, ()=>action());Txt(text,im.transform,8,4,w-16,h-8,Mathf.Min(primary?32:24,Mathf.FloorToInt(h*.48f)),primary?new Color(.25f,.14f,.05f):cream);return b;}
  RectTransform HomePaperPanel(string name,float x,float y,float width,float height){
   var panel=Rect(name,view,x,y,width,height);var surface=Art(PageArt("panel-decision")??GuxuUiArt.ModalPanel,panel,0,0,width,height,false);
   // Small cards need scaled corner borders so their paper center spans the whole text area.
@@ -20,6 +20,7 @@ public partial class GxdlGame {
  }
  public void Home(){
  if(!CanPlay)return;
+ if(ExpansionScreen!="home")GuxuUiAudio.Play(GuxuUiAudio.Cue.Home);
  battle=false;busy=resolvingDrop;Clear();hero=null;enemy=null;ActiveBattle=null;ExpansionScreen="home";selectedStage=null;Rules.EnsureExpansion();
  if(ShowHomePrefab())return;
  var scene=Art(GuxuUiArt.Optional("home-bg")??GuxuUiArt.Optional("screen-home")??Sprite("Game/Guxu/Final/background"),view,0,0,750,1334,false);GuxuParticleFx.Sort(scene.transform,-40);
@@ -108,6 +109,11 @@ public partial class GxdlGame {
  void RefreshHomeBalances(){if(ExpansionScreen!="home")return;if(homeTokens)homeTokens.text=Rules.Save.peaches.ToString();if(homePower)homePower.text="基础战力  "+Rules.Attributes.Power;if(coinText)coinText.text=Rules.Save.coins.ToString();if(homeAutoButton){homeAutoButton.name=auto?"停止自动":"自动破封";if(!(activeModule is Gxdl.Modules.HomeView))RefreshHudToggle(homeAutoButton,auto,homeAutoButton.name);}RefreshSealPresentation();}
  void Header(){
   var head=Rect("Player HUD",view,24,12,702,108);HudPortrait(head,0,3,84,"Home Player Portrait");HudAction("Rename Player",head,0,0,88,100,ShowRename);
+  var rename=SealButton("改名",head,-2,104,88,43,ShowRename);
+  rename.name="Home Rename";
+  var renameSprite=GuxuUiArt.Optional("Rename/rename-entry");
+  if(renameSprite){var image=rename.GetComponent<Image>();image.sprite=renameSprite;image.type=Image.Type.Simple;}
+  CenterRenameButtonLabel(rename);
   var identity=HomeText("等级"+Rules.Save.level+"  "+PlayerNickname,head,98,0,255,32,27,ink);identity.name="Player Identity";identity.resizeTextForBestFit=true;identity.resizeTextMinSize=16;identity.supportRichText=false;
   homePower=HomeText("基础战力  "+Rules.Attributes.Power,head,98,32,255,34,28,new Color(.45f,.31f,.10f));homePower.name="Player Power";
   HomeText(Rules.Realm.displayName,head,98,68,255,32,25,ink).name="Player Realm";

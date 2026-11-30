@@ -12,7 +12,7 @@ public partial class GxdlGame {
    var node=Rect("Ruins Region "+i,view,positions[i].x,positions[i].y,220,178);
    var touch=node.gameObject.AddComponent<Image>();touch.color=Color.clear;
    var button=node.gameObject.AddComponent<Button>();button.targetGraphic=touch;button.interactable=unlocked;button.transition=Selectable.Transition.None;
-   button.onClick.AddListener(()=>OpenRuinsRegion(region));
+   GuxuUiAudio.AddButtonListener(button, ()=>OpenRuinsRegion(region));
    var mountain=Art(MapMountainSprite(i,positions[i]),node,0,0,220,178,false);mountain.name="Dungeon Mountain";
    var halo=Rect("Mountain Spirit Light",node,entrances[i].x,entrances[i].y,120,108).gameObject.AddComponent<GuxuSoftVfx>();halo.color=light[i];halo.raycastTarget=false;
    var label=Rect("Ruins Transient Label",node,20,110,180,48);

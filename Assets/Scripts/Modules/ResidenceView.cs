@@ -65,7 +65,7 @@ namespace Gxdl.Modules
         {
             if (button == null) return;
             button.onClick.RemoveAllListeners();
-            if (handler != null) button.onClick.AddListener(() => handler());
+            if (handler != null) GuxuUiAudio.AddButtonListener(button, () => handler());
         }
 
         /// <summary>洞府快照。数值由控制器从 GameRules 组装，View 不读存档。</summary>

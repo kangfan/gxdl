@@ -717,3 +717,37 @@ WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快�
 - 批次 ResourceCache/RawStoneUpgrade20261129-r01，验收见 Reference/RawStoneUpgrade20261129-r01/DESIGN-AND-ACCEPTANCE.md。指定双参考、图片来源、透明图集、实际接入及独立体验分别验证。
 - 2026-11-29 17:24 隔离验收：跨四尺寸核对当前与下一级概率、弹窗可读性及真实射线点击。9→10 精确支付 15,000 灵尘，刷新等级、余额与概率并持久化，余额不足和满级禁用再点不动账。固定种子生产破封证明继续按当前原石等级抽取品质。独立验证另通过主界面原石入口、关闭重开及 375 宽状态，详技术记录和 EXPERIENCE-FINAL.md。
 - 18:08 主工程接入：原 Unity 自行退出 Play 后正式导入三张切片并定向替换 Home 入口，主 AssetDatabase 验证 Sprite、入口名/图标、原 prefab GUID，16/16 件生产文件哈希匹配验收工程。主档和五偏好不变，唯一变化是正常退出 Play 时轮换的 high 备档，保留新备档。主 Unity 保留最新 Edit 状态。详 DELIVERY.md。
+
+## NICKNAME-RENAME-20261129：主界面改名入口与昵称弹窗
+
+- 用户要求在主角头像下新增「改名」入口，优化弹窗并显示「请输入新名称」。状态 delivered。设计与独立体验为 /root/rename_ui，开发与技术自测为其下 implementation，其下 art 完成设计图和透明切片；开发代理额度中止后由设计师接手最后接入与复跑。
+- 原头像和好友入口继续可用。以现有服务校验和保存为准，成功刷新主页，失败保留草稿。只用本机隔离账号验证，生产服务器与真实账号不用于本轮测试。
+- 设计与验收见 Reference/NicknameRename20261129-r01/DESIGN-AND-ACCEPTANCE.md。未请求构建。
+- 主工程导入两张透明切片，定向更新 Home，保留 prefab GUID。隔离实点通过旧头像与新增入口、两尺寸、空值、离线恢复、重名草稿及最长昵称成功刷新。11 件与主工程一致，隔离存档和偏好恢复，临时进程已清理。交付见 Reference/NicknameRename20261129-r01/DELIVERY.md。
+
+## SCENE-BACKGROUND-20261129：主线与副本战斗场景重设计
+
+- 用户目标：副本和主线剧情中的场景背景参考主界面风格重新设计，突出场景名称，同时简单克制，为角色战斗服务。状态 delivered，限定编辑器；不打包（not-requested）。
+- 负责人：设计与独立体验 /root/scene_background_redesign，生产资源接入与技术自测 /root/scene_background_redesign/background_implementation，美术由开发下级 background_art 执行。
+- 当前核验范围为 15 张现用背景：10 主线章节、4 资源秘境和 1 古塔。200 主线、40 副本难度、100 古塔层沿现有共享映射，不逐关重复出图。另 3 张未见生产引用的旧图暂不纳入。
+- 以主界面通透东方仙山、青玉/古铜/暖金与轻雾为风格锚点，少量远侧标志景物表达名称，中央低对比低细节；重做旧暗黑密集写实构图，去除烘焙字牌与繁复细节。
+- 验收规范及场景设计表：Reference/SceneBackgroundRedesign20261129-r01/DESIGN-AND-ACCEPTANCE.md；资源批次 ResourceCache/SceneBackgroundRedesign20261129-r01。每次生成保存主参考与当前真实战斗图双附件证据、实际模型和文件哈希，原 GUID 保留。
+- 实际交付：15张完整无字场景重新生成，赤焰/雷泽/九曜采用一次定向修订r02，最终720×1280；指定双附件、实际Image2.6模型和来源哈希已核。仅替换15个Scenes PNG，原GUID/meta、规则、角色、配置和其他UI保持。
+- 15键对应340配置的技术验证、19张运行截图及设计师逐图审查通过；独立真实EventSystem交互和实时相机采样覆盖寒月主线10秒150帧、淬兵长屏8秒120帧，技能/普攻清楚，重入/退出和恢复通过。详EXPERIENCE-FINAL.md，不冒称原生窗口点击或真机性能。
+- 主工程已通过pipeline定向导入与AssetDatabase核验；15PNG哈希正确、15meta字节不变，7份主存档/备档与5项Prefs及账号作用域保持。主Editor留GxdlMain/Edit/clean/idle，控制台错误0，本轮隔离进程退出。详TECHNICAL-DELIVERY.md及SCENE-COVERAGE.md；总览与两组旧新对比在同证据目录。
+
+## CHAPTER-MAP-REDESIGN-20261129：章节地图改版
+
+- 状态 delivered（编辑器），美术 /root/chapter_art、生产与技术 /root/chapter_dev、独立体验 /root/rename_ui。构建未请求。
+- 重新分层布置章名、进度、路径节点和固定详情；保留原有十章地形、真实 20 关与宝匣规则。配置标记精英、首领，显示当前、选中、已通关与锁定；后段章节选择映射修复。
+- 两类真实参考实际上传，17 张透明无字切片通过来源、视觉、现有管线和 Unity 导入，保留 ChapterMapView GUID。主工程七份档案和五项偏好一致，保持 Edit/clean。
+- 三尺寸技术实跑通过，独立 375 宽实点第 159/160、战前回流和进度 161 重访，宝匣锁定、可领、已领及一次奖励通过。隔离克隆正常退出。详 Reference/ChapterMapRedesign20261129-r01/DELIVERY.md 及 EXPERIENCE-FINAL.md。
+
+## UI-AUDIO-20261130：UI 音效整合
+
+- 状态 delivered（编辑器技术验证）；负责人 /root/ui_audio_integration（game_developer）。用户提供 F:/workspace/footballmaster2-20221128/AssetsExport/UI音效_20261130/，本轮仅接入现有游戏，不创建足球项目功能、不生图、不打包。
+- 21 个原格式音频接入 Assets/Resources/Game/Guxu/Audio/UI，21/21 原文件哈希匹配。10 个唯一音频映射点击、返回、关闭、主页进入、页签长短、翻页、刷新、购买成功与分解成功；11 个导入备用。缓存 ResourceCache/UIAudio20261130-r01。
+- 新增 GuxuUiAudio；39 个现有脚本共 81 个监听绑定使用统一包装，ChapterItemView 保留 RemoveListener 契约。UI 独立 2D 非循环音源，同帧按优先级合并，原 BGM/战斗声音保持；当前没有音效开关，不扩展设置页。
+- 2026-11-30 10:39:23（上海）完成本轮 40 项技术断言：21 音频可解码非静音、真实射线 PointerClick/Submit、禁用与 CanvasGroup、重开绑定、购买成功优先级、页签短变体、主页刷新静音和播放停用清理。最终编译 0 错误/0 警告、Console 错误 0。
+- 原 Rules、存档、故事偏好和 GameView 恢复；原存档字节一致，编辑器 GxdlMain/Edit/clean。证据 Reference/UIAudio20261130/DELIVERY.md、technical.txt、restored.txt。首次 QA 过早于健康提示被拒绝，不计通过；修正等待就绪后完整重跑。
+- 未进行主观试听、打包、安装包运行或真机验证；正式认证、玩法与存档结构未变。

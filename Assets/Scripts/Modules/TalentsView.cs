@@ -70,7 +70,7 @@ namespace Gxdl.Modules
                 if (branchButtons[i] == null) continue;
                 var index = i;
                 branchButtons[i].onClick.RemoveAllListeners();
-                branchButtons[i].onClick.AddListener(() => handler(index));
+                GuxuUiAudio.AddButtonListener(branchButtons[i], () => handler(index), GuxuUiAudio.Cue.Tab);
             }
         }
 
@@ -83,7 +83,7 @@ namespace Gxdl.Modules
                 if (nodeButtons[i] == null) continue;
                 var index = i;
                 nodeButtons[i].onClick.RemoveAllListeners();
-                nodeButtons[i].onClick.AddListener(() => handler(index));
+                GuxuUiAudio.AddButtonListener(nodeButtons[i], () => handler(index));
             }
         }
 

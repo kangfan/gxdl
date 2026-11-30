@@ -40,6 +40,16 @@ public sealed class GuxuFinalArtImporter:AssetPostprocessor {
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/ui23-"))t.maxTextureSize=assetPath.EndsWith("ui23-panel-modal.png")?512:256;
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/chapter-"))t.maxTextureSize=assetPath.EndsWith("chapter-map-segment.png")?1024:512;
   string name=Path.GetFileNameWithoutExtension(assetPath);
+  if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/ChapterMapRedesign/")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=512;
+   if(name=="chapter-btn-jade")t.spriteBorder=new Vector4(43,20,43,20);
+   if(name=="chapter-btn-gold")t.spriteBorder=new Vector4(47,19,47,19);
+   if(name=="chapter-progress")t.spriteBorder=new Vector4(42,18,42,18);
+  }
+  if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/Rename/")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;
+   t.maxTextureSize=name=="rename-panel"?512:256;
+  }
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/RawStoneUpgrade/")){
    t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;
    t.maxTextureSize=name=="raw-stone-panel"?1024:256;
