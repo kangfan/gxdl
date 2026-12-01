@@ -11,21 +11,21 @@ namespace Gxdl.EditorTools
     {
         public const string PrefabPath = "Assets/Resources/" + UiScreens.ChapterMap + ".prefab";
         const string SkinPath = "Assets/Resources/Game/Guxu/Expansion/UI/";
-        const string SkinFolder = "ChapterMapRedesign/";
+        const string SkinFolder = "ChapterExplorationRedesign/";
         const string Viewport = "Chapter Map Viewport";
         const string MapPath = Viewport + "/Chapter Map Content";
-        const float HeaderHeight = 228f;
-        const float DetailHeight = 328f;
+        const float HeaderHeight = 170f;
+        const float DetailHeight = 282f;
         const int RewardCount = 6;
 
         static readonly Color Cream = new Color(.98f, .95f, .84f);
         static readonly Color Gold = new Color(1f, .87f, .56f);
-        static readonly Color DarkInk = new Color(.31f, .19f, .06f);
+        static readonly Color DarkInk = new Color(.12f, .25f, .24f);
         static readonly string[] SkinKeys = {
-            "chapter-title", "chapter-btn-jade", "chapter-btn-gold", "chapter-detail", "chapter-progress",
-            "chapter-milestone", "chapter-chest", "chapter-node-cleared", "chapter-node-open",
-            "chapter-node-locked", "chapter-badge-elite", "chapter-badge-boss", "chapter-current",
-            "chapter-selection", "chapter-badge-check", "chapter-badge-lock", "chapter-reward"
+            "chapter-btn-secondary", "chapter-btn-primary", "chapter-detail-light", "chapter-label-light",
+            "chapter-chest", "chapter-landmark-cleared", "chapter-landmark-open", "chapter-landmark-locked",
+            "chapter-landmark-boss", "chapter-mark-elite", "chapter-mark-boss", "chapter-current-marker",
+            "chapter-landmark-selected", "chapter-mark-clear", "chapter-mark-lock"
         };
 
         static ChapterMapPrefabSource()
@@ -86,10 +86,11 @@ namespace Gxdl.EditorTools
                 ScreenPrefabKit.AddRootComponents(root);
 
                 var background = builder.AnchoredNode("", "Background", AnchorPreset.Stretch, Vector2.zero)
-                    .gameObject.AddComponent<Image>();
-                background.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "chapter-bg-01.png");
+                    .gameObject.AddComponent<ChapterTerrainImage>();
+                background.texture=AssetDatabase.LoadAssetAtPath<Texture2D>(SkinPath+"chapter-bg-01.png");
+                background.uvRect=new Rect(0,.8f,1,.2f);
                 background.raycastTarget = false;
-                background.gameObject.AddComponent<UiViewportBackground>();
+                background.gameObject.AddComponent<UiViewportBackground>().ConfigureCoverAspect(720f/256f);
 
                 BuildMap(builder);
                 BuildHeader(builder);
@@ -119,17 +120,20 @@ namespace Gxdl.EditorTools
             scroll.scrollSensitivity = 90f;
             scroll.decelerationRate = .06f;
 
-            for (var i = 1; i < ChapterMapView.NodeCount; i++)
+            for (var i=0; i<3; i++)
             {
-                var from = ChapterMapView.PointOf(i - 1);
-                var to = ChapterMapView.PointOf(i);
-                var midpoint = (from + to) * .5f;
-                var direction = to - from;
-                var segment = builder.CenteredNode(MapPath, "Route " + i, midpoint.x, midpoint.y, direction.magnitude, 6f);
-                segment.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(-direction.y, direction.x) * Mathf.Rad2Deg);
-                var stroke = segment.gameObject.AddComponent<Image>();
-                stroke.color = new Color(.94f, .76f, .40f, .63f);
-                stroke.raycastTarget = false;
+                var terrain=builder.Node(MapPath,"Terrain "+i,0f,i*ChapterMapView.TerrainStride,720f,ChapterMapView.TerrainHeight)
+                    .gameObject.AddComponent<ChapterTerrainImage>();
+                terrain.texture=AssetDatabase.LoadAssetAtPath<Texture2D>(SkinPath+"chapter-bg-01.png");
+                terrain.uvRect=new Rect(i==1?1f:0f,.125f,i==1?-1f:1f,.71875f);
+                terrain.TopFade=i==0?0f:120f;
+                terrain.raycastTarget=false;
+            }
+            for (var i=0; i<2; i++)
+            {
+                var from=ChapterMapView.PointOf((i+1)*7-1); var to=ChapterMapView.PointOf((i+1)*7);
+                var route=builder.Node(MapPath,"Route "+i,0f,0f,720f,ChapterMapView.ContentHeight).gameObject.AddComponent<ChapterRouteImage>();
+                route.SetEndpoints(from,to);route.color=new Color(.98f,.84f,.57f);route.raycastTarget=false;
             }
 
             for (var i = 0; i < ChapterMapView.NodeCount; i++) BuildNode(builder, i);
@@ -140,83 +144,84 @@ namespace Gxdl.EditorTools
             var point = ChapterMapView.PointOf(index);
             var name = "Stage " + (index + 1);
             var path = MapPath + "/" + name;
-            var rect = builder.CenteredNode(MapPath, name, point.x, point.y, 178f, 104f);
-            rect.gameObject.AddComponent<UiRaycast>();
+            var rect = builder.Node(MapPath, name, point.x - 48f, point.y - 86f, 280f, 100f);
             var button = rect.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
 
-            var selection = Art(builder, path, "Glow", -12f, -10f, 202f, 124f, "chapter-selection", false);
+            var selection = Art(builder, path, "Glow", -13f, -10f, 122f, 112f, "chapter-landmark-selected");
             selection.gameObject.SetActive(false);
-            var face = Art(builder, path, "Art", 0f, 0f, 178f, 104f, "chapter-node-open", false);
+            var face = Art(builder, path, "Art", 3f, 0f, 90f, 90f, "chapter-landmark-open");
             button.targetGraphic = face;
-            Label(builder, path, "Label", string.Empty, 21, Cream, true);
+            face.raycastTarget = true;
+            Art(builder, path, "Label Surface", 96f, 26f, 176f, 60f, "chapter-label-light", false).raycastTarget = true;
+            var label = builder.TextNode(path, "Label", 100f, 26f, 168f, 60f, string.Empty, 22, DarkInk, TextAnchor.MiddleCenter);
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Art(builder, path, "Kind Badge", 108f, 2f, 32f, 32f, "chapter-mark-elite").enabled = false;
+            Art(builder, path, "State Badge", 69f, 68f, 26f, 26f, "chapter-mark-clear").enabled = false;
 
-            Art(builder, path, "Kind Badge", 137f, -14f, 38f, 38f, "chapter-badge-elite").enabled = false;
-            Art(builder, path, "State Badge", 4f, -12f, 30f, 30f, "chapter-badge-check").enabled = false;
-
-            var current = Art(builder, path, "Current", 46f, -22f, 86f, 30f, "chapter-current", false);
-            Label(builder, path + "/Current", "Label", "当前", 17, DarkInk);
+            var current = Art(builder, path, "Current", -33f, -22f, 74f, 74f, "chapter-current-marker");
+            builder.TextNode(path + "/Current", "Label", 18f, 9f, 60f, 26f, "当前", 18, Cream, TextAnchor.MiddleCenter);
             current.gameObject.SetActive(false);
         }
 
         static void BuildHeader(UiPrefabBuilder builder)
         {
             builder.Node("", "Header", 0f, 0f, 720f, HeaderHeight);
-            Button(builder, "Header", "Back", 14f, 22f, 146f, 64f, "chapter-btn-jade", "‹ 十域地图", 22, Cream);
-            Art(builder, "Header", "Name Plate", 162f, 12f, 396f, 82f, "chapter-title", false);
-            builder.TextNode("Header", "Name", 187f, 18f, 346f, 64f, string.Empty, 39, Gold, TextAnchor.MiddleCenter);
-
-            var backdrop = Art(builder, "Header", "Progress Surface", 25f, 95f, 670f, 128f, "chapter-progress", false);
-            if (backdrop.sprite.border != Vector4.zero) backdrop.type = Image.Type.Sliced;
-            builder.TextNode("Header", "Story", 63f, 104f, 594f, 34f, string.Empty, 22, Cream, TextAnchor.MiddleCenter);
-            builder.TextNode("Header", "Progress", 58f, 137f, 187f, 24f, string.Empty, 20, Gold, TextAnchor.MiddleLeft);
-            builder.ImageNode("Header", "Progress Track", 66f, 173f, 448f, 4f, new Color(.49f, .57f, .54f));
-            builder.Node("Header", "Progress Line", 66f, 173f, 448f, 4f);
-            var fill = builder.ImageNode("Header/Progress Line", "Fill", 0f, 0f, 0f, 0f, Gold).rectTransform;
+            var sky=builder.Node("Header","Sky",0f,0f,720f,210f).gameObject.AddComponent<ChapterTerrainImage>();
+            sky.texture=AssetDatabase.LoadAssetAtPath<Texture2D>(SkinPath+"chapter-bg-01.png");sky.uvRect=new Rect(0,1f-210f/1280f,1f,210f/1280f);sky.BottomFade=40f;sky.raycastTarget=false;
+            var veil=builder.Node("Header","Sky Veil",0f,0f,720f,180f).gameObject.AddComponent<ChapterTerrainImage>();
+            veil.texture=Texture2D.whiteTexture;veil.color=new Color(.94f,.97f,.94f,.48f);veil.BottomFade=38f;veil.raycastTarget=false;
+            Button(builder, "Header", "Back", 18f, 14f, 139f, 54f, "chapter-btn-secondary", "‹ 十域地图", 22, Cream);
+            builder.TextNode("Header", "Name", 175f, 12f, 370f, 56f, string.Empty, 40, DarkInk, TextAnchor.MiddleCenter);
+            builder.TextNode("Header", "Story", 36f, 68f, 648f, 32f, string.Empty, 23, DarkInk, TextAnchor.MiddleCenter);
+            builder.TextNode("Header", "Progress", 36f, 110f, 158f, 30f, string.Empty, 21, DarkInk, TextAnchor.MiddleLeft);
+            builder.ImageNode("Header", "Progress Track", 205f, 125f, 320f, 3f, new Color(.32f, .48f, .44f, .38f));
+            builder.Node("Header", "Progress Line", 205f, 125f, 320f, 3f);
+            var fill = builder.ImageNode("Header/Progress Line", "Fill", 0f, 0f, 0f, 0f, new Color(.74f,.51f,.17f)).rectTransform;
             fill.anchorMin = Vector2.zero;
             fill.anchorMax = new Vector2(0f, 1f);
             fill.offsetMin = fill.offsetMax = Vector2.zero;
-
+            var milestone = AssetDatabase.LoadAssetAtPath<Sprite>(SkinPath + "ChapterMapRedesign/chapter-milestone.png");
             for (var i = 0; i < 4; i++)
             {
-                var room = (i + 1) * 5;
-                var center = 66f + 112f * (i + 1);
-                Art(builder, "Header", "Milestone " + i, center - 16f, 159f, 32f, 32f, "chapter-milestone");
-                Art(builder, "Header", "Milestone " + i + " Check", center + 4f, 156f, 16f, 16f, "chapter-badge-check").gameObject.SetActive(false);
-                builder.TextNode("Header", "Milestone " + i + " Label", center - 45f, 193f, 90f, 22f,
-                    room + "关", 19, Cream, TextAnchor.MiddleCenter);
+                var center = 205f + 80f * (i + 1);
+                var dot = builder.ImageNode("Header", "Milestone " + i, center - 10f, 116f, 20f, 20f, Color.white);
+                dot.sprite = milestone;
+                Art(builder, "Header", "Milestone " + i + " Check", center - 7f, 119f, 14f, 14f, "chapter-mark-clear").gameObject.SetActive(false);
+                builder.TextNode("Header", "Milestone " + i + " Label", center - 32f, 140f, 64f, 25f,
+                    ((i + 1) * 5) + "关", 20, DarkInk, TextAnchor.MiddleCenter);
             }
-
-            var chest = builder.Node("Header", "Chest", 538f, 124f, 137f, 92f);
+            var chest = builder.Node("Header", "Chest", 567f, 86f, 130f, 80f);
             chest.gameObject.AddComponent<UiRaycast>();
-            var chestArt = Art(builder, "Header/Chest", "Art", 38f, 1f, 61f, 32f, "chapter-chest");
+            var chestArt = Art(builder, "Header/Chest", "Art", 40f, 0f, 50f, 43f, "chapter-chest");
             var claim = chest.gameObject.AddComponent<Button>();
             claim.targetGraphic = chestArt;
             claim.transition = Selectable.Transition.None;
-            Label(builder, "Header/Chest", "State", string.Empty, 21, Cream);
+            builder.TextNode("Header/Chest", "State", 0f, 45f, 130f, 30f, string.Empty, 21, DarkInk, TextAnchor.MiddleCenter);
         }
 
         static void BuildDetail(UiPrefabBuilder builder)
         {
             builder.AnchoredNode("", "Detail", AnchorPreset.StretchBottom, new Vector2(0f, DetailHeight));
-            Art(builder, "Detail", "Plate", 18f, 2f, 684f, 239f, "chapter-detail", false);
-            builder.TextNode("Detail", "Title", 200f, 6f, 320f, 40f, string.Empty, 29, Gold, TextAnchor.MiddleCenter);
-            builder.TextNode("Detail", "Enemy", 44f, 53f, 632f, 34f, string.Empty, 26, Cream);
-            builder.TextNode("Detail", "Reward State", 44f, 88f, 632f, 29f, string.Empty, 22, Gold);
-
+            var cloud=builder.Node("Detail","Clouds",0f,-40f,720f,322f).gameObject.AddComponent<ChapterTerrainImage>();
+            cloud.texture=AssetDatabase.LoadAssetAtPath<Texture2D>(SkinPath+"chapter-bg-01.png");cloud.uvRect=new Rect(0,0,1f,322f/1280f);cloud.TopFade=40f;cloud.raycastTarget=false;
+            var panel=Art(builder, "Detail", "Plate", 10f, 0f, 700f, 272f, "chapter-detail-light", false);
+            panel.type=Image.Type.Sliced;panel.pixelsPerUnitMultiplier=1.5f;
+            builder.TextNode("Detail", "Title", 180f, 9f, 360f, 36f, string.Empty, 29, DarkInk, TextAnchor.MiddleCenter);
+            builder.TextNode("Detail", "Enemy", 36f, 48f, 450f, 29f, string.Empty, 24, DarkInk);
+            builder.TextNode("Detail", "Reward State", 36f, 79f, 648f, 27f, string.Empty, 21, new Color(.47f,.30f,.10f));
             for (var i = 0; i < RewardCount; i++)
             {
                 var name = "Reward " + i;
-                var slot = builder.Node("Detail", name, 43f + i * 107f, 121f, 99f, 93f);
-                Art(builder, "Detail/" + name, "Icon Slot", 14f, 0f, 71f, 67f, "chapter-reward", false);
-                var icon = builder.ImageNode("Detail/" + name, "Icon", 26f, 8f, 47f, 47f, Color.white);
+                var slot = builder.Node("Detail", name, 37f + i * 108f, 109f, 106f, 96f);
+                var icon = builder.ImageNode("Detail/" + name, "Icon", 30f, 0f, 46f, 46f, Color.white);
                 icon.preserveAspect = true;
-                builder.TextNode("Detail/" + name, "Value", 0f, 65f, 99f, 28f, string.Empty, 17, Cream, TextAnchor.MiddleCenter);
+                var value = builder.TextNode("Detail/" + name, "Value", 0f, 46f, 106f, 50f, string.Empty, 21, DarkInk, TextAnchor.MiddleCenter);
+                value.horizontalOverflow = HorizontalWrapMode.Wrap;
                 slot.gameObject.SetActive(false);
             }
-
-            Button(builder, "Detail", "Growth", 18f, 248f, 222f, 64f, "chapter-btn-jade", "修行养成", 28, Cream);
-            Button(builder, "Detail", "Challenge", 254f, 248f, 448f, 64f, "chapter-btn-gold", "挑战", 34, DarkInk);
+            Button(builder, "Detail", "Growth", 24f, 206f, 208f, 62f, "chapter-btn-secondary", "修行养成", 27, Cream);
+            Button(builder, "Detail", "Challenge", 250f, 206f, 446f, 62f, "chapter-btn-primary", "挑战", 32, new Color(.38f,.22f,.06f));
         }
 
         static void Bind(string prefabPath)
@@ -244,14 +249,17 @@ namespace Gxdl.EditorTools
                     }
                 }
 
-                Set("chapterBackgroundImage", At<Image>("Background"));
-                Set("nodeClearedSprite", Skin("chapter-node-cleared"));
-                Set("nodeOpenSprite", Skin("chapter-node-open"));
-                Set("nodeLockedSprite", Skin("chapter-node-locked"));
-                Set("eliteBadge", Skin("chapter-badge-elite"));
-                Set("bossBadge", Skin("chapter-badge-boss"));
-                Set("clearedBadge", Skin("chapter-badge-check"));
-                Set("lockedBadge", Skin("chapter-badge-lock"));
+                Array("chapterBackdrops", 3, i => At<RawImage>(i==0?"Background":i==1?"Header/Sky":"Detail/Clouds"));
+                Array("terrainImages", 3, i => At<ChapterTerrainImage>(MapPath + "/Terrain " + i));
+                Array("routeSegments", 2, i => At<ChapterRouteImage>(MapPath + "/Route " + i));
+                Set("nodeClearedSprite", Skin("chapter-landmark-cleared"));
+                Set("nodeOpenSprite", Skin("chapter-landmark-open"));
+                Set("nodeBossSprite", Skin("chapter-landmark-boss"));
+                Set("nodeLockedSprite", Skin("chapter-landmark-locked"));
+                Set("eliteBadge", Skin("chapter-mark-elite"));
+                Set("bossBadge", Skin("chapter-mark-boss"));
+                Set("clearedBadge", Skin("chapter-mark-clear"));
+                Set("lockedBadge", Skin("chapter-mark-lock"));
                 Set("backButton", At<Button>("Header/Back"));
                 Set("chapterNameText", At<Text>("Header/Name"));
                 Set("chapterStoryText", At<Text>("Header/Story"));
@@ -294,3 +302,6 @@ namespace Gxdl.EditorTools
         }
     }
 }
+
+
+

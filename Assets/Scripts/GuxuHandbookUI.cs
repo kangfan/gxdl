@@ -34,7 +34,7 @@ public partial class GxdlGame {
   if(!page.IsComplete){CloseScreen();return false;}
   // 排行榜/商城本身是 prefab 界面，OpenScreen 会先关当前页；旧弹窗类入口显式关页。
   page.BindActions(()=>{CloseScreen();ReplayOpening();},ShowBag,ShowFinalCompanion,ShowSocial,
-   ShowRank,ShowShop,()=>{CloseScreen();Home();});
+   ()=>ShowRank(ShowFinalResidence),ShowShop,()=>{CloseScreen();Home();});
   page.Apply(Gxdl.Modules.ResidenceView.ResidenceSnapshot.Capture(Rules));
   return true;
  }

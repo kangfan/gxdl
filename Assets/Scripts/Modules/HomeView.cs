@@ -41,6 +41,7 @@ namespace Gxdl.Modules
         [SerializeField] Button shopButton;
         [SerializeField] Button appraisalButton;
         [SerializeField] Button dungeonButton;
+        [SerializeField] Button rankButton;
         [SerializeField] Button bagButton;
         [SerializeField] Image shopArt;
         [SerializeField] Image appraisalArt;
@@ -107,6 +108,7 @@ namespace Gxdl.Modules
         public Button Shop => shopButton;
         public Button Appraisal => appraisalButton;
         public Button Dungeon => dungeonButton;
+        public Button Rank => rankButton;
         public Button Bag => bagButton;
         public Button Unseal => unsealButton;
         public Button Auto => autoButton;
@@ -158,6 +160,7 @@ namespace Gxdl.Modules
             System.Action shop,
             System.Action appraisal,
             System.Action dungeon,
+            System.Action rank,
             System.Action bag,
             System.Action unseal,
             System.Action auto,
@@ -173,6 +176,7 @@ namespace Gxdl.Modules
             Bind(shopButton, shop);
             Bind(appraisalButton, appraisal);
             Bind(dungeonButton, dungeon);
+            Bind(rankButton, rank);
             Bind(bagButton, bag);
             Bind(unsealButton, unseal);
             Bind(autoButton, auto);
@@ -314,14 +318,14 @@ namespace Gxdl.Modules
                 autoThumb.anchoredPosition = track.anchoredPosition + new Vector2(x, y);
             }
             if (retentionButton != null) retentionButton.interactable = snapshot.Interactable;
-            foreach (var button in new[] { portraitButton, cultivationButton, settingsButton, accountButton, shopButton, appraisalButton, dungeonButton, bagButton })
+            foreach (var button in new[] { portraitButton, cultivationButton, settingsButton, accountButton, shopButton, appraisalButton, dungeonButton, rankButton, bagButton })
                 if (button != null) button.interactable = snapshot.Interactable;
             if (navButtons != null) foreach (var button in navButtons) if (button != null) button.interactable = snapshot.Interactable;
         }
 
         /// <summary>
         /// 角色区：只切换封石、待处理遗宝的显隐与占位伙伴。
-        /// 立绘、浮云、粒子等动态表现由控制器挂在同一批节点上。
+        /// 立绘、粒子等动态表现由控制器挂在同一批节点上。
         /// </summary>
         void ApplyCharacter(HomeSnapshot snapshot)
         {

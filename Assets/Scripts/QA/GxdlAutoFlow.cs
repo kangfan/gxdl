@@ -309,10 +309,10 @@ namespace Gxdl.QA
             Check("A3 重入当前层一致=" + floor, UiContains(floor.ToString()), failures);
             yield return Click("Back", shot++, failures);
 
-            // TC-A4 排行榜重入，三行指标与存档一致。
+            // TC-A4 排行榜重入，本机战力与存档一致。
             yield return Step("A4-Rank", game.ShowRank, "RankView", shot++, failures);
-            Check("A4 战力=存档 " + game.Rules.Attributes.Power, UiContains(game.Rules.Attributes.Power.ToString()), failures);
-            Check("A4 进度=159 / 200", UiContains("159"), failures);
+            Check("A4 我的战力=存档 " + game.Rules.Attributes.Power, RankShowsPlayerPower(game), failures);
+            Check("A4 本人名次栏", UiContains("本人"), failures);
             yield return Click("Back", shot++, failures);
 
             // TC-A5 战前准备（章节关+秘境关）敌方三围/奖励/按钮可用。
@@ -355,7 +355,7 @@ namespace Gxdl.QA
             Check("F2 锻造灵尘=" + dust, UiContains(dust.ToString()), failures);
             yield return Click("返回", shot++, failures);
 
-            // TC-F3 主线进度三处一致（世界地图/章节地图/排行榜）=159/200。
+            // TC-F3 世界地图和章节地图展示主线进度，排行榜独立展示当前战力。
             yield return Step("F3-WorldMap", game.ShowWorldMap, "WorldMapView", shot++, failures);
             Check("F3 世界地图=159 / 200", UiContains("159 / 200"), failures);
             yield return Click("Header Back", shot++, failures);
@@ -363,7 +363,7 @@ namespace Gxdl.QA
             Check("F3 章节地图=已通关 19 / 20", UiContains("已通关 " + Mathf.Clamp(game.Rules.HighestClear - 140, 0, 20) + " / 20"), failures);
             yield return Click("Back", shot++, failures);
             yield return Step("F3-Rank", game.ShowRank, "RankView", shot++, failures);
-            Check("F3 排行榜=159", UiContains("159"), failures);
+            Check("F3 我的战力=存档", RankShowsPlayerPower(game), failures);
             yield return Click("Back", shot++, failures);
             yield return Step("F3-Home", () => game.Home(), "HomeView", shot++, failures);
         }
@@ -426,6 +426,12 @@ namespace Gxdl.QA
         static bool UiContains(string needle) =>
             UnityEngine.Object.FindObjectsOfType<Text>()
                 .Any(t => t != null && t.gameObject.activeInHierarchy && t.text != null && t.text.Contains(needle));
+
+        static bool RankShowsPlayerPower(GxdlGame game)
+        {
+            var rank = UnityEngine.Object.FindObjectOfType<Gxdl.Modules.RankView>();
+            return rank != null && rank.transform.Find("Player/Power")?.GetComponent<Text>()?.text == game.Rules.Attributes.Power.ToString();
+        }
 
         static int ChapterCells() =>
             UnityEngine.Object.FindObjectsOfType<Text>().Count(t => t != null && t.gameObject.activeInHierarchy && t.text != null && t.text.Contains("已通关"));

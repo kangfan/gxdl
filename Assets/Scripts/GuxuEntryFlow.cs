@@ -91,7 +91,7 @@ public partial class GxdlGame {
    "Game/Guxu/Final/Hero/home-arm-repair","Game/Guxu/Final/Hero/attack-items","Game/Guxu/Final/Hero/attack-grip",
    "Game/Guxu/Final/Hero/seeker-atlas","Game/Guxu/Final/Hero/seeker-data","Game/Guxu/SpineHero/SkeletonGraphic"
   };
-  if(playOpening)paths.AddRange(new[]{"Game/Guxu/Final/Story/opening-world","Game/Guxu/Final/Story/opening-seeker","Game/Guxu/Final/Story/first-seal"});
+  if(playOpening){paths.Add(Gxdl.Modules.StoryOverlayController.PrefabPath);paths.AddRange(GuxuStoryData.OpeningResourcePaths());}
   SetEntryProgress(.25f,"正在加载场景与角色……");yield return null;
   for(int i=0;i<paths.Count;i++){
    var request=Resources.LoadAsync<UnityEngine.Object>(paths[i]);deadline=Time.realtimeSinceStartupAsDouble+60;
@@ -102,7 +102,7 @@ public partial class GxdlGame {
    SetEntryProgress(.25f+.65f*(i+1)/paths.Count,"正在加载场景与角色……");yield return null;
   }
   if(Stages==null||Stages.stages==null||Stages.stages.Length<200||!GuxuSpineAssets.Data)throw new InvalidOperationException("Scene initialization failed.");
-  if(playOpening)GuxuStoryData.Validate();
+  if(playOpening)GuxuStoryData.ValidateTimeline(false);
   SetEntryProgress(.95f,"正在准备进入古墟……");yield return null;
   accountGameOpen=true;SetEntryProgress(1,"加载完成");
   deadline=Time.realtimeSinceStartupAsDouble+30;
@@ -110,16 +110,21 @@ public partial class GxdlGame {
   while(!entryLoadingView.IsComplete){CheckEntryDeadline(deadline);yield return null;}
   yield return null;
   if(!EntryValid(generation))yield break;
+  Gxdl.Modules.StoryOverlayController curtain=null;
   if(playOpening){
    EntryStage=GuxuEntryStage.Opening;Clear();view.name="Entry Opening";
    bool completed=false;
-   var story=PlayStory(false,()=>completed=true);
+   var story=PlayStory(false,finished=>{completed=true;curtain=finished;});
    try{while(story.MoveNext())yield return story.Current;}
    finally{(story as IDisposable)?.Dispose();}
-   if(!EntryValid(generation))yield break;
+   if(!EntryValid(generation)){if(curtain)Destroy(curtain.gameObject);yield break;}
    if(!completed)throw new InvalidOperationException("Opening interrupted before completion.");
   }
-  EntryStage=GuxuEntryStage.Ready;busy=false;entryLoadingView=null;Home();
+  EntryStage=GuxuEntryStage.Ready;busy=false;entryLoadingView=null;
+  try{
+   Home();
+   if(curtain){int homeVersion=screenVersion;curtain.RevealHome(()=>EntryValid(generation)&&screenVersion==homeVersion);}
+  }catch{if(curtain)Destroy(curtain.gameObject);throw;}
  }
  void SetEntryProgress(float progress,string message){
   EntryProgress=Mathf.Max(EntryProgress,Mathf.Clamp01(progress));EntryMessage=message;

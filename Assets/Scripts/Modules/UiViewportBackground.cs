@@ -7,8 +7,14 @@ namespace Gxdl.Modules
     [DefaultExecutionOrder(100)]
     public sealed class UiViewportBackground : MonoBehaviour
     {
+        [SerializeField] float coverAspect;
+        [SerializeField] float bottomGradientTop = -1f;
         readonly Vector3[] corners = new Vector3[4];
         RectTransform rect;
+
+        public void ConfigureCoverAspect(float widthToHeight) => coverAspect = widthToHeight;
+
+        public void ConfigureBottomGradient(float distanceFromTop) => bottomGradientTop = distanceFromTop;
 
         void LateUpdate()
         {
@@ -21,8 +27,21 @@ namespace Gxdl.Modules
             viewport.GetWorldCorners(corners);
             var min = parent.InverseTransformPoint(corners[0]);
             var max = parent.InverseTransformPoint(corners[2]);
+            if (bottomGradientTop >= 0f)
+            {
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 1f);
+                rect.sizeDelta = new Vector2(max.x - min.x, Mathf.Max(0f, parent.rect.yMax - bottomGradientTop - min.y));
+                rect.anchoredPosition = new Vector2((min.x + max.x) * .5f - parent.rect.center.x, -bottomGradientTop);
+                return;
+            }
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(max.x - min.x, max.y - min.y);
+            var size = (Vector2)(max - min);
+            if (coverAspect > 0f)
+            {
+                var height = Mathf.Max(size.y, size.x / coverAspect);
+                size = new Vector2(height * coverAspect, height);
+            }
+            rect.sizeDelta = size;
             rect.anchoredPosition = new Vector2((min.x + max.x) * 0.5f, (min.y + max.y) * 0.5f) - parent.rect.center;
         }
     }

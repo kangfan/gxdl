@@ -26,7 +26,10 @@ public static class GuxuEntryFlowCheck {
  }
  static void Monitor(){
   if(!SessionState.GetBool(Key+"active",false))return;
-  if(EditorApplication.isPlaying&&GxdlGame.Instance&&!running){running=true;new GameObject("Entry Flow QA").AddComponent<GuxuEntryFlowCheckRunner>().StartCoroutine(Guard(Check()));}
+  var game=GxdlGame.Instance;
+  if(EditorApplication.isPlaying&&!running&&game&&game.EntryStage==GuxuEntryStage.Login&&game.GetComponent<GuxuAccountSession>()){
+   running=true;new GameObject("Entry Flow QA").AddComponent<GuxuEntryFlowCheckRunner>().StartCoroutine(Guard(Check()));
+  }
   if(EditorApplication.timeSinceStartup>SessionState.GetFloat(Key+"deadline",0)){File.AppendAllText(Receipt,"\nFAIL timeout");EditorApplication.isPlaying=false;}
  }
  static void Restore(PlayModeStateChange state){
@@ -85,7 +88,9 @@ public static class GuxuEntryFlowCheck {
   Login(game,first);yield return Until(()=>game.EntryProgress==1,"returning account loads");loading.Complete=true;
   yield return Until(()=>game.IsStoryPlaying,"returning account also plays opening in Editor");
   Require(!HasHome()&&!game.CanPlay,"watched flag does not bypass current opening");
-  UnityEngine.Object.Destroy(GameObject.Find("Final Art Story Overlay"));yield return Until(()=>game.EntryStage==GuxuEntryStage.Failed,"interrupted replay fails despite existing seen flag");
+  var overlay=UnityEngine.Object.FindObjectOfType<Gxdl.Modules.StoryOverlayController>();
+  Require(overlay,"returning opening has an active overlay");
+  UnityEngine.Object.Destroy(overlay.gameObject);yield return Until(()=>game.EntryStage==GuxuEntryStage.Failed,"interrupted replay fails despite existing seen flag");
   Require(PlayerPrefs.GetInt(GxdlGame.OpeningStoryKey)==1&&!game.CanPlay,"replay interruption preserves old record without entering Home");
   game.RetryGameEntry();yield return Until(()=>game.EntryProgress==1,"replay retry loads");loading.Complete=true;
   yield return Until(()=>game.IsStoryPlaying,"replay retry starts opening");game.SkipStory();

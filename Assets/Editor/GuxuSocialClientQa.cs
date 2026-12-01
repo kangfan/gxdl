@@ -78,9 +78,8 @@ public sealed class GuxuSocialClientQaRunner:MonoBehaviour {
  }
  public async Task Switch(int index){
   if(account.CanPlay||account.CanCertify){game.CloseModal();account.Logout();await Until(()=>game.EntryStage==GuxuEntryStage.Login,"return login");}
-  if(!FindObjectsOfType<InputField>().Any(i=>i.name=="Experience Username"))await Click("Account Login Mode");
-  var c=fixture["credentials"][index];FindInput("Experience Username").text=(string)c["username"];FindInput("Experience Password").text=(string)c["password"];
-  await Click("Experience Login");
+  var c=fixture["credentials"][index];
+  account.LoginExperience((string)c["username"],(string)c["password"]);
   await Until(()=>{if(game.IsStoryPlaying)game.SkipStory();return game.CanPlay;},"loading/opening",40000);
   Invoke("ShowSocial");await Settle();await Until(()=>FindButton("世界聊天")!=null,"social connected");
  }

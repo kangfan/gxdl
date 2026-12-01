@@ -37,6 +37,7 @@ function createServer(accounts, { trustLocalProxy = false, requireHttps = true, 
         result = await taptapLogin(await body(request), clientIp);
       }
       else if (experienceLogin && request.method === 'POST' && request.url === '/v1/auth/experience') result = experienceLogin(await body(request), clientIp);
+      else if (request.method === 'POST' && request.url === '/v1/auth/password/login') result = await accounts.loginPassword(await body(request), clientIp);
       else if (request.method === 'POST' && request.url === '/v1/auth/sms/send') result = await accounts.send((await body(request)).phone, clientIp);
       else if (request.method === 'POST' && request.url === '/v1/auth/sms/login') result = accounts.login(await body(request), clientIp);
       else if (request.method === 'GET' && request.url === '/v1/auth/session') result = accounts.session(token);
@@ -64,13 +65,16 @@ if (require.main === module) {
   const smsKeys = ['ALIBABA_CLOUD_ACCESS_KEY_ID', 'ALIBABA_CLOUD_ACCESS_KEY_SECRET', 'SMS_SIGN_NAME', 'SMS_TEMPLATE_CODE'];
   const configured = smsKeys.filter(key => process.env[key]?.trim());
   if (configured.length && configured.length !== smsKeys.length) throw new Error('SMS configuration is incomplete');
-  if (!configured.length && !process.env.TAPTAP_CLIENT_ID?.trim()) throw new Error('Configure SMS or TAPTAP_CLIENT_ID before starting');
   const sendSms = configured.length ? require('./sms.cjs').aliyunSender(process.env) : async () => {
     throw new AuthError(503, 'SMS_NOT_CONFIGURED', '短信服务暂未配置');
   };
   const databasePath = resolve(process.env.DATABASE_PATH || './data/accounts.db');
   mkdirSync(dirname(databasePath), { recursive: true, mode: 0o700 });
   const accounts = new Accounts({ databasePath, secret: process.env.AUTH_SECRET, sendSms });
+  if (!configured.length && !process.env.TAPTAP_CLIENT_ID?.trim() && !accounts.db.prepare('SELECT 1 FROM password_credentials LIMIT 1').get()) {
+    accounts.close();
+    throw new Error('Configure SMS or TAPTAP_CLIENT_ID, or provision a password account before starting');
+  }
   const taptapLogin = process.env.TAPTAP_CLIENT_ID?.trim() ? require('./taptap.cjs').taptapAuthenticator(accounts, process.env.TAPTAP_CLIENT_ID.trim()) : null;
   const server = createServer(accounts, { trustLocalProxy: process.env.TRUST_LOCAL_PROXY === 'true', taptapLogin });
   server.listen(Number(process.env.PORT || 8080), process.env.HOST || '127.0.0.1', () => console.log('Game server listening on port ' + server.address().port));

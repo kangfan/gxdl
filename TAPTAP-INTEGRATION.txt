@@ -1,5 +1,10 @@
 古墟大陆：TapTap 登录、独立短信注册登录、实名认证与防沉迷
 
+2026-12-01 正式三种登录方式
+- 普通 Unity Play 和正式 Android 使用同一登录布局：TapTap 账号登录、账号密码登录、手机验证码登录。编辑器专用高级号移出登录页，只经独立 QA 使用。
+- 正式账号密码由服务端创建，通过 POST /v1/auth/password/login 验证后继续 SDK 实名与防沉迷。它使用独立账号身份与存档，和已有手机号及 TapTap 账号不自动合并。建号与配置见 Server/README.md。
+- 本地正式配置缺少 SDK、账号接口及协议地址。服务端与编辑器流程已核验，线上联调及真机认证待配置。
+
 2026-11-27 服务器扩展补充
 - Server/ 现已扩展为账号及社交服务；最新启动、配置、接口和客户端接线边界以 Server/README.md 为准。
 - 新增 POST /v1/auth/taptap：服务端验证 SDK 的动态 kid/mac_key 后签发游戏会话，只采用官方返回的身份；未配置时拒绝，不信客户端自报 openId。
@@ -9,7 +14,7 @@
 - 服务器初轮 19/19 测试通过，含真实 HTTP、独立进程启动、旧 schema 兼容；证据 Reference/GameServer20261127/DELIVERY.md。下文 7/7 等记录属历史轮次。服务器初轮未运行 Unity，后续客户端社交联调见上条；均未部署、未真实短信/TapTap 联调或打包。
 
 当前状态
-- 2026-11-27 当前编辑器默认入口：普通 Play 仍先显示登录页，主按钮为“高级体验账号登录”，通过原 LoginEditorPreview 进入现有 experience/high 作用域，读取其已有存档；缺档时仍由 GuxuExperienceAccounts.LoadRules 按原首次导入与残留保护规则处理。保留体验账号密码切换、显式离线预览与 Loading/开场流程。此默认仅在 UNITY_EDITOR 生效，普通正式包及专用测试包认证/默认行为不变；下文历史“编辑器测试玩家”记录不再代表当前默认账号。
+- 2026-11-27 历史编辑器入口：此前普通 Play 的主按钮为“高级体验账号登录”。2026-12-01 已用正式三种登录方式替代此入口。
 - 2026-11-12 专用测试 APK 0.1.4-ExperienceAccounts / versionCode 5 增加账号密码模式；gxdl_new、gxdl_mid、gxdl_high 的凭据仅在测试编译分支存在，并继续检查 Development 与专用包名。手机号方法及原 device-test:phone:v1 账号保持不变。体验账号作用域为 device-test:experience:v1:<profile> 的 SHA256，只有首次且该作用域不存在任何存档痕迹时导入；损坏/仅备份残留拒绝重新发放。全新号使用生产默认；中高按实际规则轨迹到主线待挑战80/160，达标后调用生产 RefreshDaily 模拟次日首登，四类副本每日剩余3次；首次导入映射当天，之后正常保存和自然跨日，不能重登刷新次数。详细凭据、轨迹账目及验证见 Reference/ExperienceAccounts20261112-r01。
 - 2026-11-11 用户授权的专用真机测试例外：GXDL > Build Android Phone Test APK 生成 Development 测试包，包名 com.localrebuild.guxudalu.phonetest、应用名“古墟大陆·测试”。仅此入口给玩家编译添加 GXDL_PHONE_TEST；不写入持久编译开关。手机号 13527645605 + 验证码 123456 可直接登录，不要求先获取短信，不请求短信后端和 TapTap 实名；错误号码/验证码拒绝。界面明确标注测试，进度使用独立测试账号作用域。普通 Build Android APK 仍要求完整正式配置及真实认证。
 - 上述测试例外仅供本次设备流程验证；下文“所有构建/Android 始终认证”的原有说明适用于普通构建入口，不代表此专用测试 APK 已通过真实短信或实名认证。

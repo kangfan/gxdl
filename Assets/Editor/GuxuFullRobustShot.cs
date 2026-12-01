@@ -245,7 +245,7 @@ public static class GuxuFullRobustShot
                 ("chapter", () => game.ShowChapter(7), new[] { "已通关 " + ch8Clear + " / 20" }),
                 ("dungeon", () => game.ShowDungeon(0), new[] { "今日剩余 " + left + " 次" }),
                 ("tower", () => game.ShowTower(), new[] { rules.Save.towerFloor.ToString() }),
-                ("rank", () => game.ShowRank(), new[] { rules.HighestClear.ToString() }),
+                ("rank", () => game.ShowRank(), new[] { "本人", rules.Attributes.Power.ToString() }),
                 ("battleprep", () => game.ShowBattlePrep(StagesOf(game).stages[0]), new[] { enemy.attack.ToString() }),
                 ("forge", () => game.ShowForge(0), new[] { "槽位锻造", "玄铁 " + rules.Save.forgeOre }),
                 ("codex", () => game.ShowCodex(), new[] { "图鉴" }),

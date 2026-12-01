@@ -27,7 +27,7 @@ public static class GuxuLoadingCheck {
   GuxuAccountChecks.Preview();
  }
  static void Monitor(){
-  if(!SessionState.GetBool(Key+"active",false)||!EditorApplication.isPlaying||!GxdlGame.Instance||running)return;
+  if(!SessionState.GetBool(Key+"active",false)||!EditorApplication.isPlaying||!GxdlGame.Instance||running||!GxdlGame.Instance.GetComponent<GuxuAccountSession>())return;
   running=true;
   if(SessionState.GetBool(Key+"test",false))new GameObject("Loading QA").AddComponent<GuxuLoadingCheckRunner>().StartCoroutine(Guard(Check()));
   else{var screen=Create(GxdlGame.Instance);screen.SetProgress(.72f,"正在加载场景与角色…");}
@@ -78,6 +78,8 @@ public static class GuxuLoadingCheck {
    Require(!game.CanPlay&&game.Rules==null,"preview keeps authentication gate closed");
    screen.SetProgress(0,"正在读取游戏配置…");Capture(target,"loading-000");
    Require(!screen.IsComplete&&screen.DisplayedProgress==0,"zero is empty and incomplete");
+   if(Resources.Load<GameObject>(GuxuLoadingScreen.PrefabPath))
+    Require(GameObject.Find("Loading Ready")?.GetComponent<Image>().color.a==0,"generated Loading prefab is active and ready emblem starts hidden");
    screen.SetProgress(.25f,"正在读取角色进度…");yield return Until(()=>screen.DisplayedProgress==.25f,"25 percent at timeScale zero");Capture(target,"loading-025");
    Vector2 petal=GameObject.Find("Loading Petal 0").GetComponent<RectTransform>().anchoredPosition;
    screen.SetProgress(.72f,"正在加载场景与角色…");yield return Until(()=>screen.DisplayedProgress==.72f,"72 percent");Capture(target,"loading-072");
@@ -89,7 +91,13 @@ public static class GuxuLoadingCheck {
     camera.targetTexture=null;target.Release();Object.Destroy(target);target=new RenderTexture(size.x,size.y,24);target.Create();camera.targetTexture=target;
     yield return null;Canvas.ForceUpdateCanvases();yield return null;
     var bg=GameObject.Find("Loading Background").GetComponent<RectTransform>();var canvas=(RectTransform)bg.GetComponentInParent<Canvas>().transform;
-    float scale=screen.transform.localScale.x;Require(bg.rect.width*scale>=canvas.rect.width-.1f&&bg.rect.height*scale>=canvas.rect.height-.1f,"background covers "+size);
+    var bgCorners=new Vector3[4];bg.GetWorldCorners(bgCorners);
+    var min=canvas.InverseTransformPoint(bgCorners[0]);var max=canvas.InverseTransformPoint(bgCorners[2]);
+    Require(min.x<=canvas.rect.xMin+.1f&&min.y<=canvas.rect.yMin+.1f&&max.x>=canvas.rect.xMax-.1f&&max.y>=canvas.rect.yMax-.1f,"background covers "+size);
+    if(GameObject.Find("Loading Lower Shade") is GameObject shade){
+     ((RectTransform)shade.transform).GetWorldCorners(bgCorners);
+     Require(Mathf.Abs(canvas.InverseTransformPoint(bgCorners[0]).y-canvas.rect.yMin)<.1f,"Loading shade reaches the visible bottom at "+size);
+    }
     foreach(string name in new[]{"Loading Logo","Loading Frame","Loading Phase"}){
      var corners=new Vector3[4];GameObject.Find(name).GetComponent<RectTransform>().GetWorldCorners(corners);
      foreach(var corner in corners){var local=canvas.InverseTransformPoint(corner);Require(canvas.rect.Contains(local),name+" stays visible at "+size);}
@@ -99,7 +107,12 @@ public static class GuxuLoadingCheck {
    camera.targetTexture=null;target.Release();Object.Destroy(target);target=new RenderTexture(750,1334,24);target.Create();camera.targetTexture=target;yield return null;
    screen.SetProgress(.999f,"正在准备进入古墟…");yield return Until(()=>screen.DisplayedProgress==.999f,"almost complete");
    Require(GameObject.Find("Loading Percent").GetComponent<Text>().text=="99%"&&!screen.IsComplete,"never displays 100 before target one");
-   screen.SetProgress(1,"加载完成");Require(!screen.IsComplete,"completion waits for visible fill");yield return Until(()=>screen.IsComplete,"100 percent acknowledgement");Capture(target,"loading-100");
+   var ready=GameObject.Find("Loading Ready")?.GetComponent<Image>();
+   bool redesigned=ready;
+   if(ready)Require(ready.color.a==0,"ready emblem remains hidden at 99 percent");
+   screen.SetProgress(1,"加载完成");Require(!screen.IsComplete&&GameObject.Find("Loading Phase").GetComponent<Text>().text!="加载完成","completion waits for visible fill");yield return Until(()=>screen.IsComplete,"100 percent acknowledgement");Capture(target,"loading-100");
+   Require(GameObject.Find("Loading Phase").GetComponent<Text>().text=="加载完成","phase switches when the bar reaches 100 percent");
+   if(ready)Require(ready.color.a>.95f,"ready emblem appears at true 100 percent completion");
    Require(GameObject.Find("Loading Fill").GetComponent<Image>().fillAmount==1,"full bar at completion");
    Invoke(game,"RenderAccountState");yield return null;Require(!screen&&!Object.FindObjectOfType<GuxuLoadingScreen>(),"view and particles destroyed with page");
    Time.timeScale=originalScale;
@@ -118,7 +131,7 @@ public static class GuxuLoadingCheck {
    gate.Receive(1030);Invoke(game,"RenderAccountState");gate.Begin();gate.Receive(500);Invoke(game,"RenderAccountState");
    var cancelled=Object.FindObjectOfType<GuxuLoadingScreen>();gate.Receive(1030);Invoke(game,"RenderAccountState");yield return null;
    Require(!cancelled&&game.EntryStage==GuxuEntryStage.Login&&!game.CanPlay,"restriction cancels loading and restores login");
-   File.WriteAllText(Output+"/validation.txt","PASS: original sheet assets; 0/25/72/100 screenshots; monotonic target-bound progress; 99% until completed; unscaled fill/petals; 100% acknowledgement; 750x1334,1080x2340,1600x900 coverage; page cleanup; real resource loading with production UI -> opening -> Home; readable skip-animation button receives actual pointer raycast and enters Home; Editor returning account replays opening and skip remains usable; restriction cancels loading. Editor-only isolated account gate; no authentication or SMS request. "+DateTime.Now.ToString("O"));
+   File.WriteAllText(Output+"/validation.txt","PASS: "+(redesigned?"redesigned Loading prefab and ready emblem":"existing Loading assets")+"; 0/25/72/100 screenshots; monotonic target-bound progress; 99% until completed; unscaled fill/atmosphere; 100% acknowledgement; 750x1334,1080x2340,1600x900 coverage; page cleanup; real resource loading with production UI -> opening -> Home; readable skip-animation button receives actual pointer raycast and enters Home; Editor returning account replays opening and skip remains usable; restriction cancels loading. Editor-only isolated account gate; no authentication or SMS request. "+DateTime.Now.ToString("O"));
    Debug.Log("[Loading QA] All checks passed.");
   }finally{Time.timeScale=originalScale;camera.targetTexture=previous;if(target){target.Release();Object.Destroy(target);}}
  }

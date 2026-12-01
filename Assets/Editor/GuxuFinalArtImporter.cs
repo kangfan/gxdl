@@ -40,6 +40,16 @@ public sealed class GuxuFinalArtImporter:AssetPostprocessor {
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/ui23-"))t.maxTextureSize=assetPath.EndsWith("ui23-panel-modal.png")?512:256;
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/chapter-"))t.maxTextureSize=assetPath.EndsWith("chapter-map-segment.png")?1024:512;
   string name=Path.GetFileNameWithoutExtension(assetPath);
+  if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/EntryLoadingCinematicR02/")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;
+   t.maxTextureSize=name=="loading-background"?2048:512;
+   if(name=="loading-track")t.spriteBorder=new Vector4(42,12,42,12);
+   if(name=="login-input-soft"||name=="login-secondary-short"||name=="login-status")t.spriteBorder=new Vector4(22,13,22,13);
+  }
+  if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/RankingRedesign/")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;
+   t.maxTextureSize=name=="rank-bg"?2048:name=="rank-panel"||name=="rank-player"||name=="rank-header"?1024:512;
+  }
   // BattlePrep r02：独立背景保留原生尺寸，控件按批准图集九宫格导入。
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/BattlePrepR02/")){
    t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=name=="battle-prep-r02-bg"?2048:1024;t.spriteBorder=Vector4.zero;
@@ -53,6 +63,12 @@ public sealed class GuxuFinalArtImporter:AssetPostprocessor {
    if(name=="battle-prep-r02-power")t.spriteBorder=new Vector4(74,18,74,18);
    if(name=="battle-prep-r02-btn-jade")t.spriteBorder=new Vector4(52,28,52,28);
    if(name=="battle-prep-r02-btn-gold")t.spriteBorder=new Vector4(56,30,56,30);
+  }
+  if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/ChapterExplorationRedesign/")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=name=="chapter-detail-light"?512:256;
+   if(name=="chapter-btn-primary")t.spriteBorder=new Vector4(45,20,45,20);
+   if(name=="chapter-detail-light")t.spriteBorder=new Vector4(48,40,48,40);
+   if(name=="chapter-btn-secondary")t.spriteBorder=new Vector4(42,18,42,18);
   }
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/ChapterMapRedesign/")){
    t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=512;

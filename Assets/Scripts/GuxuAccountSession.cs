@@ -42,6 +42,7 @@ public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
  string ConsentKey=>GuxuAccountConfig.Hash(Config.clientId+"|"+Config.policyVersion+"|"+Config.termsUrl+"|"+Config.privacyUrl);
  public void SetConsent(bool value){Consented=value;if(value&&Message==ConsentRequiredMessage)Message="请选择登录方式";if(value&&GuxuAccountConfig.Https(Config.termsUrl)&&GuxuAccountConfig.Https(Config.privacyUrl))PlayerPrefs.SetString("GXDL.Privacy.Accepted",ConsentKey);else PlayerPrefs.DeleteKey("GXDL.Privacy.Accepted");PlayerPrefs.Save();}
  void Notify(string message){Message=message;Changed?.Invoke();}
+ internal void ResetLoginFeedback()=>Notify("请选择登录方式");
  void RequireConsent(){if(!Consented)throw new GuxuAccountException(ConsentRequiredMessage);}
 #pragma warning disable CS1998
  async Task EnsureSdk(){
@@ -127,11 +128,30 @@ public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
    await EnsureSdk();if(!this||attempt!=lifetime)return;
    var reply=await GuxuPhoneApi.Request(Config.phoneApiBaseUrl,"sms/login",new{phone,code,challengeId});
    if(!this||attempt!=lifetime)return;
-   if(!Guid.TryParse(reply.userId,out _)||string.IsNullOrEmpty(reply.accessToken)||!System.Text.RegularExpressions.Regex.IsMatch(reply.accessToken,@"\A[A-Za-z0-9_-]{43}\z")||reply.expiresInSeconds<=0||reply.expiresInSeconds>86400)throw new GuxuAccountException("账号服务返回异常，请重试");
-   TapTapLogin.Instance.Logout();ServerUserId=reply.userId;phoneToken=reply.accessToken;sessionExpiresAt=Time.realtimeSinceStartupAsDouble+reply.expiresInSeconds;
-   playerId="phone:"+reply.userId;DisplayName=phone.Substring(0,3)+"****"+phone.Substring(7);challengeId=null;challengePhone=null;
-   SaveScope=GuxuAccountConfig.Hash("phone:"+Config.phoneApiBaseUrl.TrimEnd('/')+":"+reply.userId);StartCertification();
+   BeginServerSession(reply,"phone",phone.Substring(0,3)+"****"+phone.Substring(7));
   }catch(Exception error){Fail(error,attempt);}
+ }
+ public async void LoginPassword(string username,string password){
+  if(IsBusy||ending||CanPlay||CanCertify)return;int attempt=lifetime;IsBusy=true;Notify("正在验证账号密码……");
+  try{
+   RequireConsent();
+   if(string.IsNullOrWhiteSpace(username)||string.IsNullOrEmpty(password))throw new GuxuAccountException("请输入账号和密码");
+   username=username.Trim();
+   if(!System.Text.RegularExpressions.Regex.IsMatch(username,@"\A[A-Za-z0-9._@+\-]{3,64}\z"))
+    throw new GuxuAccountException("账号需为3至64位字母、数字或 ._@+-");
+   if(password.Length>128)throw new GuxuAccountException("密码过长");
+   await EnsureSdk();if(!this||attempt!=lifetime)return;
+   var reply=await GuxuPhoneApi.Request(Config.phoneApiBaseUrl,"password/login",new{username,password});
+   if(!this||attempt!=lifetime)return;
+   BeginServerSession(reply,"password","账号玩家");
+  }catch(GuxuAccountException error) when(error.Status==401){Fail(new GuxuAccountException("账号或密码不正确"),attempt);}
+  catch(Exception error){Fail(error,attempt);}
+ }
+ void BeginServerSession(GuxuPhoneReply reply,string method,string displayName){
+  if(!Guid.TryParse(reply.userId,out _)||string.IsNullOrEmpty(reply.accessToken)||!System.Text.RegularExpressions.Regex.IsMatch(reply.accessToken,@"\A[A-Za-z0-9_-]{43}\z")||reply.expiresInSeconds<=0||reply.expiresInSeconds>86400)throw new GuxuAccountException("账号服务返回异常，请重试");
+  TapTapLogin.Instance.Logout();ServerUserId=reply.userId;phoneToken=reply.accessToken;sessionExpiresAt=Time.realtimeSinceStartupAsDouble+reply.expiresInSeconds;
+  playerId=method+":"+reply.userId;DisplayName=displayName;challengeId=null;challengePhone=null;
+  SaveScope=GuxuAccountConfig.Hash(method+":"+Config.phoneApiBaseUrl.TrimEnd('/')+":"+reply.userId);StartCertification();
  }
  public void RetryCertification(){if(!CanCertify)return;if(!Consented){Notify("请先阅读并同意用户协议和隐私政策");return;}StartCertification();}
  void StartCertification(){
@@ -167,7 +187,7 @@ public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
  async void OnApplicationPause(bool paused){
   if(paused||phoneToken==null||!gate.CanPlay||checkingSession)return;
   int attempt=lifetime;checkingSession=true;Changed?.Invoke();
-  try{var reply=await GuxuPhoneApi.Request(Config.phoneApiBaseUrl,"session",null,phoneToken);if(!this||attempt!=lifetime)return;if("phone:"+reply.userId!=playerId||reply.expiresInSeconds<=0)throw new GuxuAccountException("登录已失效");checkingSession=false;Changed?.Invoke();}
+  try{var reply=await GuxuPhoneApi.Request(Config.phoneApiBaseUrl,"session",null,phoneToken);if(!this||attempt!=lifetime)return;if(reply.userId!=ServerUserId||reply.expiresInSeconds<=0)throw new GuxuAccountException("登录已失效");checkingSession=false;Changed?.Invoke();}
   catch{if(this&&attempt==lifetime){checkingSession=false;IsBusy=false;Logout();}}
  }
  void OnApplicationQuit(){quitting=true;}

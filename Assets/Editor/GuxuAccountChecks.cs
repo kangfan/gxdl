@@ -62,14 +62,13 @@ public static class GuxuAccountChecks {
  static void StartPreview(bool offline){if(EditorApplication.isPlayingOrWillChangePlaymode)throw new Exception("Stop Play Mode first");SessionState.SetBool(OfflineKey,offline);EditorApplication.isPlaying=true;}
  [MenuItem("GXDL/Accounts/Verify Login Screen")]
  public static void Run(){Validate();if(EditorApplication.isPlayingOrWillChangePlaymode)throw new Exception("Stop Play Mode first");Require(GuxuAccountSession.RequireLogin,"ordinary Play returns to login after preview");SessionState.SetBool(QaKey,true);EditorApplication.isPlaying=true;}
- [MenuItem("GXDL/Accounts/Click Tap Login (Editor Test)")]
- public static void ClickTapLogin(){
+ [MenuItem("GXDL/Accounts/Run Experience Entry Check")]
+ public static void CheckIsolatedEntry(){
   Require(EditorApplication.isPlaying&&GxdlGame.Instance&&GxdlGame.Instance.EntryStage==GuxuEntryStage.Login,"start at the login screen");
-  var tap=UnityEngine.Object.FindObjectsOfType<Button>().Single(b=>b.name=="Account Tap Login");
-  Require(tap.interactable,"Tap button can be clicked");tap.onClick.Invoke();
   var game=GxdlGame.Instance;var account=game.GetComponent<GuxuAccountSession>();
-  Require(account.CanPlay&&account.SaveScope==GuxuExperienceAccounts.Scope("high"),"default high experience identity selected");
-  Require(game.EntryStage==GuxuEntryStage.Loading&&!game.CanPlay&&UnityEngine.Object.FindObjectOfType<GuxuLoadingScreen>(),"actual button starts real Loading");
+  Require(account,"wait for the login screen");
+  account.LoginEditorPreview();
+  Require(game.EntryStage==GuxuEntryStage.Loading&&!game.CanPlay&&UnityEngine.Object.FindObjectOfType<GuxuLoadingScreen>(),"Editor experience account starts real Loading");
   Directory.CreateDirectory("Logs/accounts");File.WriteAllText("Logs/accounts/tap-preview.txt","RUNNING");
   new GameObject("Tap Login Check").AddComponent<GuxuAccountCheckRunner>().StartCoroutine(CheckTapLogin(game,account,PlayerPrefs.GetInt(GxdlGame.OpeningStoryKey,0)==0));
  }
@@ -83,17 +82,17 @@ public static class GuxuAccountChecks {
    var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
    foreach(string name in new[]{"sdkReady","hasComplianceSession","initCallbackRegistered"})Require(!(bool)typeof(GuxuAccountSession).GetField(name,flags).GetValue(account),"no SDK initialization: "+name);
    Require(UnityEngine.Object.FindObjectOfType<GuxuLoadingScreen>()==null&&GameObject.Find("Seeker Character Layer"),"loading removed and Home visible");
-   File.WriteAllText("Logs/accounts/tap-preview.txt","PASS: clicked actual default login button; existing high experience account scope; production Loading; "+(first?"natural first opening; ":"previously watched account replays complete opening in Editor; ")+"Home visible; no SDK initialization or compliance session. "+DateTime.Now.ToString("O"));
+   File.WriteAllText("Logs/accounts/tap-preview.txt","PASS: isolated Editor account; production Loading; "+(first?"natural first opening; ":"previously watched account replays complete opening in Editor; ")+"Home visible; no SDK initialization or compliance session. "+DateTime.Now.ToString("O"));
   }catch(Exception error){File.WriteAllText("Logs/accounts/tap-preview.txt","FAIL: "+error);Debug.LogException(error);}
  }
- static void Monitor(){if(!SessionState.GetBool(QaKey,false)||running||!EditorApplication.isPlaying||!GxdlGame.Instance)return;running=true;new GameObject("Account QA").AddComponent<GuxuAccountCheckRunner>().StartCoroutine(Check());}
+ static void Monitor(){if(!SessionState.GetBool(QaKey,false)||running||!EditorApplication.isPlaying||!GxdlGame.Instance||!GxdlGame.Instance.GetComponent<GuxuAccountSession>())return;running=true;new GameObject("Account QA").AddComponent<GuxuAccountCheckRunner>().StartCoroutine(Check());}
  static IEnumerator Check(){
   yield return null;
   try{
    var game=GxdlGame.Instance;Require(!game.CanPlay&&game.Rules==null,"game not loaded before login");
    game.Home();game.Chop();game.ResolveDrop(true);game.StartBattle();Require(game.Rules==null,"gameplay entrypoints cannot bypass login");
    var buttons=UnityEngine.Object.FindObjectsOfType<Button>();
-   Require(buttons.Any(b=>b.name=="Account Tap Login")&&buttons.Any(b=>b.name=="Account Phone Login")&&buttons.Any(b=>b.name=="Account Send Code"),"both login methods visible");
+   Require(buttons.Single(b=>b.name=="Account Tap Login").GetComponentInChildren<Text>().text=="TapTap 账号登录"&&buttons.Any(b=>b.name=="Account Phone Login")&&buttons.Any(b=>b.name=="Account Send Code"),"TapTap and phone login visible");
    var fields=UnityEngine.Object.FindObjectsOfType<InputField>();Require(fields.Length==2,"independent phone and OTP inputs");
    Require(fields.Single(f=>f.name=="Account Phone").characterLimit==11&&fields.Single(f=>f.name=="Account Code").characterLimit==6,"input limits");
    foreach(string name in new[]{"Account Tap Login","Account Phone Login","Account Send Code"}){
@@ -111,8 +110,22 @@ public static class GuxuAccountChecks {
    }
    var otp=fields.Single(f=>f.name=="Account Code");otp.SetTextWithoutNotify("000123");Require(otp.text=="000123","leading zeros remain editable");otp.SetTextWithoutNotify("");
    Require(buttons.Single(b=>b.name=="Account Send Code").GetComponentsInChildren<Text>().Length==1,"one live countdown label");
-   File.WriteAllText("Logs/accounts/login-ui.txt","PASS: ordinary Play starts at login without a login-preview override; login gate, public gameplay guards, both login methods, independent input limits, editable leading-zero OTP, all three buttons actual hover/pressed/disabled color transitions, one live countdown label. No authentication request sent.");
-   ScreenCapture.CaptureScreenshot(Path.GetFullPath("Logs/accounts/login-screen.png"));Debug.Log("[Accounts QA] Login screen checks passed.");
+   fields.Single(f=>f.name=="Account Phone").text="13800138000";otp.text="000123";
+   buttons.Single(b=>b.name=="Account Password Tab").onClick.Invoke();
+   var username=GameObject.Find("Account Username").GetComponent<InputField>();
+   var password=GameObject.Find("Account Password").GetComponent<InputField>();
+   Require(password.inputType==InputField.InputType.Password,"password input is masked");
+   Require(password.characterLimit==128&&!GameObject.Find("Account Code"),"password form is separate from OTP");
+   username.text="fixture_user";password.text="fixture_password";
+   GameObject.Find("Account Sms Tab").GetComponent<Button>().onClick.Invoke();
+   Require(GameObject.Find("Account Phone").GetComponent<InputField>().text=="13800138000"&&GameObject.Find("Account Code").GetComponent<InputField>().text=="","phone stays and OTP clears after switching");
+   GameObject.Find("Account Phone").GetComponent<InputField>().text="";
+   GameObject.Find("Account Password Tab").GetComponent<Button>().onClick.Invoke();
+   Require(GameObject.Find("Account Username").GetComponent<InputField>().text=="fixture_user"&&GameObject.Find("Account Password").GetComponent<InputField>().text=="","username stays and password clears after switching");
+   GameObject.Find("Account Username").GetComponent<InputField>().text="";
+   Require(GameObject.Find("Account Password Login").activeInHierarchy,"password submit available");
+   File.WriteAllText("Logs/accounts/login-ui.txt","PASS: TapTap, phone and password modes; login gate; input limits, masking, switching, draft cleanup, leading-zero OTP and live countdown. No authentication request sent. "+DateTime.Now.ToString("O"));
+   ScreenCapture.CaptureScreenshot(Path.GetFullPath("Logs/accounts/login-password.png"));Debug.Log("[Accounts QA] Login screen checks passed.");
   }catch(Exception error){File.WriteAllText("Logs/accounts/login-ui.txt","FAIL: "+error);Debug.LogException(error);}
   yield return new WaitForEndOfFrame();yield return null;EditorApplication.isPlaying=false;
  }

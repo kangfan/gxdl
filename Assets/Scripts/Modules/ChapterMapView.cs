@@ -9,14 +9,33 @@ namespace Gxdl.Modules
         public override string ModuleId => "ChapterMapView";
 
         public const int NodeCount = 20;
-        public const float ContentHeight = 2860f;
-        static readonly float[] PathX = { 160f, 358f, 542f, 387f, 174f, 300f, 510f, 390f };
+        public const float ContentHeight = 2520f;
+        public const float TerrainHeight = 920f;
+        public const float TerrainStride = 800f;
+        // Platform foot positions measured in the source terrain's 720 x 1280 pixel coordinates.
+        static readonly Vector2[][] Platforms = {
+            new[] { new Vector2(600,300), new Vector2(490,360), new Vector2(320,412), new Vector2(490,502), new Vector2(170,551), new Vector2(465,652), new Vector2(275,900) },
+            new[] { new Vector2(342,350), new Vector2(630,352), new Vector2(553,394), new Vector2(495,476), new Vector2(260,554), new Vector2(492,664), new Vector2(270,895) },
+            new[] { new Vector2(455,378), new Vector2(580,420), new Vector2(350,480), new Vector2(555,560), new Vector2(200,650), new Vector2(530,770), new Vector2(225,960) },
+            new[] { new Vector2(625,355), new Vector2(525,410), new Vector2(425,475), new Vector2(575,548), new Vector2(220,624), new Vector2(480,778), new Vector2(310,995) },
+            new[] { new Vector2(645,345), new Vector2(532,380), new Vector2(412,435), new Vector2(535,505), new Vector2(180,600), new Vector2(505,735), new Vector2(285,980) },
+            new[] { new Vector2(535,360), new Vector2(630,440), new Vector2(495,493), new Vector2(325,583), new Vector2(495,705), new Vector2(500,860), new Vector2(240,1050) },
+            new[] { new Vector2(640,305), new Vector2(590,378), new Vector2(483,428), new Vector2(345,494), new Vector2(185,590), new Vector2(430,720), new Vector2(295,990) },
+            new[] { new Vector2(600,411), new Vector2(410,481), new Vector2(194,548), new Vector2(530,620), new Vector2(188,730), new Vector2(532,865), new Vector2(260,1025) },
+            new[] { new Vector2(535,267), new Vector2(365,329), new Vector2(520,398), new Vector2(250,464), new Vector2(525,560), new Vector2(220,678), new Vector2(455,860) },
+            new[] { new Vector2(620,345), new Vector2(340,410), new Vector2(645,425), new Vector2(500,520), new Vector2(230,608), new Vector2(475,735), new Vector2(280,965) },
+        };
+        readonly Rect[] labelRects = new Rect[NodeCount];
+        int currentChapter;
         static readonly Color MutedGold = new Color(.65f, .72f, .7f);
 
         [Header("地形与节点素材")]
-        [SerializeField] Image chapterBackgroundImage;
+        [SerializeField] ChapterTerrainImage[] terrainImages;
+        [SerializeField] RawImage[] chapterBackdrops;
+        [SerializeField] ChapterRouteImage[] routeSegments;
         [SerializeField] Sprite nodeClearedSprite;
         [SerializeField] Sprite nodeOpenSprite;
+        [SerializeField] Sprite nodeBossSprite;
         [SerializeField] Sprite nodeLockedSprite;
         [SerializeField] Sprite eliteBadge;
         [SerializeField] Sprite bossBadge;
@@ -62,7 +81,14 @@ namespace Gxdl.Modules
         public Button Challenge => challengeButton;
         public Button Growth => growthButton;
 
-        public static Vector2 PointOf(int index) => new Vector2(PathX[index % PathX.Length], 88f + index * 140f);
+        public static Vector2 PointOf(int index) => PointOf(0, index);
+        public static Vector2 PointOf(int chapterIndex, int index)
+        {
+            var segment = index / 7;
+            var local = index % 7 + (segment == 2 ? 1 : 0);
+            var point = Platforms[Mathf.Clamp(chapterIndex, 0, Platforms.Length - 1)][local];
+            return new Vector2(segment == 1 ? 720f - point.x : point.x, segment * TerrainStride + point.y - 200f);
+        }
 
         public void BindNodeCallbacks(System.Action<int> handler)
         {
@@ -92,11 +118,19 @@ namespace Gxdl.Modules
 
         public void Apply(int chapterIndex, ChapterHeader header, ChapterNodeState[] nodes)
         {
-            if (chapterBackgroundImage != null)
-            {
-                var bg = Resources.Load<Sprite>("Game/Guxu/Expansion/UI/chapter-bg-" + (chapterIndex + 1).ToString("00"));
-                if (bg != null) chapterBackgroundImage.sprite = bg;
-            }
+            currentChapter = chapterIndex;
+            var background = Resources.Load<Sprite>("Game/Guxu/Expansion/UI/chapter-bg-" + (chapterIndex + 1).ToString("00"));
+            if (terrainImages != null && background != null)
+                foreach (var terrain in terrainImages) if (terrain != null) terrain.texture = background.texture;
+            if (chapterBackdrops != null && background != null)
+                foreach (var backdrop in chapterBackdrops) if(backdrop != null) backdrop.texture = background.texture;
+            if (routeSegments != null)
+                for (var i=0; i<routeSegments.Length; i++)
+                {
+                    var from=PointOf(chapterIndex,(i+1)*7-1);
+                    var to=PointOf(chapterIndex,(i+1)*7);
+                    routeSegments[i].SetEndpoints(from,to);
+                }
 
             if (chapterNameText != null) chapterNameText.text = header.Name;
             if (chapterStoryText != null) chapterStoryText.text = header.Story;
@@ -120,6 +154,7 @@ namespace Gxdl.Modules
             if (chestArt != null) chestArt.color = header.ChestReady ? Color.white : MutedGold;
             if (chestStateText != null) chestStateText.text = header.ChestState;
 
+            PlaceLabels(chapterIndex);
             var count = nodes == null ? 0 : Mathf.Min(nodes.Length, nodeButtons == null ? 0 : nodeButtons.Length);
             for (var i = 0; i < count; i++) ApplyNode(i, nodes[i]);
             Select(-1);
@@ -127,10 +162,23 @@ namespace Gxdl.Modules
 
         void ApplyNode(int index, ChapterNodeState node)
         {
+            var point=PointOf(currentChapter,index);
+            var root=(RectTransform)nodeButtons[index].transform;
+            root.anchoredPosition=new Vector2(point.x-48f,-(point.y-86f));
+            var label=labelRects[index];
+            var labelX=label.x-(point.x-48f); var labelY=label.y-(point.y-86f);
+            nodeArts[index].rectTransform.anchoredPosition=new Vector2(3f,0f);
+            nodeGlows[index].rectTransform.anchoredPosition=new Vector2(-13f,10f);
+            nodeLabels[index].rectTransform.anchoredPosition=new Vector2(labelX+4f,-labelY);
+            ((RectTransform)root.Find("Label Surface")).anchoredPosition=new Vector2(labelX,-labelY);
+            nodeKindBadges[index].rectTransform.anchoredPosition=new Vector2(labelX+4f,-labelY+26f);
+            nodeStateBadges[index].rectTransform.anchoredPosition=new Vector2(69f,-68f);
+            ((RectTransform)nodeCurrentMarks[index].transform).anchoredPosition=new Vector2(-33f,22f);
             if (nodeArts != null && index < nodeArts.Length && nodeArts[index] != null)
             {
                 var art = nodeArts[index];
-                art.sprite = !node.Unlocked ? nodeLockedSprite : node.Cleared ? nodeClearedSprite : nodeOpenSprite;
+                art.sprite = node.Boss ? nodeBossSprite : !node.Unlocked ? nodeLockedSprite : node.Cleared ? nodeClearedSprite : nodeOpenSprite;
+                art.color = !node.Boss || (node.Unlocked && !node.Cleared) ? Color.white : node.Cleared ? new Color(.64f,.82f,.74f) : new Color(.54f,.60f,.60f);
             }
             if (nodeLabels != null && index < nodeLabels.Length && nodeLabels[index] != null)
                 nodeLabels[index].text = node.Label;
@@ -140,6 +188,43 @@ namespace Gxdl.Modules
                 SetBadge(nodeStateBadges[index], node.Cleared ? clearedBadge : !node.Unlocked ? lockedBadge : null);
             if (nodeCurrentMarks != null && index < nodeCurrentMarks.Length && nodeCurrentMarks[index] != null)
                 nodeCurrentMarks[index].SetActive(node.Current);
+        }
+
+        // Keep labels away from neighbouring labels and landmarks without moving their terrain feet.
+        void PlaceLabels(int chapterIndex)
+        {
+            var offsets = new[] { 0f, -18f, 18f, -36f, 36f, -54f, 54f };
+            for (var i=0; i<NodeCount; i++)
+            {
+                var point=PointOf(chapterIndex,i);
+                var bestScore=float.MaxValue;
+                foreach (var left in new[] { point.x>460f, point.x<=460f })
+                foreach (var offset in offsets)
+                {
+                    var rect=new Rect(point.x+(left?-222f:48f),point.y-60f+offset,176f,60f);
+                    if(rect.xMin<8f || rect.xMax>712f) continue;
+                    var score=Mathf.Abs(offset)*.01f;
+                    var padded=new Rect(rect.x-7f,rect.y-7f,rect.width+14f,rect.height+14f);
+                    for(var j=0;j<i;j++) if(padded.Overlaps(labelRects[j])) score+=1000f;
+                    for(var j=0;j<NodeCount;j++)
+                    {
+                        if(j==i)continue;
+                        var other=PointOf(chapterIndex,j);
+                        if(padded.Overlaps(new Rect(other.x-40f,other.y-82f,80f,86f))) score+=100f;
+                    }
+                    if(score>=bestScore)continue;
+                    bestScore=score;labelRects[i]=rect;
+                }
+            }
+            // The tree-root approach shares a narrow height band with its next two islands.
+            // Reserve the first landmark's full selection ring, then use the free outer side.
+            if(chapterIndex==1)
+            {
+                labelRects[2]=new Rect(264f,182f,176f,60f);
+                labelRects[3]=new Rect(536f,216f,176f,60f);
+                labelRects[9]=new Rect(280f,982f,176f,60f);
+                labelRects[10]=new Rect(8f,1016f,176f,60f);
+            }
         }
 
         static void SetBadge(Image image, Sprite sprite)
@@ -162,7 +247,7 @@ namespace Gxdl.Modules
             var viewport = scroll.viewport != null ? scroll.viewport.rect.height : 0f;
             var limit = Mathf.Max(0f, content.rect.height - viewport);
             scroll.StopMovement();
-            content.anchoredPosition = new Vector2(0f, Mathf.Clamp(PointOf(index).y - viewport * .62f, 0f, limit));
+            content.anchoredPosition = new Vector2(0f, Mathf.Clamp(PointOf(currentChapter, index).y - viewport * .62f, 0f, limit));
         }
 
         public void ApplyDetail(ChapterDetail detail)
@@ -195,7 +280,7 @@ namespace Gxdl.Modules
             if (detailSlotLabels != null)
             {
                 for (var i = 0; i < detailSlotLabels.Length; i++)
-                    if (detailSlotLabels[i] != null) detailSlotLabels[i].text = i < rewards.Length ? rewards[i] : string.Empty;
+                    if (detailSlotLabels[i] != null) detailSlotLabels[i].text = i < rewards.Length ? rewards[i].Replace(" +", "\n+") : string.Empty;
             }
 
             if (challengeText != null) challengeText.text = detail.ChallengeLabel;
@@ -235,3 +320,4 @@ namespace Gxdl.Modules
         }
     }
 }
+

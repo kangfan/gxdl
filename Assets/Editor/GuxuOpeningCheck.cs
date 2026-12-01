@@ -36,9 +36,11 @@ public static class GuxuOpeningCheck {
   PlayerPrefs.Save();SessionState.SetBool(Prefix+"active",true);SessionState.SetFloat(Prefix+"deadline",(float)EditorApplication.timeSinceStartup+100);started=false;GuxuAccountChecks.PreviewGameplay();
  }
  static void Monitor(){
-  if(SessionState.GetBool(Prefix+"preview",false)&&EditorApplication.isPlaying&&GxdlGame.Instance){SessionState.SetBool(Prefix+"preview",false);GxdlGame.Instance.ReplayOpening();}
+  var game=GxdlGame.Instance;
+  bool homeIsReady=EditorApplication.isPlaying&&game&&game.CanPlay;
+  if(SessionState.GetBool(Prefix+"preview",false)&&homeIsReady){SessionState.SetBool(Prefix+"preview",false);game.ReplayOpening();}
   if(!SessionState.GetBool(Prefix+"active",false))return;
-  if(!started&&EditorApplication.isPlaying&&GxdlGame.Instance){started=true;new GameObject("Opening QA").AddComponent<GuxuOpeningCheckRunner>().StartCoroutine(Guard(Check()));}
+  if(!started&&homeIsReady){started=true;new GameObject("Opening QA").AddComponent<GuxuOpeningCheckRunner>().StartCoroutine(Guard(Check()));}
   if(EditorApplication.timeSinceStartup>SessionState.GetFloat(Prefix+"deadline",0)){File.AppendAllText(Receipt,"\nFAIL timeout");EditorApplication.isPlaying=false;}
  }
  static void OnMode(PlayModeStateChange state){
@@ -68,9 +70,9 @@ public static class GuxuOpeningCheck {
    game.Rules.Save.pending=null;game.Home();yield return null;
    string unchanged=JsonConvert.SerializeObject(game.Rules.Save);PlayerPrefs.DeleteKey(GxdlGame.OpeningStoryKey);float began=Time.realtimeSinceStartup;game.PlayOpeningIfNeeded();
    Require(game.IsStoryPlaying,"automatic first play");game.PlayOpeningIfNeeded();game.ReplayOpening();
-   var skipArt=Skip().GetComponent<Image>();
-   Require(skipArt.sprite&&skipArt.sprite.texture==Resources.Load<Texture2D>("Game/Guxu/Expansion/UI/button-story-skip"),"dedicated skip button art is loaded");
-   Require(skipArt.rectTransform.sizeDelta==new Vector2(162,52)&&skipArt.color==Color.white,"skip keeps compact dimensions and original art colors");
+   var skipArt=Skip().targetGraphic as Image;
+   Require(skipArt&&skipArt.sprite==GuxuUiArt.SecondaryButton,"single skip uses the common secondary button art");
+   Require(skipArt.rectTransform.sizeDelta==new Vector2(162,52)&&((RectTransform)Skip().transform).sizeDelta==new Vector2(180,88),"compact skip art with larger click target");
    Require(Object.FindObjectsOfType<GuxuStoryLifetime>().Length==1,"reentrant requests create one overlay");
    game.Chop();Require(JsonConvert.SerializeObject(game.Rules.Save)==unchanged,"game actions blocked during cinematic");
    Time.timeScale=0;var pose=Object.FindObjectsOfType<RawImage>().Single(i=>i.name=="Incoming Story Art").rectTransform.anchoredPosition;
@@ -78,7 +80,7 @@ public static class GuxuOpeningCheck {
    Require(Object.FindObjectsOfType<RawImage>().Single(i=>i.name=="Incoming Story Art").rectTransform.anchoredPosition!=pose,"unscaled animation advances while timeScale is zero");Time.timeScale=scale;
    var seen=new HashSet<string>();float end=Time.realtimeSinceStartup+32;
    while(game.IsStoryPlaying&&Time.realtimeSinceStartup<end){
-    var chapter=Object.FindObjectsOfType<Text>().Single(t=>t.name=="Story Chapter");
+    var chapter=Object.FindObjectsOfType<Text>().Single(t=>t.name=="Label"&&t.transform.parent.name=="Story Chapter");
     if(seen.Add(chapter.text)){
      if(seen.Count>1)Require(Object.FindObjectsOfType<RawImage>().Single(i=>i.name=="Outgoing Story Art").color.a==1,"outgoing frame stays opaque during crossfade");
      yield return new WaitForSecondsRealtime(1.25f);Canvas.ForceUpdateCanvases();

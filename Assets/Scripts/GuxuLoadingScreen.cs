@@ -5,6 +5,10 @@ using UnityEngine.UI;
 namespace Gxdl {
 public partial class GxdlGame {
  partial void CreateEntryLoadingView(RectTransform parent,ref IGuxuEntryLoadingView loadingView){
+  var prefab=Resources.Load<GameObject>(GuxuLoadingScreen.PrefabPath);
+  if(prefab&&prefab.TryGetComponent<GuxuLoadingScreen>(out var bound)&&bound.HasArtwork){
+   var modern=Instantiate(bound,parent,false);modern.Initialize(parent);loadingView=modern;return;
+  }
   const string path="Game/Guxu/Expansion/UI/Loading/";
   var background=Art(Sprite(path+"background"),parent,0,0,750,1334,false);
   background.name="Loading Background";background.raycastTarget=true;
@@ -34,22 +38,32 @@ public partial class GxdlGame {
 
 // Presentation only: resource readiness and page transitions belong to GuxuEntryFlow.
 public sealed class GuxuLoadingScreen:MonoBehaviour,IGuxuEntryLoadingView {
- Image background,fill,head;
- Text percent,phase;
- Image[] petals;
+ public const string PrefabPath="UI/LoadingView";
+ [SerializeField] Image background,frame,fill,head,ready;
+ [SerializeField] Text percent,phase;
+ [SerializeField] Image[] petals;
+ [SerializeField] Image[] mist;
  RectTransform page,canvas;
  float target,displayed,completeFor,elapsed;
+ string phaseMessage="";
  public float DisplayedProgress=>displayed;
  public bool IsComplete=>isActiveAndEnabled&&target==1&&displayed==1&&completeFor>=.35f;
 
  public void Initialize(Image background,Image fill,Image head,Text percent,Text phase,Image[] petals){
   this.background=background;this.fill=fill;this.head=head;this.percent=percent;this.phase=phase;this.petals=petals;
-  page=(RectTransform)transform;canvas=(RectTransform)GetComponentInParent<Canvas>().transform;
+  Initialize((RectTransform)transform);
+ }
+ internal void Initialize(RectTransform container){
+  page=container;canvas=(RectTransform)GetComponentInParent<Canvas>().rootCanvas.transform;
   RefreshBackground();Render();
  }
+ internal bool HasArtwork=>HasSprite(background)&&HasSprite(frame)&&HasSprite(fill)&&HasSprite(head)&&HasSprite(ready)&&percent&&phase&&
+  petals!=null&&petals.Length>0&&Array.TrueForAll(petals,HasSprite)&&mist!=null&&mist.Length>0&&Array.TrueForAll(mist,HasSprite);
+ static bool HasSprite(Image image)=>image&&image.sprite;
  public void SetProgress(float progress,string message){
   if(float.IsNaN(progress)||float.IsInfinity(progress))throw new ArgumentOutOfRangeException(nameof(progress));
-  target=Mathf.Max(target,Mathf.Clamp01(progress));phase.text=message??"";
+  if(progress<target)return;
+  target=Mathf.Clamp01(progress);phaseMessage=message??"";
  }
  void Update(){
   if(!fill)return;
@@ -57,18 +71,31 @@ public sealed class GuxuLoadingScreen:MonoBehaviour,IGuxuEntryLoadingView {
   displayed=Mathf.MoveTowards(displayed,target,dt*.5f);
   if(displayed==1&&target==1)completeFor+=dt;
   Render();RefreshBackground();
+  if(mist!=null)for(int i=0;i<mist.Length;i++){
+   var rect=mist[i].rectTransform;
+   rect.anchoredPosition=new Vector2(Mathf.Sin(elapsed*.18f+i*2f)*(i==0?18:26),i==0?100:-225);
+   mist[i].color=new Color(1,1,1,.11f+.04f*Mathf.Sin(elapsed*.31f+i));
+  }
   for(int i=0;i<petals.Length;i++){
    float cycle=Mathf.Repeat(elapsed*(.035f+i%3*.008f)+i*.137f,1);
    var rect=petals[i].rectTransform;
-   rect.anchoredPosition=new Vector2(Mathf.Repeat(91+i*131+cycle*190,790)-20+Mathf.Sin(elapsed*.5f+i)*28,60-cycle*1430);
+   rect.anchoredPosition=ready
+    ?new Vector2(Mathf.Repeat(91+i*131+cycle*64,730)+Mathf.Sin(elapsed*.5f+i)*13,-360-cycle*265)
+    :new Vector2(Mathf.Repeat(91+i*131+cycle*190,790)-20+Mathf.Sin(elapsed*.5f+i)*28,60-cycle*1430);
    rect.localEulerAngles=new Vector3(0,0,i*47+elapsed*(11+i%4*4));
-   petals[i].color=new Color(1,1,1,Mathf.Sin(cycle*Mathf.PI)*(.45f+i%3*.15f));
+   petals[i].color=new Color(1,1,1,Mathf.Sin(cycle*Mathf.PI)*(ready?.25f+i%3*.08f:.45f+i%3*.15f));
   }
  }
  void Render(){
   fill.fillAmount=displayed;percent.text=(displayed==1?100:Mathf.FloorToInt(displayed*100))+"%";
-  head.rectTransform.anchoredPosition=new Vector2(530*displayed-124,6);
+  phase.text=target==1&&displayed<1?"正在完成加载……":phaseMessage;
+  head.rectTransform.anchoredPosition=new Vector2(fill.rectTransform.rect.width*displayed-(ready?head.rectTransform.rect.width*.5f:124),ready?12:6);
   head.color=new Color(1,1,1,displayed>0&&displayed<1?.72f+.2f*Mathf.Sin(elapsed*4):0);
+  if(ready){
+   float pulse=Mathf.Clamp01(completeFor/.35f);
+   ready.color=new Color(1,1,1,displayed==1?Mathf.Sin(pulse*Mathf.PI*.5f):0);
+   ready.rectTransform.localScale=Vector3.one*Mathf.Lerp(.75f,1f,pulse);
+  }
  }
  void RefreshBackground(){
   if(!background||!background.sprite)return;

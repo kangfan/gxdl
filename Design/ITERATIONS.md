@@ -764,3 +764,92 @@ WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快�
 - 技术363项PASS，680奖励组合max6；设计师独立22条命令（20射线点击/1拒点/1检查），主线6奖励、技能与方式交错、真实锻造战力13548→13658重入同步、秘境次数耗尽、塔复打无奖、真实主线20开战与退出通过。375宽/标准竖屏/长屏/平板已实看。
 - 独立体验发现禁用方形灰遮片与浅天空标题对比问题，开发定向尾修后两尺寸复验并设计师实看通过，未扩展重跑无关范围。最终预览final-runtime.png，最终19:31会话恢复true/true，GxdlMain/Edit/clean/Console错误0。
 - 状态 delivered（限定编辑器）。证据Reference/BattlePrepRedesign20261130-r02/DELIVERY.md、EXPERIENCE-FINAL.md和TECHNICAL-DELIVERY.md；原档/Prefs/账号/GameView恢复，无打包、安装包、真机或主观试听结论。
+
+## RANKING-REDESIGN-20261201：主界面排行榜入口与战力排行
+
+- 状态 delivered（Unity 编辑器）。用户要求主界面右侧「资源秘境」正下方新增「排行榜」，并重设计入口及页面。设计与体验 `/root/ranking_redesign`，开发与技术自测其下 `implementation`，美术为开发下的 `art`。构建未要求。
+- 用户进一步指定玩家战力排行，允许设置 20 位虚拟玩家。替换旧三项个人记录的榜单内容，展示本人真实基础战力与 20 位固定虚拟玩家，共 21 条，降序和平手规则固定。突出前三与本人，自身名次固定可见，标明「本机模拟」。入口独立于秘境进度解锁并遵守主页操作门控，洞府入口保留。
+- 目标与验收见 `Reference/RankingRedesign20261201-r01/DESIGN-AND-ACCEPTANCE.md`；缓存 `ResourceCache/RankingRedesign20261201-r01`。真实页面和主界面风格附件生成概念，审核后出无字透明元素图集并定向接入，最终技术及独立交互验收。
+- 已实审新版 Gala 榜单和主页入口概念，批准新徽记及玩家战力榜布局。三指标旧稿在需求追加前提交，已归档作废。详 `Reference/RankingRedesign20261201-r01/CONCEPT-REVIEW.md`。
+- 运行美术已实审 10 透明切片和 1 独立背景，在深浅底确认榜册和前三徽记可辨。本人底卡修边后通过静态检查，授权定向导入。详 `Reference/RankingRedesign20261201-r01/ART-REVIEW.md`。
+- 正式接入后洞府及主页的排行榜入口复用战力榜。设置「个人记录」保留当前基础战力、主线进度、古塔进度。20 位固定对手战力 820–178600，平手本人优先。保留两 Prefab GUID 和现有音效约定。
+- 最终 298 项技术检查和 27 条设计师独立命令通过。覆盖四尺寸、秘境未解锁和已解锁、两入口返回、榜底第 21、本人固定区、稳定排序及长名大值。独立真实锻造 4 次后基础战力 13548→13988，榜名次 12→11。8 份原存档和 Prefs、作用域、GameView 恢复，`GxdlMain` Edit、场景无未保存修改、最终控制台无错误。
+- 最终预览和证据见 `Reference/RankingRedesign20261201-r01/DELIVERY.md`、`EXPERIENCE-FINAL.md`、`TECHNICAL-DELIVERY.md`。未打包或真机验证。
+
+## ENTRY-OPENING-REDESIGN-20261201：登录与《遗石初鸣》开场
+
+- 状态 implementing。用户要求登录与开场按调整后的主界面风格重新设计。设计与独立验收 `/root/entry_opening_redesign`，开发 `/root/entry_opening_redesign/implementation`，美术由开发派发。构建未要求。
+- 生产目标为实际 `GuxuAccountUI` 登录和其后的七镜开场。青玉、古铜、暖金与通透云山统一两处视觉；登录清楚区分入口和校验反馈，开场把镜头运动、字幕、过渡与主页交接一起重做。原认证、合规、Loading、剧情顺序、账号记录和重播仍沿现有流程。
+- 本轮设计、来源与验收标准见 `Reference/EntryOpeningRedesign20261201-r01/DESIGN-AND-ACCEPTANCE.md`，素材批次 `ResourceCache/EntryOpeningRedesign20261201-r01`。
+- 用户追加：高级体验账号仅编辑器可见，普通正式包只显示真实平台、手机登录及合规流程，去掉测试入口、切换与说明。美术概念使用正式文字，运行切片无字。原独立开发测试包与普通正式包保持隔离。
+- 用户再追加：登录把原 8+ 文本替换为其提供的原样等比年龄标识，按配置显示，保留适龄提示点击与弹窗。
+- 用户追加：开场保留一个共享的「跳过动画」，背景用项目通用次按钮，镜头图不烘焙按钮或字幕。
+
+## FOOT-CLOUD-PARTICLES-20261201：角色与怪物脚下浮云
+
+- 状态 delivered（限定Unity编辑器）。用户要求主角、普通怪物及首领脚下浮云使用 Unity 原生粒子系统实现，并自然流畅；覆盖 Home 与实际战斗。设计/独立体验 /root/foot_cloud_particles，开发/技术其下 implementation。无打包任务。
+- 当前实现已经为 GuxuFootCloud + ParticleSystem；本轮优先改现有发射与生命周期，不重叠另一套。已核固定周期同步四朵、初始同龄预发与重复 Attach 的风险，待实际基线确认；保留当前 Home rig 战斗 start_01 和15张背景。
+- 证据与标准 Reference/FootCloudParticles20261201-r01/DESIGN-AND-ACCEPTANCE.md。开发负责生产、备份、技术；设计负责独立交互及连续运动审查。保护同期开场改版，Unity 串行，存档/Prefs/编辑器状态可恢复。
+- 验收覆盖 Home、普通怪和大首领，待机/攻击/已有位移、出入重入、×1/×2和两代表竖屏，粒子排序/锚点/清理/数量稳定。本轮验收结果见下方收口记录。
+- 最终状态 delivered（限定Unity编辑器）。原生PS改连续错峰发射、3.2—4.8秒随机寿命、渐入渐出与微扰；仅修改GuxuParticleFx.cs脚云段，Attach幂等和启停清理配对，现有纹理/公共火花/角色/背景/玩法保持。
+- 开发13专项断言、654采样帧覆盖Home待机施法、普通怪/Boss×1×2和三尺寸，最大单层26、双角色总峰91。设计师独立真实射线点击、333新帧与0—7.5秒时序审查通过，稳定期无消空、LateUpdate后足锚最大差异0；Home往返和战斗重入退出清理/Save不变通过。
+- 主工程已定向单文件接入并编译0错误0警告；9存档/备档、5Prefs、scope和GxdlMain/Edit/clean保持。主Console有1条MCP-for-Unity插件WebSocket失败，与脚云无关，未冒称Console0。视频三段实际解码PASS，时长约7.93秒。
+- 总交付Reference/FootCloudParticles20261201-r01/DELIVERY.md，体验EXPERIENCE-FINAL.md，技术TECHNICAL-DELIVERY.md。未打包、安装包运行、真机或全Boss穷举；保留本轮原代码备份。
+
+## FOOT-CLOUD-REMOVAL-20261201：删除全部角色脚下浮云
+
+- 用户反馈浮云效果不佳，要求全部删除。状态 delivered（Unity 编辑器），开发 `/root/foot_cloud_particles/implementation`。移除主页及战斗角色、普通怪物和首领的脚云创建与专用实现，护盾和首领预警继续使用共用脚底定位。
+- 主工程编译零错误零警告，加载程序集已确认脚云类移除。隔离主场景实测主页往返、普通怪与首领战斗和重入，所有采样均无脚云对象，60 项断言通过。已恢复测试夹具并关闭隔离进程。运行截图、原文件备份和验证记录见 `Reference/FootCloudRemoval20261201-r01/`。
+
+## CHAPTER-EXPLORATION-REDESIGN-20261201-r02：章节探索风格统一
+
+- 状态 implementing。用户认为章节探索与主界面风格差异明显，授权重新设计实现。设计与独立体验 /root/chapter_exploration_redesign；开发/美术按角色链执行。build not-requested。
+- 以主界面通透山水、青玉古铜暖金为准，减少重复重金框，采用景观主导的小型地标节点、轻题头和紧凑详情，当前目标与主挑战操作突出。保留20关/章、十章真实规则、进度/选中/锁定/首领精英/奖励/宝匣及原交互。
+- 标准与证据 Reference/ChapterExplorationRedesign20261201-r02/DESIGN-AND-ACCEPTANCE.md；缓存 ResourceCache/ChapterExplorationRedesign20261201-r02。要求当前真实截图双附件概念、透明图集、定向接入、四尺寸技术与独立实际交互，以及原存档/Prefs/编辑器恢复。尚无本轮通过结论。
+- 概念阶段：指定Gala双附件产出 concept-r01.png（720×1280），设计师与主会话均实际审图，通过轻题头、剑印地标与浅绢详情方向。实施条件为详情收紧但六奖励清楚、当前/选中独立、首领门按真实类型、沿用十章背景；详CONCEPT-REVIEW.md。已授权透明图集阶段，尚未接入或运行验收。
+- 用户追加必须实现：地图底图、路径与关卡同滚动，关卡标点固定于对应地形位置。覆盖初始固定背景假设；顶部与底部仍固定。先核十章原图兼容性并按等比地图/地形锚点方案实现，必要底图适配已授权，禁止机械拉长旧图。四尺寸、首中尾拖动、Focus/重入/后章验证相对位置稳定、无露底与遮挡。
+
+## ENTRY-LOADING-CINEMATIC-20261201-r02：Loading 与七镜开场改版
+
+- 用户要求重新设计实现开场动画、Loading 背景及 Loading 资源，追加指出登录与效果图差距大，按已认可效果图保真返工。状态 implementing，设计与独立体验 `/root/entry_loading_redesign`，开发 `/root/entry_loading_redesign/implementation`，美术按角色链。当前登录背景及原图 8+ 继续使用。打包未请求。
+- 青玉山脊、古石门和暖金云光构成 Loading 专属背景，独立 prefab 管理页面生命周期；无字透明图集拆进度槽、填充、前沿、完成印与微雾，百分比和阶段由实际进度和 Unity 文字提供。开场保留剧情顺序、七镜、约 30 秒及唯一通用跳过，重做轨迹、转场、有效字幕停留、进主页交接，以及与叙事相配的中段贴图。
+- 设计与验收 `Reference/EntryLoadingCinematic20261201-r02/DESIGN-AND-ACCEPTANCE.md`，拟用缓存 `ResourceCache/EntryLoadingCinematic20261201-r02`。在抢修交接后取当前真实图，与固定主界面风格图作双类型附件，概念和运行资源分别验证来源。加载实值、完成回执、认证限制、失败重试、跳过/自然结束、跨比例与存档恢复均须以新运行证据通过。
+- 最新真实参考路径和 SHA256 `Reference/EntryLoadingCinematic20261201-r02/BASELINE-REFERENCES.md`；修复 74% 时提前提示加载完成，片头仅保留一次标题。登录实际图和效果图对照后，以标题质感、面板内层级、素青短按钮、真实错误行与健康提示为优先。独立回归补真实账号会话就绪判定，避免健康忠告期间提前跑 QA。
+- 用户明确效果图与配套元素图集成套生产，再按图集切图并结合效果图开发。作品按「效果图元素 → 图集区域 → 运行 PNG/资源键 → 实际控件」逐项对照，记录布局、透明与九宫格。登录直接对齐已认可效果图，Loading 产出整页效果及配套图集，开场产出分镜、镜头及透明动效。实审旧第四镜只有无人遗址，补符合字幕的寻墟者踏入远景；保留完成验证的新版首尾镜头作连续性基线。
+- Loading 效果图已实审通过。Gala 实测 sunburst/720×1280/PNG，真实主界面加 Loading 进行中、100% 三附件；门阶纵深、深青轨、暖金内填与菱形前沿清楚。详 `Reference/EntryLoadingCinematic20261201-r02/CONCEPT-REVIEW.md`；已让美术按同效果图继续配套无字图集，尚未交接运行资产。
+- 开场四格效果图已实审通过。Gala 记录 sunburst/720×1280 和主界面/六张实际镜头附件；四格明确天门、崩落、入遗址与留信四处动作焦点。确认四张各自生成正式竖版，比例分别服务由门到落石、远处入门和近处看信；继续提交无字素材及透明效果图集。
+
+## DUNGEON-COMBAT-REDESIGN-20261201-r01：资源副本战斗界面重设计
+
+- 状态 implementing。用户标注敌我生命和护盾条，要求一并重设计全套副本战斗界面。范围为四类资源副本，通天古塔为独立玩法并与主线一起做负回归。设计与体验 `/root/dungeon_combat_redesign`，开发与技术其下 `implementation`，美术按角色链。构建未要求。
+- 当前活动入口为 `GuxuCombatView`。以主界面风格重排顶底 HUD，统一敌我生命与独立护盾，区分机制、事件和首领警戒，保留当前场景、真数据、技能操作和结算。沿最新决定继续无脚云。
+- 设计和技术验收见 `Reference/DungeonCombatRedesign20261201-r01/DESIGN-AND-ACCEPTANCE.md`，缓存 `ResourceCache/DungeonCombatRedesign20261201-r01`。设计师独立实玩与开发技术检查分别留证。尚无本轮通过结论。
+- 已取得当前灵玉秘境首领战、750×1334、首波满血与护盾的无脚云实机参考；从挑战进入并退出，隔离状态已恢复。基础截图与双参考 SHA256 见 `Reference/DungeonCombatRedesign20261201-r01/BASELINE-REFERENCES.md`。
+- Gala 双附件概念稿已实审通过，顶底青玉卡、金/青生命、蓝盾、单警戒槽与中央留白为接入依据；设计要求满值与条形一致、最长状态有余量。实审见 `Reference/DungeonCombatRedesign20261201-r01/CONCEPT-REVIEW.md`。配套透明图集和正式运行待验证。
+- 阶段状态 blocked（正式美术）。切换至指定 Playground 时浏览器工具因无法核验 Windows 当前地址强制停止本轮，正式图集尚未上传或生成。隔离临时纹理版本 407 项功能断言通过，覆盖实战血盾/切波/首领警戒、四副本及主线塔回归；夹具已恢复。主工程未接入，最终视觉与独立实玩待恢复正式素材后完成。详 `Reference/DungeonCombatRedesign20261201-r01/HANDOFF.md`。
+
+## TOWER-REDESIGN-20261201-r01：通天古塔界面重设计
+
+- 状态 implementing。用户要求古塔页面优化重设计实现，完整授权概念、美术、开发及独立体验，构建 not-requested。设计与体验 `/root/tower_redesign_execution`，开发/技术其下 `implementation`，美术按开发链路调用。
+- 针对重复暗塔、窄长重复索引和底部厚金面板，按主界面通透云山、青玉古铜暖金重排为塔主题单套楼层导航、独立当前/选中状态与紧凑真实详情。100层、十层/段、首通一次/重访无奖、真实守关者/奖励、来源返回与既有音效保留。
+- 设计与可复测标准 `Reference/TowerRedesign20261201-r01/DESIGN-AND-ACCEPTANCE.md`，缓存 `ResourceCache/TowerRedesign20261201-r01`。先独立隔离工程取真实图，双参考附件概念共审，再无字透明图集与定向接入。四尺寸技术与设计师实点分开，保护存档/Prefs/编辑器。
+- 严限 TowerView 和选择业务，不覆盖同期登录/Loading/战斗HUD，不恢复已暂停章节探索，保持脚云删除。尚无美术就绪、接入或运行通过结论。
+- 阶段状态 blocked（浏览器工具明确 URL 置信度 policy 停止）。实际隔离基线和可恢复夹具已完成，概念 `concept-r01.png` 已由设计师/主会话实看通过，左石印路径/右完整古塔/单浅绢详情方向批准。隔离逻辑准备及预编译完成，生产未接入。
+- 工具在正常下载后读取下载页时停止，禁止换代理/窗口/HTTP绕过。运行图集未生成、未切片、未导入、未完成技术及独立体验；主会话要求收口、恢复本轮隔离状态，等待用户恢复浏览器后再续。详本轮 `CONCEPT-REVIEW.md`、`STATUS.md`，不标 delivered。
+- 20:12收口核验：生产Editor未操作，六件目标生产文件前后SHA一致；隔离Unity进程为空，基线Rules/作用域/storage/GameView及两项夹具Prefs恢复证据齐全，见`PAUSE-HANDOFF.md`。pending保留最小逻辑准备，最终夹具补充尚待重编验证。
+
+## SOCIAL-CHAT-REDESIGN-20261201-r01：聊天弹窗重设计
+
+- 状态 implementing。用户要求截图聊天弹窗重新设计实现，已静态核为GuxuSocialUI.ShowChat，覆盖共用世界/私聊及必要历史、刷新、返回关闭；不扩好友全页或服务器协议，无打包发布。
+- 设计与独立体验 `/root/social_chat_redesign`，开发技术 `/root/social_chat_redesign/chat_developer`，美术由开发调用。同期登录/战斗HUD文件受保护，章节探索维持暂停、古塔不恢复，生产Editor不占用。
+- 消息区突出、厚装饰减轻，当前会话明确，输入与发送相邻，历史和返回刷新按次操作安排。保留真实API、纯文本、分页轮询、200字、限流、失败草稿与切账号隔离。
+- 目标及可复测标准 `Reference/SocialChatRedesign20261201-r01/DESIGN-AND-ACCEPTANCE.md`，资源批次 `ResourceCache/SocialChatRedesign20261201-r01`。指定双附件概念→实际共审→透明图集→切片接入→四尺寸技术与独立交互，当前尚无通过声明。
+- 所有聊天测试仅独立本机fixture/mock及隔离存档Prefs，不向真实用户发送测试消息。保留原状态前后证据；375×667、750×1334、750×1624、2048×1536验证可读与命中。
+- 本轮阶段状态 blocked：美术实际启动并重新检查当前Chrome入口，工具在选择窗口读取状态时明确因无法可靠确认Windows当前URL而中止；本轮未上传参考附件、未生成/下载概念或运行素材，不换窗口/工具/API绕过。开发仅完成独立克隆及只读备份，未启动Unity/fixture、未修改生产聊天文件；不启动无概念实现，待入口恢复后续作。最终准备与核验见本轮STATUS.md。
+
+## FORMAL-LOGIN-20261201-r01：正式三种登录入口
+
+- 玩家登录页展示「TapTap 账号登录」，并在「账号密码」「手机验证码」间切换。普通 Unity Play 移除高级体验账号按钮，内部 QA 继续通过独立入口。保留新版布局、8+ 标识、协议、实名及防沉迷。
+- 正式账号密码走 HTTPS 服务端密码验证，后台按需开通账号，密码用随机盐和 scrypt 校验，复用现有会话、登出与存档隔离。已有手机号及 TapTap 的身份和入口继续使用。
+- Unity 编译零错误零警告，服务端 20 项通过；三种登录界面与新版 Loading、七镜自然开场／首尾跳过到主页，在 750×1334、750×1624、375×812 隔离实测 107 项通过，原 9 份存档与相关偏好、GameView 一致。该证据同时补齐 r02 的入场体验核验。
+- 证据 `Reference/FormalLogin20261201-r01/`。本地未配置生产账号服务、TapTap SDK 与协议地址，未部署、打包或真机认证。

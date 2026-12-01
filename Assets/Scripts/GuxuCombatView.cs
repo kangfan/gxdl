@@ -30,7 +30,6 @@ public partial class GxdlGame {
   // 用户裁定：副本战斗角色改用主界面角色（zhujue_01 rig，攻击动作 start_01）；战斗界面优化：角色放大居中。
   var player=Img("Game/Guxu/Final/HomeHero/zhujue_01",combatArena,-5,450,420,420);player.preserveAspect=true;var playerMotion=player.gameObject.AddComponent<GuxuCharacterMotion>();playerMotion.UseHomePose=true;playerMotion.AttackTravel=.34f;
   var guardian=EncounterEnemy(stage,combatArena);player.transform.SetSiblingIndex(guardian.transform.GetSiblingIndex()+1);
-  GuxuFootCloud.Attach(player);GuxuFootCloud.Attach(guardian);
   combatParticles=view.gameObject.AddComponent<GuxuBattleParticles>();combatParticles.Bind(player,guardian,simulation.PlayerShield,simulation.EnemyShield);
   var upperHaze=Rect("Battle Navigation Soft Backing",view,0,-65,750,300).gameObject.AddComponent<GuxuSoftVfx>();upperHaze.raycastTarget=false;upperHaze.color=new Color(.025f,.10f,.15f,.65f);
   HudText(stage.regionName+" · "+(stage.boss?"首领试炼":stage.dropBias),view,142,8,460,52,27,gold,TextAnchor.MiddleCenter).name="Battle Region";

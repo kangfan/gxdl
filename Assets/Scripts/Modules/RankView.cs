@@ -1,45 +1,55 @@
-using Gxdl;
-
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Gxdl.Modules
 {
-    /// <summary>
-    /// 排行榜视图。MVP 阶段展示本机真实记录；联网排行接入后由控制器替换数据源，
-    /// 结构与行节点保持不变。
-    /// </summary>
+    /// <summary>显示已排序的本机战力记录与玩家自己的名次。</summary>
     public sealed class RankView : UiModule
     {
         public override string ModuleId => "RankView";
 
         [SerializeField] Button backButton;
-        [SerializeField] Text[] rowLabels;
-        [SerializeField] Text[] rowValues;
-        [SerializeField] Text[] rowDetails;
-        [SerializeField] Text noteText;
+        [SerializeField] UiList list;
+        [SerializeField] Text playerRankText;
+        [SerializeField] Text playerNameText;
+        [SerializeField] Text playerPowerText;
+        [SerializeField] Sprite[] medalSprites;
 
         public Button Back => backButton;
+        public bool IsComplete => backButton && list && playerRankText && playerNameText && playerPowerText;
 
-        public struct RankRow
+        public readonly struct RankRow
         {
-            public string Label;
-            public string Value;
-            public string Detail;
+            public RankRow(string nickname, int power, bool isPlayer = false)
+            {
+                Nickname = nickname;
+                Power = power;
+                IsPlayer = isPlayer;
+            }
+
+            public string Nickname { get; }
+            public int Power { get; }
+            public bool IsPlayer { get; }
         }
 
-        public void Apply(RankRow[] rows, string note)
+        public void Apply(RankRow[] rows)
         {
-            if (rows != null)
+            list.SetCount(rows.Length, (row, index) =>
             {
-                for (var i = 0; i < rows.Length; i++)
-                {
-                    if (rowLabels != null && i < rowLabels.Length && rowLabels[i] != null) rowLabels[i].text = rows[i].Label;
-                    if (rowValues != null && i < rowValues.Length && rowValues[i] != null) rowValues[i].text = rows[i].Value;
-                    if (rowDetails != null && i < rowDetails.Length && rowDetails[i] != null) rowDetails[i].text = rows[i].Detail;
-                }
-            }
-            if (noteText != null) noteText.text = note ?? string.Empty;
+                var data = rows[index];
+                var medal = medalSprites != null && index < medalSprites.Length ? medalSprites[index] : null;
+                row.GetComponent<UiRowView>().Apply(data.Nickname, value: data.Power.ToString(),
+                    iconSprite: medal, selected: data.IsPlayer, index: (index + 1).ToString());
+            });
+            var playerIndex = Array.FindIndex(rows, row => row.IsPlayer);
+            var player = rows[playerIndex];
+            playerRankText.text = "第 " + (playerIndex + 1) + " 名";
+            playerNameText.text = player.Nickname;
+            playerPowerText.text = player.Power.ToString();
+
+            list.Scroll.StopMovement();
+            list.ScrollTo(0);
         }
     }
 }

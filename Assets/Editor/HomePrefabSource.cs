@@ -167,6 +167,7 @@ namespace Gxdl.EditorTools
         {
             SideEntry(builder, "Entry 鉴宝台", "原石升级", 607f, 330f, "RawStoneUpgrade/raw-stone-icon");
             SideEntry(builder, "Entry 资源秘境", "资源秘境", 607f, 439f, "formal-entry-dungeon");
+            SideEntry(builder, "Entry 排行榜", "排行榜", 607f, 548f, "RankingRedesign/rank-entry");
         }
 
         static void SideEntry(UiPrefabBuilder builder, string nodeName, string label, float x, float y, string key)
@@ -350,6 +351,7 @@ namespace Gxdl.EditorTools
                 Set(so, "appraisalButton", FindButton(contents, "Entry 鉴宝台"));
                 Set(so, "appraisalArt", FindImage(contents, "Entry 鉴宝台/Art"));
                 Set(so, "dungeonButton", FindButton(contents, "Entry 资源秘境"));
+                Set(so, "rankButton", FindButton(contents, "Entry 排行榜"));
                 Set(so, "dungeonArt", FindImage(contents, "Entry 资源秘境/Art"));
                 Set(so, "bagButton", FindButton(contents, "Entry 背包"));
                 Set(so, "bagArt", FindImage(contents, "Entry 背包/Art"));

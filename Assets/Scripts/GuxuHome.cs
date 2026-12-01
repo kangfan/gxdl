@@ -8,7 +8,7 @@ public partial class GxdlGame {
  Image ancientStone,seeker,spiritDustIcon;GuxuAnimation unsealAnimation;
  RectTransform lootPanel;
  bool resolvingDrop;
- Button unsealButton,homeAutoButton,homeRetentionButton,homeQuestButton;Text homeTokens,homePower,homeSealCost;
+ Button unsealButton,homeAutoButton,homeRetentionButton,homeQuestButton,legacyHomeRankButton;Text homeTokens,homePower,homeSealCost;
  readonly Color jade=new Color(.10f,.19f,.25f,1),bronze=new Color(.48f,.48f,.39f),paper=new Color(.93f,.93f,.86f);
  RectTransform Frame(string name,Transform parent,float x,float y,float w,float h,Color fill){var r=Rect(name,parent,x,y,w,h);var replacement=PageArt(name=="Status Toast"?"panel-toast":name.StartsWith("Battle")?"panel-combat":"panel-dark");if(replacement){var skin=Art(replacement,r,0,0,w,h,false);if(RedesignedPage)skin.pixelsPerUnitMultiplier=2*replacement.rect.width/512f;return r;}Img("",r,0,0,w,h,bronze);Img("",r,2,2,w-4,h-4,fill);Img("",r,7,7,w-14,1,new Color(.80f,.83f,.76f,.25f));Img("",r,7,h-8,w-14,1,new Color(.80f,.83f,.76f,.25f));return r;}
  Image Art(Sprite sprite,Transform p,float x,float y,float w,float h,bool preserve=true){var im=Img("",p,x,y,w,h);im.sprite=sprite;im.preserveAspect=preserve;if(preserve&&sprite!=null&&sprite.texture.name=="item-icons-20261110"){im.rectTransform.pivot=new Vector2(.5f,.5f);im.rectTransform.anchoredPosition=new Vector2(x+w*.5f,-y-h*.5f);}if(sprite!=null&&sprite.border.sqrMagnitude>0){im.type=Image.Type.Sliced;im.preserveAspect=false;}return im;}
@@ -30,13 +30,14 @@ public partial class GxdlGame {
  ancientStone=Img("",view,430,455,200,220);ancientStone.preserveAspect=true;ancientStone.name="Sealed Stone Layer";
  var companion=Rect("Companion A Zhuan",view,515,300,145,125).gameObject.AddComponent<GuxuCompanionMotion>();companion.raycastTarget=false;
  unsealAnimation=view.gameObject.AddComponent<GuxuAnimation>();unsealAnimation.Bind(seeker,ancientStone,view);RefreshSealPresentation();
- GuxuParticleFx.Sort(seeker.transform,-20);GuxuParticleFx.Sort(ancientStone.transform,-20);GuxuParticleFx.Sort(companion.transform,-20);GuxuFootCloud.Attach(seeker);
+ GuxuParticleFx.Sort(seeker.transform,-20);GuxuParticleFx.Sort(ancientStone.transform,-20);GuxuParticleFx.Sort(companion.transform,-20);
  if(Rules.Save.pending!=null){var relic=Art(GuxuUiArt.Item(Rules.Save.pending.slot),view,450,470,150,150);relic.name="Pending Relic Display";}
  Header();
 
  var settings=HudAction("Home Settings",view,681,20,52,52,ShowHomeSettings);Art(FormalHomeArt("settings"),settings.transform,8,8,34,34);
  FinalSideEntry("原石升级","home-entry-appraisal",GuxuUiArt.Icon.Codex,630,356,TreeUpgrade);
  if(HomeDungeonsUnlocked())FinalSideEntry("资源秘境","home-entry-dungeons",GuxuUiArt.Icon.Explore,630,492,ShowDungeons);
+ legacyHomeRankButton=FinalSideEntry("排行榜","RankingRedesign/rank-entry",GuxuUiArt.Icon.Codex,630,628,ShowRank);
 
  unsealButton=HudAction("Unseal",view,195,790,360,92,Chop);
  var unsealArt=Art(FormalHomeArt("unseal-button")??GuxuUiArt.Optional("hud-unseal-button",true),unsealButton.transform,0,6,360,80,false);unsealArt.name="Unseal Gold Art";unsealArt.pixelsPerUnitMultiplier=.8f;unsealButton.targetGraphic=unsealArt;
@@ -72,25 +73,25 @@ public partial class GxdlGame {
   seeker=page.Seeker;ancientStone=page.Stone;spiritDustIcon=page.SpiritStoneIcon;
   page.BindNavigation(Navigate);
   page.BindSettings(ShowHomeSettings);
-  page.BindActions(ShowRename,ShowRealmPage,ShowAccountPanel,ShowShop,TreeUpgrade,ShowDungeons,ShowBag,Chop,ToggleAuto,AutoSettings,Adventure,
+  page.BindActions(ShowRename,ShowRealmPage,ShowAccountPanel,ShowShop,TreeUpgrade,ShowDungeons,ShowRank,ShowBag,Chop,ToggleAuto,AutoSettings,Adventure,
    ()=>ResolveDrop(false),()=>ResolveDrop(true));
   unsealAnimation=page.GetComponent<GuxuAnimation>();if(!unsealAnimation)unsealAnimation=page.gameObject.AddComponent<GuxuAnimation>();
   unsealAnimation.Bind(seeker,ancientStone,page.transform as RectTransform);
-  GuxuFootCloud.Attach(seeker);
   if(!page.GetComponent<GuxuFinalAtmosphere>())page.gameObject.AddComponent<GuxuFinalAtmosphere>();
   GuxuParticleFx.Sort(page.Seeker.transform,-20);GuxuParticleFx.Sort(page.Stone.transform,-20);GuxuParticleFx.Sort(page.Companion,-20);
   page.Apply(Gxdl.Modules.HomeView.HomeSnapshot.Capture(Rules,PlayerNickname,auto,busy,accounts!=null,HomeDungeonsUnlocked()));
   return true;
  }
- void FinalSideEntry(string label,string key,GuxuUiArt.Icon icon,float x,float y,Action action){
+ Button FinalSideEntry(string label,string key,GuxuUiArt.Icon icon,float x,float y,Action action){
   bool rawStone=key=="home-entry-appraisal";
   var root=Rect("Entry "+label,view,x,y,108,130);
   var sprite=rawStone?GuxuUiArt.Optional("RawStoneUpgrade/raw-stone-icon"):null;
-  if(!sprite)sprite=FormalHomeArt(rawStone?"entry-appraisal":"entry-dungeon");
+  if(!sprite&&(rawStone||key=="home-entry-dungeons"))sprite=FormalHomeArt(rawStone?"entry-appraisal":"entry-dungeon");
   if(!sprite)sprite=GuxuUiArt.Optional(key);
   if(sprite)Art(sprite,root,12,8,84,84,true);else Art(GuxuUiArt.Navigation(icon),root,12,10,84,84);
   Art(FormalHomeArt("text-underlay"),root,0,96,108,34,false);
-  var text=Txt(label,root,2,99,104,30,22,cream);var outline=text.gameObject.AddComponent<Outline>();outline.effectColor=new Color(.04f,.13f,.18f,.95f);outline.effectDistance=new Vector2(1,-1);Btn("",root,0,0,108,130,action,null,Color.clear).name=label;
+  var text=Txt(label,root,2,99,104,30,22,cream);var outline=text.gameObject.AddComponent<Outline>();outline.effectColor=new Color(.04f,.13f,.18f,.95f);outline.effectDistance=new Vector2(1,-1);
+  var button=Btn("",root,0,0,108,130,action,null,Color.clear);button.name=label;return button;
  }
  void RefreshSealPresentation(){
   bool ready=Rules.Save.pending==null&&!resolvingDrop;
@@ -104,6 +105,7 @@ public partial class GxdlGame {
   if(homeSealCost){homeSealCost.text=Rules.Save.peaches>0?"消耗 ×1":"消耗 ×1 · 不足";homeSealCost.color=Rules.Save.peaches>0?cream:new Color(1,.63f,.40f);}
   if(homeAutoButton)homeAutoButton.interactable=auto||!busy&&!resolvingDrop&&ready&&Rules.Save.peaches>0;
   if(homeRetentionButton)homeRetentionButton.interactable=!busy;
+  if(legacyHomeRankButton)legacyHomeRankButton.interactable=!busy&&!resolvingDrop;
   if(homeQuestButton)homeQuestButton.gameObject.SetActive(ready&&!busy);
  }
  void RefreshHomeBalances(){if(ExpansionScreen!="home")return;if(homeTokens)homeTokens.text=Rules.Save.peaches.ToString();if(homePower)homePower.text="基础战力  "+Rules.Attributes.Power;if(coinText)coinText.text=Rules.Save.coins.ToString();if(homeAutoButton){homeAutoButton.name=auto?"停止自动":"自动破封";if(!(activeModule is Gxdl.Modules.HomeView))RefreshHudToggle(homeAutoButton,auto,homeAutoButton.name);}RefreshSealPresentation();}
@@ -160,7 +162,7 @@ public partial class GxdlGame {
   p.Find("Settings Account").GetComponent<Button>().interactable=accounts!=null;
   SealButton("重温开场",p,120,220,440,62,ReplayOpening);
   SealButton("同行档案",p,120,298,440,62,ShowFinalCompanion);
-  SealButton("个人记录",p,120,376,440,62,()=>{CloseModal();ShowRank();});
+  SealButton("个人记录",p,120,376,440,62,ShowPersonalRecord);
   SealButton("好友与聊天",p,120,454,440,62,ShowSocial);
  }
  void ShowCultivation()=>ShowRealmPage();

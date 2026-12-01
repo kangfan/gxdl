@@ -15,10 +15,19 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 将最后生成的随机值写入 `.env` 的 `AUTH_SECRET`。该密钥必须稳定保存，与数据库一起备份；修改它会使现有会话失效，并改变手机号和 TapTap 账号的身份映射，不能随重启重新生成。
 
-至少配置一种正式认证方式：
+可配置三种正式认证方式：
 
 - TapTap：设置 `TAPTAP_CLIENT_ID`，与 Unity 的中国大陆应用 Client ID 一致。服务器向固定的 TapTap 官方 HTTPS 地址验证 SDK 提供的动态凭据，不需要 Server Secret 或 Master Key。
 - 手机短信：完整设置 `ALIBABA_CLOUD_ACCESS_KEY_ID`、`ALIBABA_CLOUD_ACCESS_KEY_SECRET`、`SMS_SIGN_NAME`、`SMS_TEMPLATE_CODE`。采用既有阿里云短信发送器，模板变量为 `code`、有效期文案为 5 分钟。只填写一部分会拒绝启动。
+- 账号密码：在服务端按需创建账号。在 Bash 终端进入 Server 目录，使用下面的命令从不回显的输入读取密码，再通过标准输入传给建号工具。使用与服务进程相同的 `.env`、`DATABASE_PATH` 和 `AUTH_SECRET`。
+
+```bash
+read -rs account_password
+printf '%s' "$account_password" | node --env-file=.env create-password-account.cjs 用户名
+unset account_password
+```
+
+用户名为 3–64 位 ASCII 字母、数字或 `._@+-`，不区分大小写。初始密码为 12–128 位，数据库保存随机盐和 scrypt 校验值。客户端通过 HTTPS 提交凭据，Android 仍须走实名认证和防沉迷。此入口登录已创建账号。
 
 ```powershell
 npm test
@@ -27,7 +36,7 @@ npm start
 
 默认监听 `127.0.0.1:8080`。参照 `Caddyfile.example` 配置自己的域名，保留 `TRUST_LOCAL_PROXY=true`。生产入口始终要求可信本机代理提供 `X-Forwarded-Proto: https` 和有效的 `X-Real-IP`，直接 HTTP 请求被拒绝；不要把 Node 端口暴露到公网。`GET https://你的域名/health` 返回 `{"status":"ok"}`，同时检查数据库可读。
 
-未配置任何认证提供方会拒绝启动；未配置 TapTap 时其登录接口返回 `503 TAP_NOT_CONFIGURED`。TapTap-only 模式可以启动，此时短信发送返回 `503 SMS_UNAVAILABLE`。没有默认密码或固定验证码的生产后门。已有 `experience-social.cjs` 是显式启用的本机独立测试入口，生产 `server.cjs` 不加载它。
+未配置 TapTap 时其登录接口返回 `503 TAP_NOT_CONFIGURED`。未配置短信时发送接口返回 `503 SMS_UNAVAILABLE`。已有 `experience-social.cjs` 是显式启用的本机独立测试入口。
 
 ## 认证接口
 
@@ -37,6 +46,7 @@ npm start
 | --- | --- | --- |
 | POST `/v1/auth/sms/send` | `{"phone":"13800138000"}` | `challengeId, retryAfterSeconds` |
 | POST `/v1/auth/sms/login` | `phone, code, challengeId` | `userId, accessToken, expiresInSeconds` |
+| POST `/v1/auth/password/login` | `username, password` | `userId, accessToken, expiresInSeconds` |
 | POST `/v1/auth/taptap` | `kid, mac_key, mac_algorithm` | `userId, accessToken, expiresInSeconds` |
 | GET `/v1/auth/session` | Bearer 凭据 | `userId, expiresInSeconds` |
 | POST `/v1/auth/logout` | Bearer 凭据，`{}` | `{}` |

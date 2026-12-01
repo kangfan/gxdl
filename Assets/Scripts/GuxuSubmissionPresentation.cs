@@ -29,11 +29,17 @@ public partial class GxdlGame {
   InitializeAccountSession();
  }
  void DrawLoginNotices(){
-  Txt("健康游戏忠告",view,65,1035,620,40,25,cream);
-  Txt(HealthyAdvice,view,65,1080,620,140,22,cream);
+  Txt("健康游戏忠告",view,231,1057,288,44,27,gold);
+  LoginDivider(view,130,1077,109,10);LoginDivider(view,511,1077,109,10);
+  Txt(HealthyAdvice,view,145,1106,460,133,23,cream);
   int age=GuxuAccountConfig.Load().ageRating;
   if(age==8||age==12||age==16){
-   SealButton(age+"+ 适龄提示",view,540,225,175,52,()=>{var p=OpenModal("适龄提示",410);Txt("本游戏适合"+age+"周岁及以上用户。\n请合理安排游戏时间，未成年人应在监护人指导下使用。",p,45,115,590,180,28,ink);});
+   System.Action openNotice=()=>{var p=OpenModal("适龄提示",410);Txt("本游戏适合"+age+"周岁及以上用户。\n请合理安排游戏时间，未成年人应在监护人指导下使用。",p,45,115,590,180,28,ink);};
+   var officialBadge=age==8?GuxuUiArt.Optional(EntryLoginArt+"login-age-8"):null;
+   if(officialBadge){
+    var button=Btn("",view,608,1012,112,100,openNotice,null,Color.clear);button.name="Account Age Notice";
+    var logo=Art(officialBadge,button.transform,22,7,68,85);logo.name="Account Age Badge";logo.raycastTarget=false;
+   }else SealButton(age+"+ 适龄提示",view,532,987,175,54,openNotice).name="Account Age Notice";
   }
  }
 }

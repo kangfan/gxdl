@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using System;
 using Gxdl.Modules;
 using UnityEditor;
 using UnityEngine;
@@ -6,173 +6,153 @@ using UnityEngine.UI;
 
 namespace Gxdl.EditorTools
 {
-    /// <summary>
-    /// 排行榜 prefab 生成器（换皮批次 tower-rank-20261126，零新生成：全复用已有切片）。
-    /// 整页底图 ui-bg-fullscreen，题牌 map-title-plate，返回钮 map-btn-back，
-    /// 三行记录卡底 map-panel-detail（九宫格）。MVP 展示本机真实记录的三行指标，
-    /// 联网排行接入后只换数据源与说明文字，不动结构。
-    /// </summary>
     [InitializeOnLoad]
     public static class RankPrefabSource
     {
         public const string PrefabPath = "Assets/Resources/" + UiScreens.Rank + ".prefab";
-        const string SkinFolder = "Assets/Resources/Game/Guxu/Expansion/UI/";
+        const string SkinFolder = "Assets/Resources/Game/Guxu/Expansion/UI/RankingRedesign/";
+        const float RowHeight = 64f;
+        const float ListHeight = 636f;
+        static readonly Color Ink = new Color(.12f, .22f, .21f);
+        static readonly Color Brown = new Color(.28f, .16f, .07f);
+        static readonly Color Jade = new Color(.15f, .37f, .29f);
+        static readonly Color Rule = new Color(.60f, .48f, .24f, .27f);
 
-        // 行卡用米色卷轴，文字用墨色系保证对比（卡面近原比例显示，卷云角饰完整）。
-        static readonly Color RowLabel = new Color(0.42f, 0.26f, 0.03f);
-        static readonly Color RowInk = new Color(0.16f, 0.24f, 0.22f);
-        static readonly Color RowSub = new Color(0.38f, 0.35f, 0.30f);
-        static readonly Color OutlineInk = new Color(0.05f, 0.10f, 0.12f, 0.85f);
-
-        static RankPrefabSource()
-        {
-            ScreenPrefabKit.Register("Rank", Build);
-        }
+        static RankPrefabSource() => ScreenPrefabKit.Register("Rank", Build);
 
         [MenuItem("Gxdl/UI/生成/排行榜", priority = 303)]
-        public static void Generate()
-        {
-            var path = Build();
-            if (path != null) EditorUtility.DisplayDialog("生成完成", "已生成\n" + path, "确定");
-        }
-
-        static Sprite Skin(string key)
-        {
-            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(SkinFolder + key + ".png");
-            if (sprite == null) Debug.LogError("[Rank] 缺少换皮切片：" + SkinFolder + key + ".png");
-            return sprite;
-        }
-
-        static Image SkinImage(UiPrefabBuilder builder, string parent, string name,
-            float x, float y, float width, float height, string key, bool raycast = false)
-        {
-            var image = builder.Node(parent, name, x, y, width, height).gameObject.AddComponent<Image>();
-            image.sprite = Skin(key);
-            image.type = Image.Type.Sliced;
-            image.enabled = image.sprite != null;
-            image.raycastTarget = raycast;
-            return image;
-        }
+        public static void Generate() => Build();
 
         public static string Build()
         {
-            using (var builder = new UiPrefabBuilder("RankView",
-                new Vector2(UiRootLayout.DesignWidth, UiRootLayout.DesignHeight)))
+            using (var builder = new UiPrefabBuilder("RankView", new Vector2(720, 1280)))
             {
-                var root = builder.Root;
-                AnchorUtility.Apply(root, AnchorPreset.Stretch, Vector2.zero, Vector2.zero);
-                ScreenPrefabKit.AddRootComponents(root);
+                AnchorUtility.Apply(builder.Root, AnchorPreset.Stretch, Vector2.zero, Vector2.zero);
+                ScreenPrefabKit.AddRootComponents(builder.Root);
+                var background = builder.AnchoredNode("", "Background", AnchorPreset.Stretch, Vector2.zero);
+                var backdrop = background.gameObject.AddComponent<Image>();
+                backdrop.sprite = Skin("rank-bg");
+                backdrop.raycastTarget = false;
+                background.gameObject.AddComponent<UiViewportBackground>()
+                    .ConfigureCoverAspect(backdrop.sprite.rect.width / backdrop.sprite.rect.height);
 
-                // 功能页整页底图，替换旧深青纯色底。
-                var background = builder.AnchoredNode("", "Background", AnchorPreset.Stretch, Vector2.zero)
-                    .gameObject.AddComponent<Image>();
-                background.sprite = Skin("ui-bg-fullscreen");
-                background.color = background.sprite != null ? Color.white : new Color(0.015f, 0.045f, 0.065f);
-                background.raycastTarget = false;
-                background.gameObject.AddComponent<UiViewportBackground>();
+                var hit = builder.Node("", "Back", 21, 12, 136, 88).gameObject.AddComponent<UiRaycast>();
+                var back = hit.gameObject.AddComponent<Button>();
+                back.targetGraphic = hit;
+                back.transition = Selectable.Transition.None;
+                Art(builder, "Back", "Face", 0, 12, 126, 57, "rank-back");
+                Label(builder, "Back", "Label", 6, 12, 114, 57, "‹ 返回", 28, ScreenPrefabKit.Cream);
 
-                var back = SkinImage(builder, "", "Back", 18f, 25f, 124f, 52f, "map-btn-back", true);
-                back.gameObject.AddComponent<Button>().targetGraphic = back;
-                builder.TextNode("Back", "Label", 0f, 0f, 124f, 52f, "返回", 24, ScreenPrefabKit.Cream,
-                    TextAnchor.MiddleCenter);
+                Art(builder, "", "Name Plate", 163, 66, 394, 91, "rank-title");
+                Label(builder, "Name Plate", "Title", 30, 6, 334, 76, "排行榜", 48, ScreenPrefabKit.Gold);
 
-                SkinImage(builder, "", "Name Plate", 140f, 12f, 440f, 84f, "map-title-plate");
-                builder.TextNode("", "Title", 150f, 21f, 420f, 64f, "排行榜", 42, ScreenPrefabKit.Gold,
-                    TextAnchor.MiddleCenter);
-                // 副题/页脚说明落在整页底图亮部（云天/山景），加深色描边保证可读。
-                AddOutline(builder.TextNode("", "Subtitle", 65f, 102f, 590f, 37f, "本机记录", 26,
-                    ScreenPrefabKit.Cream));
+                Art(builder, "", "Table", 32, 190, 656, 800, "rank-panel");
+                Art(builder, "Table", "Header", 24, 52, 608, 46, "rank-header");
+                Label(builder, "Table/Header", "Rank Column", 22, 0, 98, 46, "名次", 28, Jade);
+                Label(builder, "Table/Header", "Name Column", 152, 0, 260, 46, "昵称", 28, Jade, TextAnchor.MiddleLeft);
+                Label(builder, "Table/Header", "Power Column", 414, 0, 163, 46, "基础战力", 28, Jade, TextAnchor.MiddleRight);
+                var list = BuildList(builder);
+                Art(builder, "", "Player", 35, 1037, 650, 127, "rank-player");
+                Art(builder, "Player", "Badge", 245, -14, 160, 47, "rank-simulation");
+                Label(builder, "Player/Badge", "Label", 12, 1, 136, 42, "本人", 27, ScreenPrefabKit.Cream);
+                builder.ImageNode("Player", "Rank Separator", 209, 48, 1, 46, Rule);
+                builder.ImageNode("Player", "Power Separator", 449, 48, 1, 46, Rule);
+                var playerRank = Label(builder, "Player", "Rank", 62, 40, 141, 64, string.Empty, 34, Brown);
+                var playerName = Label(builder, "Player", "Nickname", 215, 40, 228, 64, string.Empty, 31, Ink, minimum: 18);
+                var playerPower = Label(builder, "Player", "Power", 453, 40, 135, 64, string.Empty, 30, Ink, minimum: 21);
 
-                for (var i = 0; i < 3; i++) BuildRow(builder, i);
-                AddOutline(builder.TextNode("", "Note", 15f, 1200f, 690f, 60f, string.Empty, 22,
-                    ScreenPrefabKit.Cream, TextAnchor.MiddleCenter));
-
-                var path = builder.Save(PrefabPath);
-                AssetDatabase.SaveAssets();
-                if (path != null) Bind(path);
-                return path;
+                var view = builder.Root.gameObject.AddComponent<RankView>();
+                var binding = new SerializedObject(view);
+                Set(binding, "backButton", back);
+                Set(binding, "list", list);
+                Set(binding, "playerRankText", playerRank);
+                Set(binding, "playerNameText", playerName);
+                Set(binding, "playerPowerText", playerPower);
+                var medals = binding.FindProperty("medalSprites");
+                var medalKeys = new[] { "rank-medal-gold", "rank-medal-silver", "rank-medal-bronze" };
+                medals.arraySize = medalKeys.Length;
+                for (var i = 0; i < medalKeys.Length; i++)
+                    medals.GetArrayElementAtIndex(i).objectReferenceValue = Skin(medalKeys[i]);
+                binding.ApplyModifiedPropertiesWithoutUndo();
+                return builder.Save(PrefabPath);
             }
         }
 
-        static void BuildRow(UiPrefabBuilder builder, int index)
+        static UiList BuildList(UiPrefabBuilder builder)
         {
-            var name = "Rank " + index;
-            var row = builder.Node("", name, 15f, 200f + index * 230f, 690f, 190f);
-            // 行底用米色横宽卷轴（两端卷云饰边框 170 完整保留）；map-panel-detail 在 690×190
-            // 尺寸下顶部拱饰会被九宫格切花（实拍踩坑），故不用于行卡。
-            var plate = row.gameObject.AddComponent<Image>();
-            plate.sprite = Skin("tower-panel-detail-wide");
-            plate.type = Image.Type.Sliced;
-            plate.enabled = plate.sprite != null;
-            plate.raycastTarget = false;
+            const string path = "Table/List";
+            var viewport = builder.Node("Table", "List", 22, 107, 612, ListHeight);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            viewport.gameObject.AddComponent<UiRaycast>();
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            var content = builder.Node(path, "Content", 0, 0, 612, ListHeight);
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 60;
 
-            builder.TextNode(name, "Label", 66f, 24f, 300f, 44f, string.Empty, 30, RowLabel);
-            builder.TextNode(name, "Value", 66f, 76f, 600f, 54f, string.Empty, 38, RowInk);
-            // P2-5：Detail 原贴卡底饰（y136 底=174，卷云底饰自约 165 起），上移 10px 留出间隙。
-            builder.TextNode(name, "Detail", 66f, 126f, 620f, 38f, string.Empty, 22, RowSub);
+            var track = builder.ImageNode("Table", "Scroll Track", 632, 114, 5, ListHeight - 15, new Color(.15f, .37f, .29f, .17f), true);
+            var bar = track.gameObject.AddComponent<Scrollbar>();
+            bar.direction = Scrollbar.Direction.BottomToTop;
+            var handle = builder.AnchoredNode("Table/Scroll Track", "Handle", AnchorPreset.Stretch, Vector2.zero).gameObject.AddComponent<Image>();
+            handle.color = new Color(.15f, .37f, .29f, .64f);
+            bar.handleRect = handle.rectTransform;
+            bar.targetGraphic = handle;
+            scroll.verticalScrollbar = bar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+
+            const string templateParent = path + "/Content";
+            const string templatePath = templateParent + "/Rank Row Template";
+            var template = builder.Node(templateParent, "Rank Row Template", 0, 0, 605, RowHeight);
+            var own = builder.ImageNode(templatePath, "Own Marker", 0, 1, 603, RowHeight - 2, new Color(.29f, .55f, .45f, .18f));
+            builder.ImageNode(templatePath + "/Own Marker", "Badge", 113, 19, 31, 26, Jade);
+            Label(builder, templatePath + "/Own Marker/Badge", "Label", 0, 0, 31, 26, "我", 20, ScreenPrefabKit.Cream);
+            builder.ImageNode(templatePath, "Rule", 0, RowHeight - 1, 603, 1, Rule);
+            var medal = builder.ImageNode(templatePath, "Medal", 43, 4, 56, 56, Color.white);
+            medal.preserveAspect = true;
+            var index = Label(builder, templatePath, "Index", 24, 0, 94, RowHeight, string.Empty, 30, Brown);
+            var name = Label(builder, templatePath, "Nickname", 155, 0, 260, RowHeight, string.Empty, 28, Ink, TextAnchor.MiddleLeft, 20);
+            var power = Label(builder, templatePath, "Power", 416, 0, 164, RowHeight, string.Empty, 29, Ink, TextAnchor.MiddleRight, 21);
+            var row = new SerializedObject(template.gameObject.AddComponent<UiRowView>());
+            Set(row, "icon", medal);
+            Set(row, "indexLabel", index);
+            Set(row, "titleText", name);
+            Set(row, "valueText", power);
+            Set(row, "selectedMark", own.gameObject);
+            row.ApplyModifiedPropertiesWithoutUndo();
+            template.gameObject.SetActive(false);
+
+            var list = viewport.gameObject.AddComponent<UiList>();
+            list.Configure(scroll, content, template, RowHeight, 6);
+            return list;
         }
 
-        static void AddOutline(Text text)
+        static Text Label(UiPrefabBuilder builder, string parent, string name, float x, float y, float width, float height,
+            string text, int size, Color color, TextAnchor anchor = TextAnchor.MiddleCenter, int minimum = 0)
         {
-            if (text == null) return;
-            var outline = text.gameObject.AddComponent<Outline>();
-            outline.effectColor = OutlineInk;
-            outline.effectDistance = new Vector2(1.6f, -1.6f);
-        }
-
-        static void Bind(string prefabPath)
-        {
-            var contents = PrefabUtility.LoadPrefabContents(prefabPath);
-            if (contents == null) return;
-            try
+            var label = builder.TextNode(parent, name, x, y, width, height, text, size, color, anchor);
+            label.supportRichText = false;
+            if (minimum > 0)
             {
-                var view = contents.GetComponent<RankView>();
-                if (view == null) view = contents.AddComponent<RankView>();
-
-                var so = new SerializedObject(view);
-                Set(so, "backButton", Find(contents, "Back")?.GetComponent<Button>());
-                Set(so, "noteText", Find(contents, "Note")?.GetComponent<Text>());
-
-                var labels = new List<Text>();
-                var values = new List<Text>();
-                var details = new List<Text>();
-                for (var i = 0; i < 3; i++)
-                {
-                    var path = "Rank " + i;
-                    labels.Add(Find(contents, path + "/Label")?.GetComponent<Text>());
-                    values.Add(Find(contents, path + "/Value")?.GetComponent<Text>());
-                    details.Add(Find(contents, path + "/Detail")?.GetComponent<Text>());
-                }
-                SetArray(so, "rowLabels", labels);
-                SetArray(so, "rowValues", values);
-                SetArray(so, "rowDetails", details);
-                so.ApplyModifiedPropertiesWithoutUndo();
-
-                PrefabUtility.SaveAsPrefabAsset(contents, prefabPath);
-                AssetDatabase.SaveAssets();
-                Debug.Log("[Rank] 已生成并绑定 " + prefabPath);
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = minimum;
+                label.resizeTextMaxSize = size;
             }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(contents);
-            }
+            return label;
         }
 
-        static Transform Find(GameObject root, string path) => root.transform.Find(path);
-
-        static void Set(SerializedObject so, string field, Object value)
+        static Image Art(UiPrefabBuilder builder, string parent, string name, float x, float y, float width, float height, string key)
         {
-            var property = so.FindProperty(field);
-            if (property == null || value == null) return;
-            property.objectReferenceValue = value;
+            var image = builder.ImageNode(parent, name, x, y, width, height, Color.white);
+            image.sprite = Skin(key);
+            image.type = image.sprite.border.sqrMagnitude > 0 ? Image.Type.Sliced : Image.Type.Simple;
+            return image;
         }
 
-        static void SetArray<T>(SerializedObject so, string field, List<T> values) where T : Object
-        {
-            var property = so.FindProperty(field);
-            if (property == null) return;
-            property.arraySize = values.Count;
-            for (var i = 0; i < values.Count; i++) property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
-        }
+        static Sprite Skin(string key) => AssetDatabase.LoadAssetAtPath<Sprite>(SkinFolder + key + ".png")
+            ?? throw new InvalidOperationException("缺少排行榜图素 " + key);
+
+        static void Set(SerializedObject binding, string field, UnityEngine.Object value) => binding.FindProperty(field).objectReferenceValue = value;
     }
 }

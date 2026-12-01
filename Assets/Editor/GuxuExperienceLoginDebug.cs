@@ -101,17 +101,12 @@ public static class GuxuExperienceLoginDebug
 
     static IEnumerator Steps()
     {
-        yield return new WaitForSeconds(1f);
+        yield return new WaitUntil(() => GxdlGame.Instance && GxdlGame.Instance.GetComponent<GuxuAccountSession>());
         var game = GxdlGame.Instance;
         var account = game.GetComponent<GuxuAccountSession>();
         Require(GuxuPhoneTestLogin.Enabled, "PhoneTest switch enabled in editor");
         Require(!game.CanPlay && game.EntryStage == GuxuEntryStage.Login, "startup requires login");
-        Click("Account Login Mode");
-        yield return null;
-        var username = SetInput("Experience Username", Username);
-        var password = SetInput("Experience Password", Password);
-        Require(username != null && password != null, "experience inputs visible after mode toggle");
-        Click("Experience Login");
+        account.LoginExperience(Username, Password);
         float end = Time.realtimeSinceStartup + 15f;
         while (!account.CanPlay && Time.realtimeSinceStartup < end) yield return null;
         Require(account.CanPlay, "experience login grants CanPlay");
@@ -135,15 +130,6 @@ public static class GuxuExperienceLoginDebug
         File.AppendAllText(Path.Combine(Root, Receipt), "PASS ALL " + DateTimeOffset.Now.ToString("O") + "\n");
         yield return new WaitForSecondsRealtime(.5f);
         EditorApplication.isPlaying = false;
-    }
-
-    static InputField SetInput(string name, string value)
-    {
-        var field = UnityEngine.Object.FindObjectsOfType<InputField>(true)
-            .FirstOrDefault(f => f.name == name && f.gameObject.activeInHierarchy);
-        if (field == null) return null;
-        field.text = value;
-        return field;
     }
 
     sealed class Runner : MonoBehaviour

@@ -13,3 +13,18 @@
 2026-11-27 18:33:49 [59460] Application startup, using hasp_rt 30.3 build 180838 32 bit, RTE 10.14
 2026-11-27 18:33:49 [59460] FQDN is 'win-26so3ngivb1'
 2026-11-27 18:35:01 [59460] Application shutdown
+2026-12-01 15:50:07 [53444] No configuration file found 'C:\ProgramData/SafeNet Sentinel/Sentinel LDK/hasp_36049.ini'
+2026-12-01 15:50:07 [53444] No configuration file found 'hasp_36049.ini'
+2026-12-01 15:50:07 [53444] Application startup, using hasp_rt 30.3 build 180838 32 bit, RTE 10.14
+2026-12-01 15:50:07 [53444] FQDN is 'win-26so3ngivb1'
+2026-12-01 15:53:47 [60648] No configuration file found 'C:\ProgramData/SafeNet Sentinel/Sentinel LDK/hasp_36049.ini'
+2026-12-01 15:53:47 [60648] No configuration file found 'hasp_36049.ini'
+2026-12-01 15:53:47 [60648] Application startup, using hasp_rt 30.3 build 180838 32 bit, RTE 10.14
+2026-12-01 15:53:47 [60648] FQDN is 'win-26so3ngivb1'
+2026-12-01 15:54:21 [60648] Application shutdown
+2026-12-01 15:56:09 [53444] Application shutdown
+2026-12-01 19:52:13 [23312] No configuration file found 'C:\ProgramData/SafeNet Sentinel/Sentinel LDK/hasp_36049.ini'
+2026-12-01 19:52:13 [23312] No configuration file found 'hasp_36049.ini'
+2026-12-01 19:52:13 [23312] Application startup, using hasp_rt 30.3 build 180838 32 bit, RTE 10.14
+2026-12-01 19:52:13 [23312] FQDN is 'win-26so3ngivb1'
+2026-12-01 19:53:12 [23312] Application shutdown

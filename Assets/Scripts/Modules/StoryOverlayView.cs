@@ -8,10 +8,8 @@ namespace Gxdl.Modules
     /// prefab 由 Gxdl/UI/生成/开场动画界面 生成，
     /// 7 个镜头共用同一套节点，图片内容由控制器逐张填入。
     /// </summary>
-    public partial class StoryOverlayView : UiModule
+    public sealed class StoryOverlayView : MonoBehaviour
     {
-        public override string ModuleId => "StoryOverlayView";
-
         [Header("图片槽")]
         [SerializeField] RawImage outgoingArt;
         [SerializeField] RawImage incomingArt;
@@ -22,6 +20,10 @@ namespace Gxdl.Modules
         [SerializeField] GuxuSoftVfx lightBloom;
         [SerializeField] GuxuSoftVfx[] foregroundMist;
         [SerializeField] GuxuSoftVfx[] lightDust;
+        [SerializeField] Image cloudVeil;
+        [SerializeField] Image gateTrace;
+        [SerializeField] Image sealHaze;
+        [SerializeField] Image[] fragments;
 
         [Header("遮罩与文本")]
         [SerializeField] CanvasGroup overlayFade;
@@ -51,6 +53,14 @@ namespace Gxdl.Modules
         public GuxuSoftVfx[] Mist => foregroundMist;
 
         public GuxuSoftVfx[] Dust => lightDust;
+
+        public Image CloudVeil => cloudVeil;
+
+        public Image GateTrace => gateTrace;
+
+        public Image SealHaze => sealHaze;
+
+        public Image[] Fragments => fragments;
 
         public CanvasGroup Fade => overlayFade;
 
@@ -83,11 +93,12 @@ namespace Gxdl.Modules
             if (headerText != null) headerText.text = value ?? string.Empty;
         }
 
-        /// <summary>进度条宽度按 0..1 映射到 674 像素基准。</summary>
+        /// <summary>进度条宽度按 0..1 映射到安全区轨道宽度。</summary>
         public void SetProgress(float normalized)
         {
             if (progressBar == null) return;
-            progressBar.sizeDelta = new Vector2(674f * Mathf.Clamp01(normalized), progressBar.sizeDelta.y);
+            var track = (RectTransform)progressBar.parent;
+            progressBar.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, track.rect.width * Mathf.Clamp01(normalized));
         }
 
         public void SetTitleVisible(bool visible)

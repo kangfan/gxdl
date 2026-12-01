@@ -1,5 +1,6 @@
 const { DatabaseSync } = require('node:sqlite');
 const { createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } = require('node:crypto');
+const derivePassword = require('node:util').promisify(require('node:crypto').scrypt);
 
 class AuthError extends Error {
   constructor(status, code, message, retryAfterSeconds = 0) {
@@ -11,6 +12,10 @@ function phoneNumber(value) {
   const phone = value.trim().replace(/^\+86/, '');
   if (!/^1[3-9][0-9]{9}$/.test(phone)) throw new AuthError(400, 'INVALID_PHONE', '请输入正确的11位手机号码');
   return phone;
+}
+function passwordUsername(value) {
+  const name = typeof value === 'string' ? value.trim() : '';
+  return /^[A-Za-z0-9._@+\-]{3,64}$/.test(name) ? name.toLowerCase() : null;
 }
 
 class Accounts {
@@ -25,10 +30,36 @@ class Accounts {
         expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, delivered INTEGER NOT NULL DEFAULT 0);
       CREATE INDEX IF NOT EXISTS challenge_phone ON challenges(phone_hash);
       CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires_at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS password_credentials (username_hash TEXT PRIMARY KEY, salt TEXT NOT NULL, verifier TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS challenges_expiry ON challenges(expires_at);
       CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
       CREATE INDEX IF NOT EXISTS limits_expiry ON limits(expires_at);`);
+  }
+  async createPasswordAccount(username, password) {
+    const name = passwordUsername(username);
+    if (!name || typeof password !== 'string' || password.length < 12 || password.length > 128)
+      throw new AuthError(400, 'INVALID_CREDENTIALS', '账号需为3至64位字母、数字或 ._@+-，密码需为12至128位');
+    const identity = this.hash('password', name), salt = randomBytes(16);
+    const verifier = await derivePassword(password, salt, 64);
+    const result = this.db.prepare('INSERT INTO password_credentials VALUES(?,?,?) ON CONFLICT(username_hash) DO NOTHING')
+      .run(identity, salt.toString('hex'), verifier.toString('hex'));
+    if (!result.changes) throw new AuthError(409, 'ACCOUNT_EXISTS', '该账号已存在');
+  }
+  async loginPassword({ username, password }, ip) {
+    const name = passwordUsername(username);
+    const reject = () => new AuthError(401, 'PASSWORD_REJECTED', '账号或密码不正确');
+    this.transaction(() => {
+      this.limit('password-login:all', 240, 60);
+      this.limit('password-login:ip:' + ip, 30, 900);
+    });
+    if (!name || typeof password !== 'string' || !password || password.length > 128) throw reject();
+    const identity = this.hash('password', name);
+    this.transaction(() => this.limit('password-login:account:' + identity, 10, 900));
+    const row = this.db.prepare('SELECT salt,verifier FROM password_credentials WHERE username_hash=?').get(identity);
+    const verifier = await derivePassword(password, row ? Buffer.from(row.salt, 'hex') : Buffer.alloc(16), 64);
+    if (!row || !timingSafeEqual(verifier, Buffer.from(row.verifier, 'hex'))) throw reject();
+    return this.externalLogin('password', name);
   }
   hash(kind, value) { return createHmac('sha256', this.secret).update(kind + ':' + value).digest('hex'); }
   transaction(action) {
