@@ -751,3 +751,16 @@ WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快�
 - 2026-11-30 10:39:23（上海）完成本轮 40 项技术断言：21 音频可解码非静音、真实射线 PointerClick/Submit、禁用与 CanvasGroup、重开绑定、购买成功优先级、页签短变体、主页刷新静音和播放停用清理。最终编译 0 错误/0 警告、Console 错误 0。
 - 原 Rules、存档、故事偏好和 GameView 恢复；原存档字节一致，编辑器 GxdlMain/Edit/clean。证据 Reference/UIAudio20261130/DELIVERY.md、technical.txt、restored.txt。首次 QA 过早于健康提示被拒绝，不计通过；修正等待就绪后完整重跑。
 - 未进行主观试听、打包、安装包运行或真机验证；正式认证、玩法与存档结构未变。
+
+## BATTLE-PREP-REDESIGN-20261130-r02：最新节点战前准备重设计
+
+- 用户拉取最新节点后重新授权读取 BattlePrepView，参考主界面重设计实现。状态 implementing；设计/体验 /root/battle_prep_redesign，开发其下 implementation，美术待实际派发；build not-requested。
+- 新基线已核：2×2技能卡、金匾/玉璧/战力带、标题右侧自动开关、短释放文案与两行属性；不恢复已移除的Wave/Assessment节点。上一r01已撤回，不作新基线。
+- 当前partial Model全量Apply清空其余数据缺陷仍存在，本轮修复与真实运行复验；保留UI音效和现有游戏规则。
+- 以主界面通透山水、青玉古铜暖金重设计，指定双附件概念→透明图集→切片接入→运行对照。缓存ResourceCache/BattlePrepRedesign20261130-r02，验收Reference/BattlePrepRedesign20261130-r02/DESIGN-AND-ACCEPTANCE.md；目前无本轮通过结论。
+- 概念阶段：指定Gala双参考产concept-r01.png（720×1280），设计师实际审图通过，浅玉云山/轻金线/紧凑2×2/详情/三属性/金主青次。详本轮CONCEPT-REVIEW.md；图集与运行验收待完成，概念示意次数/数值不进入业务规则。
+- 美术静态阶段：概念、独立无UI背景、14透明UI元素深浅底及4复用技能重裁图已实际审图通过，允许开发导入。原图集低alpha雾已清理，详ART-REVIEW.md；此阶段仍不是运行验收。
+- 最终交付：新背景+14透明控件+4原图集重裁技能图接入，当前Prefab GUID保持；完整模型刷新修复，UI音效/短文案/两行属性保持，6槽按真实数量排列。9旧图meta导入错误同时修复且GUID保留。
+- 技术363项PASS，680奖励组合max6；设计师独立22条命令（20射线点击/1拒点/1检查），主线6奖励、技能与方式交错、真实锻造战力13548→13658重入同步、秘境次数耗尽、塔复打无奖、真实主线20开战与退出通过。375宽/标准竖屏/长屏/平板已实看。
+- 独立体验发现禁用方形灰遮片与浅天空标题对比问题，开发定向尾修后两尺寸复验并设计师实看通过，未扩展重跑无关范围。最终预览final-runtime.png，最终19:31会话恢复true/true，GxdlMain/Edit/clean/Console错误0。
+- 状态 delivered（限定编辑器）。证据Reference/BattlePrepRedesign20261130-r02/DELIVERY.md、EXPERIENCE-FINAL.md和TECHNICAL-DELIVERY.md；原档/Prefs/账号/GameView恢复，无打包、安装包、真机或主观试听结论。

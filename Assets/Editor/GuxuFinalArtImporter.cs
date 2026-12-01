@@ -40,6 +40,20 @@ public sealed class GuxuFinalArtImporter:AssetPostprocessor {
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/ui23-"))t.maxTextureSize=assetPath.EndsWith("ui23-panel-modal.png")?512:256;
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/chapter-"))t.maxTextureSize=assetPath.EndsWith("chapter-map-segment.png")?1024:512;
   string name=Path.GetFileNameWithoutExtension(assetPath);
+  // BattlePrep r02：独立背景保留原生尺寸，控件按批准图集九宫格导入。
+  if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/BattlePrepR02/")){
+   t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=name=="battle-prep-r02-bg"?2048:1024;t.spriteBorder=Vector4.zero;
+   if(name=="battle-prep-r02-panel")t.spriteBorder=new Vector4(42,42,42,62);
+   if(name=="battle-prep-r02-title")t.spriteBorder=new Vector4(70,20,70,20);
+   if(name=="battle-prep-r02-section")t.spriteBorder=new Vector4(70,15,70,15);
+   if(name=="battle-prep-r02-stat")t.spriteBorder=new Vector4(16,16,16,16);
+   if(name=="battle-prep-r02-card")t.spriteBorder=new Vector4(32,32,32,32);
+   if(name=="battle-prep-r02-card-active")t.spriteBorder=new Vector4(32,32,56,44);
+   if(name=="battle-prep-r02-detail")t.spriteBorder=new Vector4(26,26,26,26);
+   if(name=="battle-prep-r02-power")t.spriteBorder=new Vector4(74,18,74,18);
+   if(name=="battle-prep-r02-btn-jade")t.spriteBorder=new Vector4(52,28,52,28);
+   if(name=="battle-prep-r02-btn-gold")t.spriteBorder=new Vector4(56,30,56,30);
+  }
   if(assetPath.StartsWith("Assets/Resources/Game/Guxu/Expansion/UI/ChapterMapRedesign/")){
    t.textureType=TextureImporterType.Sprite;t.spriteImportMode=SpriteImportMode.Single;t.spritePixelsPerUnit=100;t.maxTextureSize=512;
    if(name=="chapter-btn-jade")t.spriteBorder=new Vector4(43,20,43,20);

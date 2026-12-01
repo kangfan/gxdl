@@ -108,10 +108,10 @@ public partial class GxdlGame {
  bool DrawBattlePreparationPrefab(GuxuStage stage){  CloseModal();
   var page=OpenScreen<Gxdl.Modules.BattlePrepView>(Gxdl.Modules.UiScreens.BattlePrep,true);
   if(page==null)return false;
-  // 选技能只重刷技能区，不重建整页，避免图标闪烁。
+  // Apply 是完整快照；切换技能后保持敌情、奖励、释放方式及挑战状态。
   page.BindSkillCallbacks(skill=>{
-   Rules.Save.activeSkill=skill;Rules.Store();page.SetSkill(skill);
-   page.Apply(new Gxdl.Modules.BattlePrepView.Model{SelectedSkill=skill,SkillDetail=GameRules.SkillDetails[skill]});
+   Rules.Save.activeSkill=skill;Rules.Store();
+   page.Apply(BattlePrepModel(stage));
   });
   if(page.Close){page.Close.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.Close, ()=>CloseBattlePrep(stage));}
   if(page.Growth){page.Growth.onClick.RemoveAllListeners();GuxuUiAudio.AddButtonListener(page.Growth, ()=>{CloseScreen();ShowGrowthHub();});}

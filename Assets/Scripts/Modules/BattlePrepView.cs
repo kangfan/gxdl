@@ -156,10 +156,10 @@ namespace Gxdl.Modules
                 {
                     if (skillNameTexts[i] != null)
                     {
-                        // 选中=金框羊皮心配深棕（R7 加深提对比），未选中=青玉底配米白。
+                        // 浅玉卡保持深色文字，选中态由暖金卡底与角标共同标记。
                         skillNameTexts[i].color = i == selected
-                            ? new Color(0.21f, 0.11f, 0.03f)
-                            : new Color(0.94f, 0.94f, 0.87f);
+                            ? new Color(0.25f, 0.15f, 0.06f)
+                            : new Color(0.12f, 0.23f, 0.23f);
                     }
                 }
             }
@@ -170,7 +170,7 @@ namespace Gxdl.Modules
                 if (skillIcons[i] != null)
                 {
                     // 接入真实技能立绘后不再叠青色 tint，未选中略压暗即可。
-                    skillIcons[i].color = i == selected ? Color.white : new Color(0.78f, 0.78f, 0.78f);
+                    skillIcons[i].color = Color.white;
                 }
             }
         }
@@ -205,6 +205,7 @@ namespace Gxdl.Modules
                 if (rewardSlots[i] != null) rewardSlots[i].SetActive(show);
                 if (!show) continue;
 
+                LayoutReward(i, count);
                 var cell = rewards[i];
                 if (rewardIcons != null && i < rewardIcons.Length && rewardIcons[i] != null)
                 {
@@ -216,6 +217,21 @@ namespace Gxdl.Modules
             }
         }
 
+        void LayoutReward(int index, int count)
+        {
+            var slot = (RectTransform)rewardSlots[index].transform;
+            var icon = rewardIcons[index].rectTransform;
+            var label = rewardLabels[index].rectTransform;
+            bool compact = count > 3;
+            float width = compact ? 208f : 624f / count;
+            slot.anchoredPosition = new Vector2((compact ? index % 3 : index) * width, -(52f + (compact ? index / 3 * 66f : 0f)));
+            slot.sizeDelta = new Vector2(width, compact ? 66f : 134f);
+            icon.anchoredPosition = compact ? new Vector2(2, -4) : new Vector2((width - 80f) / 2f, -2f);
+            icon.sizeDelta = compact ? new Vector2(54, 54) : new Vector2(80, 80);
+            label.anchoredPosition = compact ? new Vector2(62, 0) : new Vector2(4, -84);
+            label.sizeDelta = compact ? new Vector2(width - 66, 66) : new Vector2(width - 8, 44);
+            rewardLabels[index].alignment = compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
+        }
         static Sprite IconFor(int kind, int gemIndex)
         {
             return kind < 0 ? GuxuItemIcons.Gem(gemIndex + 1) : GuxuUiArt.BattlePrepReward(kind);
@@ -268,3 +284,4 @@ namespace Gxdl.Modules
         }
     }
 }
+
