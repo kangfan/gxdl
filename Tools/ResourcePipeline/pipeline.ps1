@@ -1,5 +1,5 @@
 #requires -Version 7.0
-param([Parameter(Mandatory)][string]$Manifest, [switch]$Import)
+param([Parameter(Mandatory)][string]$Manifest, [switch]$Import, [switch]$AllowGalaAtlas)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Add-Type -AssemblyName System.Drawing
@@ -29,9 +29,25 @@ $null = Resolve-Below $cacheRoot ([IO.Path]::GetRelativePath($cacheRoot, $manife
 $batch = [IO.Path]::GetDirectoryName($manifestPath)
 $config = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json -AsHashtable
 if ($config.schemaVersion -ne 1 -or -not $config.entries) { throw 'Invalid pipeline manifest.' }
+$fitGalaSlices = $false
 if ($config.generator['kind'] -eq 'user-provided-video') {
     $videoSource = Resolve-Below (Join-Path $batch 'raw') $config.generator.source
     if (-not (Test-Path -LiteralPath $videoSource -PathType Leaf) -or (Hash $videoSource) -ne $config.generator.sourceSha256) { throw 'User video source hash mismatch.' }
+} elseif ($AllowGalaAtlas -and $config.generator.url -ceq 'http://gala-studio.wckj.com/#/online') {
+    $generator = $config.generator
+    if ($generator['kind'] -ne 'gala-atlas' -or [string]::IsNullOrWhiteSpace($generator['modelObserved']) -or $generator['sourceSha256'] -notmatch '^[a-f0-9]{64}$') {
+        throw 'Gala atlas requires the observed model and original atlas SHA256.'
+    }
+    $galaSource = Resolve-Below (Join-Path $batch 'raw') $generator['source']
+    if (-not (Test-Path -LiteralPath $galaSource -PathType Leaf) -or (Hash $galaSource) -ne $generator['sourceSha256']) {
+        throw 'Gala atlas source hash mismatch.'
+    }
+    foreach ($entry in $config.entries) {
+        if ($entry['source'] -ne $generator['source'] -or $entry['solidColor'] -or $entry['alpha'] -ne 'transparent') {
+            throw 'Gala atlas entries must be transparent slices of the verified original.'
+        }
+    }
+    $fitGalaSlices = $true
 } elseif ($config.generator.url -ne 'https://platform.openai.com/playground/images') { throw 'Invalid pipeline generator.' }
 $reportPath = Join-Path $batch 'pipeline-report.json'
 $report = @{ status='processing'; checkedAt=[DateTimeOffset]::Now.ToString('o'); manifest=$manifestPath; entries=@() }
@@ -56,7 +72,7 @@ try {
     foreach ($job in $jobs) {
         $entry = $job.entry
         $null = New-Item -ItemType Directory -Path ([IO.Path]::GetDirectoryName($job.output)) -Force
-        [GuxuRaster]::Process($job.source, $job.output, [int[]]$entry.sourceSize, [int[]]$entry.crop, [int[]]$entry.size, $entry.alpha, $entry['solidColor'], [int]$entry['inset'], [int]$entry['alphaCutoff'], [int]$entry['alphaRemapFloor'])
+        [GuxuRaster]::Process($job.source, $job.output, [int[]]$entry.sourceSize, [int[]]$entry.crop, [int[]]$entry.size, $entry.alpha, $entry['solidColor'], [int]$entry['inset'], [int]$entry['alphaCutoff'], [int]$entry['alphaRemapFloor'], $fitGalaSlices)
         $report.entries += @{key=$entry.key;source=$job.source;sourceSha256=$(if($job.source){Hash $job.source}else{''});processed=$job.output;sha256=(Hash $job.output);target=$job.target;size=$entry.size;alpha=$entry.alpha;alphaRemapFloor=[int]$entry['alphaRemapFloor'];status='prepared'}
     }
     if ($Import) {

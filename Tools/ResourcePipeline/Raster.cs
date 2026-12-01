@@ -5,7 +5,7 @@ using System.Drawing.Imaging;
 using System.IO;
 
 public static class GuxuRaster {
-    public static void Process(string source, string output, int[] expected, int[] crop, int[] size, string alpha, string solid, int inset, int alphaCutoff = 0, int alphaRemapFloor = 0) {
+    public static void Process(string source, string output, int[] expected, int[] crop, int[] size, string alpha, string solid, int inset, int alphaCutoff = 0, int alphaRemapFloor = 0, bool fitInside = false) {
         if (size.Length != 2 || size[0] < 1 || size[1] < 1 || size[0] > 8192 || size[1] > 8192)
             throw new InvalidDataException("Output size must be 1..8192 pixels.");
         if (alpha != "preserve" && alpha != "opaque" && alpha != "transparent")
@@ -27,14 +27,23 @@ public static class GuxuRaster {
                             crop.Length == 4 ? new Rectangle(crop[0], crop[1], crop[2], crop[3]) : throw new InvalidDataException("Crop needs x,y,width,height.");
                         if (rect.X < 0 || rect.Y < 0 || rect.Width < 1 || rect.Height < 1 || rect.Right > input.Width || rect.Bottom > input.Height)
                             throw new InvalidDataException("Crop outside source.");
-                        if ((long)rect.Width * (size[1]-2*inset) != (long)rect.Height * (size[0]-2*inset))
-                            throw new InvalidDataException("Resize would distort aspect ratio; specify an explicit crop.");
+                        int availableWidth = size[0] - 2 * inset;
+                        int availableHeight = size[1] - 2 * inset;
+                        int drawWidth = availableWidth;
+                        int drawHeight = availableHeight;
+                        if ((long)rect.Width * availableHeight != (long)rect.Height * availableWidth) {
+                            if (!fitInside) throw new InvalidDataException("Resize would distort aspect ratio; specify an explicit crop.");
+                            double scale = Math.Min((double)availableWidth / rect.Width, (double)availableHeight / rect.Height);
+                            drawWidth = Math.Max(1, (int)Math.Round(rect.Width * scale));
+                            drawHeight = Math.Max(1, (int)Math.Round(rect.Height * scale));
+                        }
                         passthrough = alphaRemapFloor == 0 && alphaCutoff == 0 && inset == 0 && crop.Length == 0 && input.Width == size[0] && input.Height == size[1] && input.RawFormat.Guid == ImageFormat.Png.Guid;
                         graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
                         graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
                         using (var attributes = new ImageAttributes()) {
                             attributes.SetWrapMode(WrapMode.TileFlipXY);
-                            var destination = new Rectangle(inset, inset, size[0]-2*inset, size[1]-2*inset);
+                            var destination = new Rectangle(inset + (availableWidth - drawWidth) / 2,
+                                inset + (availableHeight - drawHeight) / 2, drawWidth, drawHeight);
                             if (alphaRemapFloor == 0) graphics.DrawImage(input, destination, rect.X, rect.Y, rect.Width, rect.Height, GraphicsUnit.Pixel, attributes);
                             else using (var cleaned = input.Clone(rect, PixelFormat.Format32bppArgb)) {
                                 // Remove the approved faint matte before interpolation, retaining smooth solid edges.

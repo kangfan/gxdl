@@ -827,6 +827,8 @@ WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快�
 - 已取得当前灵玉秘境首领战、750×1334、首波满血与护盾的无脚云实机参考；从挑战进入并退出，隔离状态已恢复。基础截图与双参考 SHA256 见 `Reference/DungeonCombatRedesign20261201-r01/BASELINE-REFERENCES.md`。
 - Gala 双附件概念稿已实审通过，顶底青玉卡、金/青生命、蓝盾、单警戒槽与中央留白为接入依据；设计要求满值与条形一致、最长状态有余量。实审见 `Reference/DungeonCombatRedesign20261201-r01/CONCEPT-REVIEW.md`。配套透明图集和正式运行待验证。
 - 阶段状态 blocked（正式美术）。切换至指定 Playground 时浏览器工具因无法核验 Windows 当前地址强制停止本轮，正式图集尚未上传或生成。隔离临时纹理版本 407 项功能断言通过，覆盖实战血盾/切波/首领警戒、四副本及主线塔回归；夹具已恢复。主工程未接入，最终视觉与独立实玩待恢复正式素材后完成。详 `Reference/DungeonCombatRedesign20261201-r01/HANDOFF.md`。
+- 用户指定本批改用 Gala Studio API，无需浏览器。配套效果与原透明图集均通过实际模型 `gpt-image-2.6-sunburst-auto`，各为原生 1K 720×1280，附三张真上传参考。10 件清雾切片与明暗底通过素材审查。首轮正式技术 140 项通过。用户随后要求运行文字颜色、背景大小和位置严格跟正式效果图一致，特别要求加速文本不越出可见底板。本轮进入视觉对图与复验，实际像素标准 `Reference/DungeonCombatRedesign20261201-r01/VISUAL-MATCH-720.md`，主工程仍待最终接入。
+- 最终 delivered。按 API 效果的 720 坐标严格对齐字色和有效可见底框，119 项最新隔离技术、230 项字框、58 项独立实点及 11 项原生可见边界通过，四种尺寸均验证。主工程十切片与运行绑定导入、Prefab GUID 保持、编译零错误，恢复原 Play/Login、9存档与5偏好。两件原生720×1280配套图、旧新对比、同尺寸效果与实机叠加见 `Reference/DungeonCombatRedesign20261201-r01/DELIVERY.md`。
 
 ## TOWER-REDESIGN-20261201-r01：通天古塔界面重设计
 
