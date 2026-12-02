@@ -867,3 +867,30 @@ WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快�
 - 用通透云山中的单座古塔和一套可滚动的石印动线承接主页风格，顶部固定真实进度和当前目标，底部聚合所选层的实际守关者、奖励、解锁原因和挑战。浏览选中不会改变当前目标。真实 100 层、十层一段、首领配置、首通和重访沿用现有规则。
 - Gala API 已取得同批原生 720×1280 效果、透明图集和独立无字背景。16 件图集切片已清雾、验透明并与背景一同接入。新专项 150 项与独立 47 个实际步骤通过，测到第 100 层、真实首通、重访无奖和奖励计数刷新。主工程确认编译/运行加载、17 张贴图引用和原 prefab GUID，9 份存档以及 5 个相关偏好前后一致。详 `Reference/TowerRedesign20261202-r01/DELIVERY.md`。
 - 用户追加移除「调整养成」并居中挑战按钮。正式与备用古塔页已同步，标准和窄屏、实际点击进入战前与返回、锁定拦截共 18 项通过。主工程已接入并编译通过。详 `Reference/TowerRedesign20261202-r01/followup-centered-challenge/RESULT.md`。
+
+## EXPERIENCE-LOGIN-20261202：三档体验账号密码登录
+
+- 状态 technical-verified；开发代理 `/root/experience_login`。普通 Unity Play 与专用测试包的统一账号密码入口支持 gxdl_new / gxdl_mid / gxdl_high，三账号复用测试豁免跳过 SDK 实名与防沉迷，保留原存档与首次种子规则；普通正式账号及普通正式构建认证不变。
+- 实际 UI 三档登录、错误密码、普通账号路径、Loading/开场/Home、独立存档、重登持久化及 PhoneTest 模式均通过。Unity 编译和普通 Android/PhoneTest C# 分支编译通过；正式程序集排除测试密码。原数据和编辑器 Play/Login 状态恢复。
+- 证据 `Reference/ExperienceLogin20261202/DELIVERY.md`。未打包、真机、生产认证或社交 HTTP 联调。
+
+### EXPERIENCE-LOGIN-20261202 追加：登录校验与错误反馈
+
+- 用户要求错密码提示并参考常见游戏验证体验。分别提示空账号、空密码和格式问题，错误凭据统一“账号或密码不正确，请重新输入”；服务错误保持独立分类。失败/勾协议保留账号与掩码密码，切登录方式/成功/退出清密码，聚焦重试，忙时禁用输入提交并守卫重复请求。
+- 实际 UI 与三档回归 69 项 PASS，Unity 和两 Android C# 编译分支通过。真实错误截图已目视确认可读，原存档/Prefs/Play Login 状态恢复。独立证据 `Reference/ExperienceLogin20261202/validation-feedback/DELIVERY.md`。未打包/真机，生产认证后台未配置。
+
+## LOCAL-RENAME-20261202：昵称本地存储
+
+- 状态 technical-verified；开发 `/root/experience_login`。玩家改名移除服务器依赖，复用当前账号 SaveData.nickname 与 Store；规范化/校验后落盘，失败回滚旧名，成功即时刷新主界面，社交快照不再覆盖本地名。联网昵称与本地显示明确区分，其他好友聊天网络逻辑保留。
+- 实际按钮及规则边界共 64 项 PASS，覆盖 0 改名请求、取消重入、跨页刷新、磁盘写锁失败与重试、三账号隔离、重登和完整 Play 重启后持久化。Unity 与两 Android C# 分支编译通过，稳定弹窗截图已目视确认，原数据及初始 Play/Login 状态恢复。
+- 证据 `Reference/LocalRename20261202/DELIVERY.md`。未打包、安装包或真机验证；本地昵称仅当前设备对应账号使用，不同步给其他玩家。
+
+## HOME-DUNGEON-ENTRY-VISIBILITY-20261202：主界面资源秘境入口
+
+- 状态 delivered（Unity 编辑器）。旧逻辑在通关主线第 5 关前隐藏正式和备用主界面的资源秘境入口。现移除主页可见性门控，先开放总览查看真实条件，四类秘境及挑战仍遵既有解锁条件。
+- 隔离旧版复现 5 项，修复后真实点击 16 项通过，覆盖新档四门锁定、恰好通关第 5 关进入淬兵详情、返回与备用主页。主工程零错误零警告，原预制体及秘境规则保持，存档、偏好和编辑器 Play/Login 状态恢复。详 `Reference/HomeDungeonEntryVisibility20261202-r01/TECHNICAL-RESULT.md`。
+
+## MAINLINE-BATTLE-HUD-20261202：主线挑战共用新版战斗 HUD
+
+- 状态 delivered（Unity 编辑器）。资源秘境和主线挑战共用现有新版战斗 HUD，保留地区、角色和实际战斗数据，通天古塔仍使用独立战斗界面。
+- 主线第 7 关双波与第 200 关首领预警、倍速、技能、退出及秘境和古塔回归，共 54 项隔离检查通过。主工程零错误零警告，预制体 GUID、存档、偏好和原登录状态核验一致。证据 `Reference/MainlineBattleHud20261202-r01/isolated-final/result.json`。

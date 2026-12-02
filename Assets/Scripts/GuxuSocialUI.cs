@@ -19,10 +19,7 @@ public partial class GxdlGame {
   input.contentType=InputField.ContentType.Standard;input.keyboardType=TouchScreenKeyboardType.Default;input.characterLimit=limit;
   input.textComponent.supportRichText=false;return input;
  }
- void ApplyServerNickname(JObject profile){
-  string name=(string)profile?["nickname"];
-  if(Rules==null)return;
-  if(Rules.Save.nickname!=(name??"")){Rules.Save.nickname=name??"";Rules.Store();}
+ void RefreshPlayerNickname(){
   if(activeModule is Gxdl.Modules.HomeView home&&home.IdentityText)home.IdentityText.text=PlayerNickname;
   else if(view){var identity=view.Find("Player HUD/Player Identity");if(identity&&identity.GetComponent<Text>())identity.GetComponent<Text>().text="等级"+Rules.Save.level+"  "+PlayerNickname;}
  }
@@ -35,7 +32,7 @@ public partial class GxdlGame {
   return connected;
  }
  void ShowRename(){
-  if(!CanPlay||busy||socialBusy)return;
+  if(!CanPlay||busy)return;
   var p=OpenModal("修改昵称",464);
   var paper=p.Find("Modal Paper").GetComponent<Image>();
   paper.sprite=GuxuUiArt.Optional("Rename/rename-panel");
@@ -55,21 +52,15 @@ public partial class GxdlGame {
   Txt("请输入新名称",p,65,118,550,42,26,ink,TextAnchor.MiddleLeft).name="Rename Prompt";
   var input=SocialInput(p,63,167,554,"2至12个汉字、字母或数字",12,false);
   input.text=PlayerNickname;
-  var status=Txt("",p,65,251,550,58,23,new Color(.49f,.21f,.14f),TextAnchor.MiddleLeft);
+  const string localHint="仅保存在当前账号的本机存档";
+  var status=Txt(localHint,p,65,251,550,58,23,new Color(.49f,.21f,.14f),TextAnchor.MiddleLeft);
   status.name="Rename Status";
-  input.onValueChanged.AddListener(_=>{if(!socialBusy)status.text="";});
-  var save=SealButton("保存昵称",p,163,325,354,80,async()=>{
-   if(socialBusy)return;
-   var nickname=input.text;
-   if(string.IsNullOrWhiteSpace(nickname)){status.text="请输入新名称";return;}
-   status.text="正在保存……";
-   var connected=await ConnectSocial();if(!connected.HasValue)return;
-   if(!connected.Value){status.text="连接账号服务后可重试，昵称未修改。";return;}
-   var reply=await SocialRequest("rename",new{nickname},status,true);if(reply==null)return;
-   ApplyServerNickname(reply["profile"] as JObject);CloseModal();Notify("昵称已更新。");
+  input.onValueChanged.AddListener(_=>status.text=localHint);
+  var save=SealButton("保存昵称",p,163,325,354,80,()=>{
+   if(!Rules.Rename(input.text,out string message)){status.text=message;return;}
+   RefreshPlayerNickname();CloseModal();Notify(message);
   },true);
   CenterRenameButtonLabel(save);
-  StartCoroutine(RenameControlState(p,input,save));
  }
  static void CenterRenameButtonLabel(Button button){
   var label=button.GetComponentInChildren<Text>();
@@ -77,12 +68,6 @@ public partial class GxdlGame {
   rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;
   rect.offsetMin=rect.offsetMax=Vector2.zero;
   label.alignment=TextAnchor.MiddleCenter;
- }
- IEnumerator RenameControlState(RectTransform panel,InputField input,Button button){
-  while(panel&&panel.gameObject.activeInHierarchy){
-   input.interactable=button.interactable=!socialBusy;
-   yield return null;
-  }
  }
  async Task<JObject> SocialRequest(string action,object payload,Text status=null,bool silent=false){
   if(socialBusy)return null;
@@ -113,18 +98,19 @@ public partial class GxdlGame {
   var connected=await ConnectSocial();if(!connected.HasValue)return;
   if(!connected.Value){
    var unavailable=OpenModal("好友与聊天",460);
-   Txt("当前未连接账号服务。\n连接后即可改名、添加好友和聊天。",unavailable,45,150,590,130,27,ink);
+   Txt("当前未连接账号服务。\n好友与聊天需要联网，本地改名不受影响。",unavailable,45,150,590,130,27,ink);
    SealButton("重试连接",unavailable,180,330,320,65,ShowSocial);return;
   }
   var reply=await SocialRequest("snapshot",new{});if(reply==null)return;
-  ApplyServerNickname(reply["profile"] as JObject);DrawFriends(reply,0);
+  DrawFriends(reply,0);
  }
  void DrawFriends(JObject data,int page){
   var p=OpenModal("好友与聊天",1140);var profile=data["profile"] as JObject;
-  Txt(profile==null?"请先设置昵称":(string)profile["nickname"],p,45,145,400,50,27,ink,TextAnchor.MiddleLeft).supportRichText=false;
+  Txt(PlayerNickname,p,45,145,400,50,27,ink,TextAnchor.MiddleLeft).supportRichText=false;
   SealButton("改名",p,465,140,165,65,ShowRename);
   var world=SealButton("世界聊天",p,45,230,265,65,ShowWorldChat);world.interactable=profile!=null;
-  Txt("好友与世界频道相互独立",p,325,230,305,65,22,ink);
+  var identity=Txt("联网昵称："+((string)profile?["nickname"]??"未设置")+"\n本地改名仅在本机显示",p,325,230,305,65,22,ink);
+  identity.supportRichText=false;identity.resizeTextForBestFit=true;identity.resizeTextMinSize=16;identity.resizeTextMaxSize=22;
   var search=SocialInput(p,45,320,410,"输入完整昵称",12);
   SealButton("搜索",p,465,325,165,62,async()=>{
    var result=await SocialRequest("search",new{nickname=search.text});if(result==null)return;

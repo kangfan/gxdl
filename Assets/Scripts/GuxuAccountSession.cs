@@ -8,6 +8,7 @@ using UnityEngine;
 namespace Gxdl {
 public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
  const string ConsentRequiredMessage="请先阅读并同意用户协议和隐私政策";
+ const string InvalidCredentialsMessage="账号或密码不正确，请重新输入";
  public event Action Changed;
  public GuxuAccountConfig Config {get;private set;}
  public string Message {get;private set;}="请选择登录方式";
@@ -90,9 +91,9 @@ public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
   catch(Exception error){Fail(error,attempt);}
  }
  public void LoginExperience(string username,string password){
-  if(!GuxuPhoneTestLogin.Enabled||IsBusy||ending||CanPlay||CanCertify)return;
+  if(!GuxuExperienceAccounts.Enabled||IsBusy||ending||CanPlay||CanCertify)return;
   string profile=GuxuExperienceAccounts.Authenticate(username,password);
-  if(profile==null){Notify("体验账号或密码不正确");return;}
+  if(profile==null){Notify(InvalidCredentialsMessage);return;}
   RememberExperienceSocial(username,password);
   playerId=GuxuExperienceAccounts.Identity(profile);DisplayName=GuxuExperienceAccounts.Label(profile);
   SaveScope=GuxuExperienceAccounts.Scope(profile);phoneToken=null;challengeId=null;challengePhone=null;
@@ -132,19 +133,21 @@ public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
   }catch(Exception error){Fail(error,attempt);}
  }
  public async void LoginPassword(string username,string password){
-  if(IsBusy||ending||CanPlay||CanCertify)return;int attempt=lifetime;IsBusy=true;Notify("正在验证账号密码……");
+  if(IsBusy||ending||CanPlay||CanCertify)return;int attempt=lifetime;
   try{
-   RequireConsent();
-   if(string.IsNullOrWhiteSpace(username)||string.IsNullOrEmpty(password))throw new GuxuAccountException("请输入账号和密码");
+   if(string.IsNullOrWhiteSpace(username))throw new GuxuAccountException("请输入账号");
+   if(string.IsNullOrEmpty(password))throw new GuxuAccountException("请输入密码");
    username=username.Trim();
    if(!System.Text.RegularExpressions.Regex.IsMatch(username,@"\A[A-Za-z0-9._@+\-]{3,64}\z"))
     throw new GuxuAccountException("账号需为3至64位字母、数字或 ._@+-");
    if(password.Length>128)throw new GuxuAccountException("密码过长");
+   if(GuxuExperienceAccounts.IsUsername(username)){LoginExperience(username,password);return;}
+   RequireConsent();IsBusy=true;Notify("正在验证账号密码……");
    await EnsureSdk();if(!this||attempt!=lifetime)return;
    var reply=await GuxuPhoneApi.Request(Config.phoneApiBaseUrl,"password/login",new{username,password});
    if(!this||attempt!=lifetime)return;
    BeginServerSession(reply,"password","账号玩家");
-  }catch(GuxuAccountException error) when(error.Status==401){Fail(new GuxuAccountException("账号或密码不正确"),attempt);}
+  }catch(GuxuAccountException error) when(error.Status==401){Fail(new GuxuAccountException(InvalidCredentialsMessage),attempt);}
   catch(Exception error){Fail(error,attempt);}
  }
  void BeginServerSession(GuxuPhoneReply reply,string method,string displayName){

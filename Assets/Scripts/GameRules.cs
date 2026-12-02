@@ -57,6 +57,19 @@ public partial class GameRules {
  readonly string storagePath=SavePath;
  readonly string rewardAccountScope=AccountScope;
  public void Store(){string temp=storagePath+".tmp";File.WriteAllText(temp,JsonConvert.SerializeObject(Save));if(File.Exists(storagePath))File.Replace(temp,storagePath,storagePath+".bak");else File.Move(temp,storagePath);}
+ public bool Rename(string value,out string message){
+  message="请输入新名称";if(string.IsNullOrWhiteSpace(value))return false;
+  string nickname;
+  try{nickname=value.Normalize(System.Text.NormalizationForm.FormKC).Trim();}
+  catch(ArgumentException){message="昵称包含无效字符";return false;}
+  if(!System.Text.RegularExpressions.Regex.IsMatch(nickname,@"\A[\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9]{2,12}\z")){
+   message="昵称需为2至12个汉字、字母或数字";return false;
+  }
+  string previous=Save.nickname;Save.nickname=nickname;
+  try{Store();}
+  catch(Exception error){Save.nickname=previous;message="本地保存失败，昵称未修改，请重试";Debug.LogWarning("[Nickname] Local save failed: "+error.GetType().Name);return false;}
+  message="昵称已保存到本机。";return true;
+ }
  public static SaveData ReadSave(){if(!File.Exists(SavePath))return null;try{var s=JsonConvert.DeserializeObject<SaveData>(File.ReadAllText(SavePath));ValidateSave(s);if(s.expansionSchema==0&&!File.Exists(SavePath+".before-expansion"))File.Copy(SavePath,SavePath+".before-expansion");return s;}catch(Exception e){Debug.LogWarning("存档读取失败，保留原文件并使用新进度："+e.Message);File.Copy(SavePath,SavePath+".invalid",true);return null;}}
  public static void SelfTest(OriginalConfig c){var r=new GameRules(c,null,123);int peaches=r.Save.peaches;Require(r.Chop()&&r.Save.peaches==peaches-1,"chop cost");var pending=r.Save.pending;Require(!r.Chop(),"pending drop blocks second chop");Require(r.Resolve(true)&&r.Save.gear[pending.slot]==pending,"replace exact slot");Require(!r.Resolve(false),"resolve once");r.Save.exp=r.ExpNeeded;int level=r.Save.level;Require(r.Breakthrough()&&r.Save.level==level+1&&r.Save.exp==0,"breakthrough threshold");r.Save.peaches=0;Require(!r.Chop(),"empty inventory");for(int i=0;i<200;i++)Require(r.RollQuality()>=1,"quality weights");var serialized=JsonConvert.SerializeObject(r.Save);Require(JsonConvert.DeserializeObject<SaveData>(serialized).gear.Length==12,"save round trip");Require(r.Enemy().hp>0&&r.Hit(r.Attributes,r.Enemy(),false)>0,"combat stats");r.Save.coins=0;Require(!r.BuyShopGood(0),"shop rejects empty balance");r.Save.coins=ShopGoods[0].Price;int shopPeaches=r.Save.peaches;Require(r.BuyShopGood(0)&&r.Save.peaches==shopPeaches+1&&r.Save.coins==0,"shop buy charges once");Debug.Log("[GXDL TEST] 9 rule checks passed.");}
  static void Require(bool condition,string name){if(!condition)throw new Exception("GXDL test failed: "+name);}

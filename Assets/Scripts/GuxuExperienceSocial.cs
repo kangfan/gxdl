@@ -12,6 +12,7 @@ public sealed partial class GuxuAccountSession {
  string experienceSocialUser,experienceSocialPassword,experienceSocialToken;
  double experienceSocialExpiry;
  const string ExperienceSocialUrl="http://127.0.0.1:18081";
+ bool UsesExperienceSocial=>GuxuPhoneTestLogin.Enabled||!string.IsNullOrEmpty(experienceSocialUser);
  static string ExperienceSocialEndpoint {
   get {
 #if UNITY_EDITOR
@@ -24,7 +25,7 @@ public sealed partial class GuxuAccountSession {
  public string SocialBaseUrl {
   get {
 #if GXDL_PHONE_TEST || UNITY_EDITOR
-   if(GuxuPhoneTestLogin.Enabled)return ExperienceSocialEndpoint;
+   if(UsesExperienceSocial)return ExperienceSocialEndpoint;
 #endif
    return Config.phoneApiBaseUrl;
   }
@@ -33,20 +34,20 @@ public sealed partial class GuxuAccountSession {
   get {
    if(!CanPlay)return null;
 #if GXDL_PHONE_TEST || UNITY_EDITOR
-   if(GuxuPhoneTestLogin.Enabled)return Time.realtimeSinceStartupAsDouble<experienceSocialExpiry?experienceSocialToken:null;
+   if(UsesExperienceSocial)return Time.realtimeSinceStartupAsDouble<experienceSocialExpiry?experienceSocialToken:null;
 #endif
    return Time.realtimeSinceStartupAsDouble<sessionExpiresAt?phoneToken:null;
   }
  }
  public static bool SocialAddressAllowed(string address){
 #if GXDL_PHONE_TEST || UNITY_EDITOR
-  if(GuxuPhoneTestLogin.Enabled&&address==ExperienceSocialEndpoint)return true;
+  if(GuxuExperienceAccounts.Enabled&&address==ExperienceSocialEndpoint)return true;
 #endif
   return GuxuPhoneApi.AddressAllowed(address);
  }
  void RememberExperienceSocial(string username,string password){
 #if GXDL_PHONE_TEST || UNITY_EDITOR
-  if(GuxuPhoneTestLogin.Enabled){experienceSocialUser=username;experienceSocialPassword=password;experienceSocialToken=null;experienceSocialExpiry=0;}
+  if(GuxuExperienceAccounts.Enabled){experienceSocialUser=username;experienceSocialPassword=password;experienceSocialToken=null;experienceSocialExpiry=0;}
 #endif
  }
  void ClearSocialIdentity(){
@@ -59,7 +60,7 @@ public sealed partial class GuxuAccountSession {
   if(!CanPlay)return false;
   if(!string.IsNullOrEmpty(SocialToken))return true;
 #if GXDL_PHONE_TEST || UNITY_EDITOR
-  if(GuxuPhoneTestLogin.Enabled&&!string.IsNullOrEmpty(experienceSocialUser)){
+  if(GuxuExperienceAccounts.Enabled&&!string.IsNullOrEmpty(experienceSocialUser)){
    int attempt=lifetime;
    try{
     var result=await ExperienceSocialRequest("experience",new{username=experienceSocialUser,password=experienceSocialPassword});
@@ -83,7 +84,7 @@ public sealed partial class GuxuAccountSession {
  }
 #if GXDL_PHONE_TEST || UNITY_EDITOR
  static async Task<JObject> ExperienceSocialRequest(string path,object payload,string token=null){
-  if(!GuxuPhoneTestLogin.Enabled)throw new InvalidOperationException("Test social disabled");
+  if(!GuxuExperienceAccounts.Enabled)throw new InvalidOperationException("Test social disabled");
   using(var request=new UnityWebRequest(ExperienceSocialEndpoint+"/v1/auth/"+path,"POST")){
    request.uploadHandler=new UploadHandlerRaw(Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(payload)));request.downloadHandler=new DownloadHandlerBuffer();request.timeout=8;request.redirectLimit=0;request.SetRequestHeader("Content-Type","application/json");
    if(token!=null)request.SetRequestHeader("Authorization","Bearer "+token);

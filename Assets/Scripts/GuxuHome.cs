@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 namespace Gxdl {
@@ -36,7 +35,7 @@ public partial class GxdlGame {
 
  var settings=HudAction("Home Settings",view,681,20,52,52,ShowHomeSettings);Art(FormalHomeArt("settings"),settings.transform,8,8,34,34);
  FinalSideEntry("原石升级","home-entry-appraisal",GuxuUiArt.Icon.Codex,630,356,TreeUpgrade);
- if(HomeDungeonsUnlocked())FinalSideEntry("资源秘境","home-entry-dungeons",GuxuUiArt.Icon.Explore,630,492,ShowDungeons);
+ FinalSideEntry("资源秘境","home-entry-dungeons",GuxuUiArt.Icon.Explore,630,492,ShowDungeons);
  legacyHomeRankButton=FinalSideEntry("排行榜","RankingRedesign/rank-entry",GuxuUiArt.Icon.Codex,630,628,ShowRank);
 
  unsealButton=HudAction("Unseal",view,195,790,360,92,Chop);
@@ -79,7 +78,7 @@ public partial class GxdlGame {
   unsealAnimation.Bind(seeker,ancientStone,page.transform as RectTransform);
   if(!page.GetComponent<GuxuFinalAtmosphere>())page.gameObject.AddComponent<GuxuFinalAtmosphere>();
   GuxuParticleFx.Sort(page.Seeker.transform,-20);GuxuParticleFx.Sort(page.Stone.transform,-20);GuxuParticleFx.Sort(page.Companion,-20);
-  page.Apply(Gxdl.Modules.HomeView.HomeSnapshot.Capture(Rules,PlayerNickname,auto,busy,accounts!=null,HomeDungeonsUnlocked()));
+  page.Apply(Gxdl.Modules.HomeView.HomeSnapshot.Capture(Rules,PlayerNickname,auto,busy,accounts!=null));
   return true;
  }
  Button FinalSideEntry(string label,string key,GuxuUiArt.Icon icon,float x,float y,Action action){
@@ -154,7 +153,6 @@ public partial class GxdlGame {
  public bool ShouldKeep(Gear g)=>g.quality>=Mathf.Clamp(Rules.Save.keepQuality,1,5)||Rules.AttributesWithGear(g).Power>Rules.Attributes.Power;
  void Navigate(int tab){if(busy)return;auto=false;if(tab==0)ShowBag();else if(tab==1)ShowGrowthHub();else if(tab==2)ShowWorldMap();else if(tab==3)ShowCodex();else ShowLoadout();}
  Sprite FormalHomeArt(string key)=>Resources.Load<Sprite>("Game/Guxu/Expansion/UI/HomeReskin/Formal/formal-"+key);
- bool HomeDungeonsUnlocked()=>GuxuStageRules.DungeonUnlocks.Any(unlock=>Rules.HighestClear>=unlock);
  public void ShowHomeSettings(){
   if(!CanPlay||busy||resolvingDrop)return;auto=false;RefreshSealPresentation();
   var p=OpenModal("设置",542);

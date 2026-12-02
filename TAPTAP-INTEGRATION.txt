@@ -1,5 +1,15 @@
 古墟大陆：TapTap 登录、独立短信注册登录、实名认证与防沉迷
 
+2026-12-02 本地改名补充
+- 玩家改名只写当前账号的本机存档，离线可用，不连接账号或社交服务。成功立即刷新自己的界面昵称；写盘失败保留旧名并提示重试。
+- 社交返回的服务器昵称不再回写本地存档；联网身份与本地昵称分别显示，本地改名不自动同步给其他玩家。下文历史服务器改名联调记录不代表当前玩家改名行为。
+
+2026-12-02 三档体验账号登录
+- 普通 Unity Play 的“账号密码”入口及专用 Phone Test 测试包支持 gxdl_new / gxdl_mid / gxdl_high，分别为低级（新手）、中级、高级体验账号；密码沿用 GuxuExperienceAccounts.cs 的测试凭据。
+- 三个体验账号直接复用隔离测试登录，不调用 SDK 实名与防沉迷；错误密码拒绝。编辑器无需开启 PhoneTest。普通正式账号仍要求协议、SDK 和合规认证，正式普通构建不启用这三档本地测试凭据。
+- 继续沿用 device-test:experience:v1 的独立存档、首次导入与重登进度；社交继续使用既有体验账号服务，不因普通 Play 未开 PhoneTest 而丢失体验身份。
+- 本轮回归入口：GXDL > Accounts > Verify Three Experience Passwords；证据 Reference/ExperienceLogin20261202。未打包或真机验证。
+
 2026-12-01 正式三种登录方式
 - 普通 Unity Play 和正式 Android 使用同一登录布局：TapTap 账号登录、账号密码登录、手机验证码登录。编辑器专用高级号移出登录页，只经独立 QA 使用。
 - 正式账号密码由服务端创建，通过 POST /v1/auth/password/login 验证后继续 SDK 实名与防沉迷。它使用独立账号身份与存档，和已有手机号及 TapTap 账号不自动合并。建号与配置见 Server/README.md。

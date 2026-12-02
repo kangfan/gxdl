@@ -31,8 +31,15 @@ public static class GuxuMotionVfxCheck {
  static IEnumerator ContactCheck(){
   yield return Action("scenario",scenario:"finalboss");yield return Action("size",height:1334);var game=GxdlGame.Instance;game.StartBattle();yield return null;
   var state=Find<GuxuBattleParticles>();int initialShield=state.DisplayedEnemyShield;bool consistent=true,changed=false,sawContact=false;double end=Time.realtimeSinceStartupAsDouble+4;
-  var left=GameObject.Find("Player Combat Status").GetComponent<Text>();var right=GameObject.Find("Enemy Combat Status").GetComponent<Text>();var bar=GameObject.Find("Enemy Shield Bar").GetComponent<RectTransform>();
-  while(Time.realtimeSinceStartupAsDouble<end){yield return new WaitForEndOfFrame();consistent&=left.text.StartsWith("护盾 "+state.DisplayedPlayerShield)&&right.text.StartsWith("护盾 "+state.DisplayedEnemyShield);consistent&=Mathf.Abs(bar.sizeDelta.x-550f*state.DisplayedEnemyShield/game.ActiveBattle.Enemy.hp)<.01f;changed|=state.DisplayedEnemyShield!=initialShield;var combo=Find<GuxuCombatVfx>();sawContact|=combo&&combo.ImpactCount>0;SamplePeak();yield return null;}
+  var hud=Find<Gxdl.Modules.BattleHudView>();Require(hud&&hud.IsComplete,"finalboss uses shared battle HUD");
+  var left=GameObject.Find("Player Shield Value").GetComponent<Text>();var right=GameObject.Find("Enemy Shield Value").GetComponent<Text>();
+  var bar=GameObject.Find("Enemy Shield Bar").GetComponent<Image>();
+  while(Time.realtimeSinceStartupAsDouble<end){
+   yield return new WaitForEndOfFrame();
+   consistent&=left.text=="护盾 "+state.DisplayedPlayerShield&&right.text=="护盾 "+state.DisplayedEnemyShield;
+   consistent&=Mathf.Abs(bar.fillAmount-Mathf.Clamp01((float)state.DisplayedEnemyShield/game.ActiveBattle.Enemy.hp))<.01f;
+   changed|=state.DisplayedEnemyShield!=initialShield;var combo=Find<GuxuCombatVfx>();sawContact|=combo&&combo.ImpactCount>0;SamplePeak();yield return null;
+  }
   Require(initialShield>0&&changed,"real finalboss battle consumed shield at a visible event contact");Require(sawContact,"actual hero combo contacts occurred");Require(consistent,"every sampled contact keeps shield bar/native envelope count/status text on same displayed event snapshot");yield return Action("inspect");
   game.Home();yield return null;Require(AllParticles().Length==0,"exiting actual combat removes transient particles and shield envelopes");
  }

@@ -88,9 +88,9 @@ public sealed class GuxuSocialClientQaRunner:MonoBehaviour {
  async Task Request(string name){await Friends();FindInput("Social Input").text=name;await Click("搜索");await Click("申请好友");}
  async Task Tests(){
   await Switch(0);Check(account.ServerUserId==Id(0)&&!string.IsNullOrEmpty(account.SocialToken),"existing experience login obtains real server session");
-  await Rename("联调甲改名");Check(game.Rules.Save.nickname=="联调甲改名","rename confirmed server nickname saved");
+  await Rename("联调甲改名");Check(game.Rules.Save.nickname=="联调甲改名","local nickname saved");
   Check(FindObjectsOfType<Gxdl.Modules.HomeView>().First().IdentityText.text=="联调甲改名","Home nickname refreshed behind modal");
-  await Friends();await Rename("联调乙");Check(game.Rules.Save.nickname=="联调甲改名"&&FindInput("Social Input").text=="联调乙","duplicate rename keeps saved name and input");
+  await Friends();await Rename("联调乙");Check(game.Rules.Save.nickname=="联调乙","local nickname can match another server profile");
   await Request("联调乙");Check(FindButton("撤回")!=null,"request shows outgoing action");
   await Switch(1);Check(FindButton("拒绝")&&FindButton("接受"),"recipient sees accept and reject");await Click("拒绝");await Click("确认");
   Check(((JArray)(await PeerCall(0,"snapshot",new{}))["friends"]).Count==0,"reject updates both players");
@@ -108,8 +108,8 @@ public sealed class GuxuSocialClientQaRunner:MonoBehaviour {
   FindInput("Chat Input").text="指针世界等待轮询";await PointerDuringPoll("发送");Check(History.Contains("指针世界等待轮询")&&FindInput("Chat Input").text=="","world pointer send queues behind poll and completes");
   await PeerCall(1,"worldsend",new{message="世界广播乙"});await Until(()=>History.Contains("世界广播乙"),"automatic poll",9000);Check(true,"world automatically receives peer message");
   game.CloseModal();await Task.Delay(300);long before=(long)(await Control("stats"))["requests"];await Task.Delay(4700);long after=(long)(await Control("stats"))["requests"];Check(before==after,"closing chat stops polling");
-  await Friends();await Control("offline",true);await Rename("失败不保存");Check(game.Rules.Save.nickname=="联调甲改名"&&FindInput("Social Input").text=="失败不保存","offline rename keeps old name and draft");
-  await Control("offline",false);await Click("保存昵称");Check(game.Rules.Save.nickname=="失败不保存","same rename draft can retry after reconnect");
+  await Friends();await Control("offline",true);await Rename("离线已保存");Check(game.Rules.Save.nickname=="离线已保存","local nickname saves while server is offline");
+  await Control("offline",false);await Friends();Check(game.Rules.Save.nickname=="离线已保存","server snapshot does not overwrite local nickname");
   await Friends();await Rename("联调甲改名");await Friends();await Click("世界聊天");await Control("offline",true);FindInput("Chat Input").text="断线后重试";await Click("发送");Check(FindInput("Chat Input").text=="断线后重试","failed chat send preserves draft");await Control("offline",false);await Click("发送");Check(History.Contains("断线后重试")&&FindInput("Chat Input").text=="","retry succeeds and clears only sent draft");
   game.CloseModal();await Friends();await Control("delay");Invoke("ShowWorldChat");await Task.Delay(100);game.CloseModal();await Task.Delay(1800);Check(Field("modal")==null,"closed view is not reopened by delayed response");
   await Friends();account.RejectSocialToken(account.SocialToken);await Control("delay");Invoke("ShowSocial");await Task.Delay(100);game.CloseModal();await Task.Delay(1800);Check(Field("modal")==null,"closed view is not replaced by a delayed connection result");

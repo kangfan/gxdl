@@ -14,7 +14,7 @@ public partial class GxdlGame {
  Image playerShieldBar,enemyShieldBar,combatBackdrop,combatSkillIcon,combatCooldownRing;Text battleWarning;
  RectTransform combatArena,combatLower;
  GuxuBattleParticles combatParticles;
- BattleHudView dungeonHud;
+ BattleHudView sharedBattleHud;
  Text combatPlayerStatus,combatEnemyStatus;
  int displayedDamageDone,displayedDamageTaken,displayedHealingDone;
  const float PlayerHealthWidth=270,EnemyHealthWidth=550;
@@ -25,7 +25,7 @@ public partial class GxdlGame {
   if(busy||!CanPlay)return;Rules.RefreshDaily(DateTime.UtcNow);var stage=CurrentStage;
   if(!GuxuStageRules.CanEnter(stage,Rules.Save)){Notify("该挑战尚未解锁");return;}
   if(stage.mode==1&&Rules.Save.dungeonClaims[stage.contentId]>=3){Notify("今日收益次数已用尽，明日再来");return;}
-  auto=false;battle=true;busy=true;CloseScreen();Clear();ExpansionScreen="battle";hero=null;enemy=null;combatArena=null;combatLower=null;combatBackdrop=null;dungeonHud=null;displayedDamageDone=displayedDamageTaken=displayedHealingDone=0;DrawEncounterScene(stage);
+  auto=false;battle=true;busy=true;CloseScreen();Clear();ExpansionScreen="battle";hero=null;enemy=null;combatArena=null;combatLower=null;combatBackdrop=null;sharedBattleHud=null;displayedDamageDone=displayedDamageTaken=displayedHealingDone=0;DrawEncounterScene(stage);
   combatArena=Rect("Battle Arena",view,0,0,750,1334);
   GuxuParticleFx.Sort(combatArena,-20);
   var simulation=GuxuStageRules.Begin(Rules,stage,Environment.TickCount);ActiveBattle=simulation;
@@ -33,7 +33,7 @@ public partial class GxdlGame {
   var player=Img("Game/Guxu/Final/HomeHero/zhujue_01",combatArena,-5,450,420,420);player.preserveAspect=true;var playerMotion=player.gameObject.AddComponent<GuxuCharacterMotion>();playerMotion.UseHomePose=true;playerMotion.AttackTravel=.34f;
   var guardian=EncounterEnemy(stage,combatArena);player.transform.SetSiblingIndex(guardian.transform.GetSiblingIndex()+1);
   combatParticles=view.gameObject.AddComponent<GuxuBattleParticles>();combatParticles.Bind(player,guardian,simulation.PlayerShield,simulation.EnemyShield);
-  if(stage.mode==1&&StartDungeonHud(simulation,player,guardian))return;
+  if((stage.mode==0||stage.mode==1)&&StartSharedBattleHud(simulation,player,guardian))return;
   var upperHaze=Rect("Battle Navigation Soft Backing",view,0,-65,750,300).gameObject.AddComponent<GuxuSoftVfx>();upperHaze.raycastTarget=false;upperHaze.color=new Color(.025f,.10f,.15f,.65f);
   HudText(stage.regionName+" · "+(stage.boss?"首领试炼":stage.dropBias),view,142,8,460,52,27,gold,TextAnchor.MiddleCenter).name="Battle Region";
   var exit=HudAction("退出挑战",view,18,0,116,88,()=>ExitCombat(stage));HudText("‹ 退出",exit.transform,0,8,116,52,27,cream,TextAnchor.MiddleCenter);
@@ -93,12 +93,12 @@ public partial class GxdlGame {
  void AdjustAutoSkill(GuxuBattle simulation){
   simulation.AutoSkill=!simulation.AutoSkill;Rules.Save.autoSkill=simulation.AutoSkill;Rules.Store();
  }
- bool StartDungeonHud(GuxuBattle simulation,Image player,Image guardian){
+ bool StartSharedBattleHud(GuxuBattle simulation,Image player,Image guardian){
   var prefab=Resources.Load<GameObject>(UiScreens.BattleHud);
   var template=prefab?prefab.GetComponent<BattleHudView>():null;
   if(!template||!template.IsComplete)return false;
-  dungeonHud=Instantiate(template,view,false);
-  var hud=dungeonHud;var stage=simulation.Stage;
+  sharedBattleHud=Instantiate(template,view,false);
+  var hud=sharedBattleHud;var stage=simulation.Stage;
   string[] skillIcons={"effect-attack","effect-shield","effect-healing","effect-break"};
   var icon=GuxuUiArt.Optional(skillIcons[simulation.Skill])??GuxuUiArt.BattlePrepSkill(simulation.Skill);
   hud.SetAppearance(stage,guardian,GuxuUiArt.Portrait,icon,GameRules.SkillNames[simulation.Skill]);
@@ -127,7 +127,7 @@ public partial class GxdlGame {
  void ReturnToEncounter(GuxuStage stage){selectedStage=null;if(stage.mode==1)ShowDungeon(stage.contentId);else if(stage.mode==2)ShowTower();else ShowChapter(stage.region-1);}
  IEnumerator ShowExpansionBattle(GuxuBattle simulation,Image player,Image guardian,Text left,Text right,Text leftStatus,Text rightStatus,Image leftBar,Image rightBar,Text round,Text eventLabel,Text skillState,Button skill,Button autoButton,Text brief){
   int version=screenVersion;var motion=player.GetComponent<GuxuCharacterMotion>();var bossMotion=guardian.GetComponent<GuxuBossMotion>();var effects=view.gameObject.AddComponent<GuxuCombatVfx>();effects.Bind(view);var sound=view.gameObject.AddComponent<GuxuBattleSound>();
-  var hud=dungeonHud;string chargeNotice=string.Empty;
+  var hud=sharedBattleHud;string chargeNotice=string.Empty;
   if(!hud){left.text=simulation.PlayerHp+" / "+simulation.Player.hp;right.text=simulation.EnemyHp+" / "+simulation.Enemy.hp;}
   while(!simulation.Completed){
    if(!hud){leftStatus.text=simulation.PlayerStatus;rightStatus.text=simulation.EnemyStatus;}
@@ -177,7 +177,7 @@ public partial class GxdlGame {
   int remaining=Math.Max(0,simulation.SkillCooldown-1);
   string label=simulation.SkillQueued?"已准备":remaining==0?"下次出手就绪":"冷却 "+remaining+" 回合";
   bool canCast=!simulation.AutoSkill&&simulation.CanQueueSkill;
-  if(dungeonHud){dungeonHud.SetControls(label,canCast,simulation.AutoSkill,remaining,GameRules.SkillCooldownTurns);return;}
+  if(sharedBattleHud){sharedBattleHud.SetControls(label,canCast,simulation.AutoSkill,remaining,GameRules.SkillCooldownTurns);return;}
   state.text=label;skill.interactable=canCast;
   RefreshHudToggle(automatic,simulation.AutoSkill,"自动技能");
   if(combatCooldownRing){combatCooldownRing.enabled=remaining>0&&combatCooldownRing.sprite!=null;combatCooldownRing.fillAmount=remaining/(float)Math.Max(1,GameRules.SkillCooldownTurns-1);}
@@ -187,13 +187,13 @@ public partial class GxdlGame {
   // NextTurn already contains future hits; count only the amount presented at this contact.
   if(e.kind==GuxuBattleEventKind.Heal){if(e.playerActor)displayedHealingDone+=e.amount;}
   else if(e.kind==GuxuBattleEventKind.Attack||e.kind==GuxuBattleEventKind.Combo||e.kind==GuxuBattleEventKind.Counter||e.kind==GuxuBattleEventKind.Skill||e.kind==GuxuBattleEventKind.Poison){if(e.playerActor)displayedDamageDone+=e.amount;else displayedDamageTaken+=e.amount;}
-  if(dungeonHud)dungeonHud.SetStatistics(displayedDamageDone,displayedDamageTaken,displayedHealingDone);
+  if(sharedBattleHud)sharedBattleHud.SetStatistics(displayedDamageDone,displayedDamageTaken,displayedHealingDone);
   else brief.text="输出 "+displayedDamageDone+"  承伤 "+displayedDamageTaken+"  治疗 "+displayedHealingDone;
  }
  static string UnlockMessage(int id)=>id==5?"新开放：槽位锻造 / 淬兵遗窟":id==8?"新开放：聚灵洞天 / 修为与突破石":id==10?"新开放：三系天赋 / 悟道幻境":id==15?"新开放：通天古塔":id==20?"新开放：灵玉镶嵌 / 灵玉秘境":id==40?"新开放：第二灵玉孔":"";
  void UpdateCombatBars(GuxuBattleEvent e,Text left,Text right,Image lb,Image rb,GuxuBattle sim,int speed){
-  if(dungeonHud){
-   dungeonHud.SetVitality(e.playerHp,sim.Player.hp,e.playerShield,e.playerStatus,e.enemyHp,sim.Enemy.hp,e.enemyShield,e.enemyStatus);
+  if(sharedBattleHud){
+   sharedBattleHud.SetVitality(e.playerHp,sim.Player.hp,e.playerShield,e.playerStatus,e.enemyHp,sim.Enemy.hp,e.enemyShield,e.enemyStatus);
    if(combatParticles)combatParticles.SetShields(e.playerShield,e.enemyShield);
    return;
   }

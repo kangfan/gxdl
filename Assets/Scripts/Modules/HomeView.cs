@@ -220,7 +220,6 @@ namespace Gxdl.Modules
             SetEntryArt(appraisalArt, "home-entry-appraisal", GuxuUiArt.Icon.Codex);
             SetEntryArt(shopArt, "home-entry-shop", GuxuUiArt.Icon.Sect);
             SetEntryArt(dungeonArt, "home-entry-dungeons", GuxuUiArt.Icon.Explore);
-            if (dungeonButton != null) dungeonButton.gameObject.SetActive(snapshot.ShowDungeons);
             SetEntryArt(bagArt, "home-entry-bag", GuxuUiArt.Icon.Inventory);
             if (accountIcon != null)
             {
@@ -437,7 +436,6 @@ namespace Gxdl.Modules
             public bool Auto;
             public bool Interactable;
             public bool ShowAccount;
-            public bool ShowDungeons;
             public bool HasPendingRelic;
             public bool ShowQuest;
             public string QuestTitle;
@@ -446,7 +444,7 @@ namespace Gxdl.Modules
             public RelicCell Relic;
 
             /// <summary>从真实存档组装一份完整快照。Busy 由控制器传入，View 不感知流程状态。</summary>
-            public static HomeSnapshot Capture(GameRules rules, string nickname, bool auto, bool busy, bool showAccount, bool showDungeons = false)
+            public static HomeSnapshot Capture(GameRules rules, string nickname, bool auto, bool busy, bool showAccount)
             {
                 var snapshot = CaptureSeal(rules, auto, busy);
                 if (rules == null) return snapshot;
@@ -454,7 +452,6 @@ namespace Gxdl.Modules
                 var save = rules.Save;
                 snapshot.Identity = string.IsNullOrWhiteSpace(nickname) ? "寻墟者" : nickname;
                 snapshot.Level = "等级" + save.level;
-                snapshot.ShowDungeons = showDungeons;
                 snapshot.Power = "基础战力  " + rules.Attributes.Power;
                 snapshot.Realm = rules.Realm.displayName;
                 snapshot.SealTokens = save.peaches.ToString();

@@ -22,8 +22,10 @@ public partial class GxdlGame {
   if(accounts.CanPlay){
    if(EntryStage!=GuxuEntryStage.Login)return;
    phoneDraft=codeDraft=usernameDraft="";
+   if(passwordInput)passwordInput.SetTextWithoutNotify("");
    BeginGameEntry(accounts.SaveScope);return;
   }
+  string enteredPassword=passwordInput?passwordInput.text:"";
   bool saveProgress=accountGameOpen;CancelGameEntry();accountGameOpen=false;
   if(view)view.gameObject.SetActive(false);
   auto=false;StopAllCoroutines();busy=false;battle=false;resolvingDrop=false;storyGeneration++;
@@ -89,6 +91,7 @@ public partial class GxdlGame {
     usernameInput.contentType=InputField.ContentType.Standard;usernameInput.keyboardType=TouchScreenKeyboardType.ASCIICapable;usernameInput.SetTextWithoutNotify(usernameDraft);
     passwordInput=AccountInput("Account Password",panel,53,344,564,"请输入密码",128,true,false);
     passwordInput.contentType=InputField.ContentType.Password;
+    passwordInput.SetTextWithoutNotify(enteredPassword);
     var login=LoginButton("login","账号密码登录",panel,64,436,542,78,()=>accounts.LoginPassword(usernameInput.text,passwordInput.text),34);
     login.name="Account Password Login";login.interactable=!accounts.IsBusy;
     usernameInput.interactable=passwordInput.interactable=!accounts.IsBusy;
@@ -103,11 +106,15 @@ public partial class GxdlGame {
    }
   }
   DrawLoginNotices();
-  Txt(GuxuPhoneTestLogin.Enabled?"测试模式 · 指定测试手机号可跳过短信与实名验证":"实名信息由登录平台的认证页面处理",view,65,1235,620,40,20,cream);
+  Txt(GuxuExperienceAccounts.Enabled?"测试模式 · 三档体验账号跳过实名与防沉迷验证":"实名信息由登录平台的认证页面处理",view,65,1235,620,40,20,cream);
+  if(showPasswordLogin&&!accounts.IsBusy&&!accounts.CanCertify&&feedback){
+   var retryInput=accounts.Message=="请输入账号"||accounts.Message.StartsWith("账号需")?usernameInput:passwordInput;
+   retryInput.ActivateInputField();
+  }
  }
  void LoginMethodTab(Transform parent,float x,string label,string nodeName,bool password,Color textColor){
   bool selected=showPasswordLogin==password;
-  var tab=Btn(label,parent,x,202,282,54,()=>{if(codeInput)codeInput.SetTextWithoutNotify("");codeDraft="";showPasswordLogin=password;accounts.ResetLoginFeedback();},null,Color.clear,28);
+  var tab=Btn(label,parent,x,202,282,54,()=>{if(codeInput)codeInput.SetTextWithoutNotify("");if(passwordInput)passwordInput.SetTextWithoutNotify("");codeDraft="";showPasswordLogin=password;accounts.ResetLoginFeedback();},null,Color.clear,28);
   tab.name=nodeName;tab.interactable=!accounts.IsBusy&&!selected;
   tab.GetComponentInChildren<Text>().color=selected?textColor:Color.Lerp(textColor,new Color(.56f,.66f,.64f),.45f);
   if(selected)LoginDivider(tab.transform,61,49,160,6);

@@ -5,11 +5,21 @@ using UnityEngine;
 
 namespace Gxdl {
 public static class GuxuExperienceAccounts {
+ public static bool Enabled {
+  get {
+#if UNITY_EDITOR
+   return true;
+#else
+   return GuxuPhoneTestLogin.Enabled;
+#endif
+  }
+ }
+ public static bool IsUsername(string username)=>Enabled&&(username=="gxdl_new"||username=="gxdl_mid"||username=="gxdl_high");
  public static string Identity(string profile)=>"device-test:experience:v1:"+profile;
  public static string Scope(string profile)=>GuxuAccountConfig.Hash(Identity(profile));
  public static string Authenticate(string username,string password){
 #if GXDL_PHONE_TEST || UNITY_EDITOR
-  if(!GuxuPhoneTestLogin.Enabled)return null;
+  if(!Enabled)return null;
   if(username=="gxdl_new"&&password=="GxdlNew123!")return "new";
   if(username=="gxdl_mid"&&password=="GxdlMid123!")return "mid";
   if(username=="gxdl_high"&&password=="GxdlHigh123!")return "high";
