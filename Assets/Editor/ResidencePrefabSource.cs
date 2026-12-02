@@ -8,7 +8,7 @@ namespace Gxdl.EditorTools
 {
     /// <summary>
     /// 洞府 · 修行手记 prefab 生成器。按 Art/洞府 效果图搭骨架：
-    /// 全屏蓝白背景 + 居中装饰面板，境界/战力铭牌与六个入口按钮留空由 Apply 填。
+    /// 全屏蓝白背景 + 居中装饰面板，五个入口按钮，境界/战力由 Apply 填入。
     /// 切片来源与坐标记录见 ResourceCache/residence-20261125。
     /// </summary>
     [InitializeOnLoad]
@@ -95,11 +95,10 @@ namespace Gxdl.EditorTools
                 BuildPlaque(builder, "Plaque Realm", 60f, 300f, "当前境界", "RealmValue");
                 BuildPlaque(builder, "Plaque Power", 400f, 300f, "基础战力", "PowerValue");
 
-                // 按钮按效果图统一放大 228x76，两列居中对齐。
+                // 上下两列按钮对齐，中间单按钮居中。
                 BuildButton(builder, "BtnReplay", 84f, 382f, 224f, 76f, "residence-btn-teal-1", "重温开场", TealText);
                 BuildButton(builder, "BtnBag", 386f, 382f, 224f, 76f, "residence-btn-gold-1", "整理行囊", GoldText);
-                BuildButton(builder, "BtnCompanion", 84f, 462f, 224f, 76f, "residence-btn-teal-2", "同行档案", TealText);
-                BuildButton(builder, "BtnSocial", 386f, 462f, 224f, 76f, "residence-btn-teal-3", "好友与聊天", TealText);
+                BuildButton(builder, "BtnCompanion", 238f, 462f, 224f, 76f, "residence-btn-teal-2", "同行档案", TealText);
                 BuildButton(builder, "BtnRank", 84f, 542f, 224f, 76f, "residence-btn-teal-4", "排行榜", TealText);
                 BuildButton(builder, "BtnShop", 386f, 542f, 224f, 76f, "residence-btn-gold-2", "商城", GoldText);
 
@@ -149,7 +148,6 @@ namespace Gxdl.EditorTools
                 Set(so, "replayButton", Find(contents, "Panel/BtnReplay")?.GetComponent<Button>());
                 Set(so, "bagButton", Find(contents, "Panel/BtnBag")?.GetComponent<Button>());
                 Set(so, "companionButton", Find(contents, "Panel/BtnCompanion")?.GetComponent<Button>());
-                Set(so, "socialButton", Find(contents, "Panel/BtnSocial")?.GetComponent<Button>());
                 Set(so, "rankButton", Find(contents, "Panel/BtnRank")?.GetComponent<Button>());
                 Set(so, "shopButton", Find(contents, "Panel/BtnShop")?.GetComponent<Button>());
                 Set(so, "closeButton", Find(contents, "Panel/BtnClose")?.GetComponent<Button>());

@@ -21,7 +21,6 @@ namespace Gxdl.Modules
         [SerializeField] Button replayButton;
         [SerializeField] Button bagButton;
         [SerializeField] Button companionButton;
-        [SerializeField] Button socialButton;
         [SerializeField] Button rankButton;
         [SerializeField] Button shopButton;
         [SerializeField] Button closeButton;
@@ -31,7 +30,6 @@ namespace Gxdl.Modules
         public Button Replay => replayButton;
         public Button Bag => bagButton;
         public Button Companion => companionButton;
-        public Button Social => socialButton;
         public Button Rank => rankButton;
         public Button Shop => shopButton;
         public Button Close => closeButton;
@@ -40,15 +38,14 @@ namespace Gxdl.Modules
         public bool IsComplete =>
             realmValue != null && powerValue != null &&
             replayButton != null && bagButton != null && companionButton != null &&
-            socialButton != null && rankButton != null && shopButton != null && closeButton != null;
+            rankButton != null && shopButton != null && closeButton != null;
 
-        public void BindActions(Action replay, Action bag, Action companion, Action social,
+        public void BindActions(Action replay, Action bag, Action companion,
             Action rank, Action shop, Action close)
         {
             Bind(replayButton, replay);
             Bind(bagButton, bag);
             Bind(companionButton, companion);
-            Bind(socialButton, social);
             Bind(rankButton, rank);
             Bind(shopButton, shop);
             Bind(closeButton, close);

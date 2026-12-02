@@ -22,7 +22,7 @@ public partial class GxdlGame {
   Txt("古墟大陆 · 遗石初鸣",p,295,135,310,90,31,ink,TextAnchor.MiddleLeft);
   Txt("一符破古封，\n一剑问前尘。",p,295,236,310,74,26,ink,TextAnchor.MiddleLeft);
   HandbookStat(p,"当前境界",Rules.Realm.displayName,65,358);HandbookStat(p,"基础战力",Rules.Attributes.Power.ToString(),350,358);
-  SealButton("同行档案",p,65,545,260,68,ShowFinalCompanion);SealButton("好友与聊天",p,350,545,265,68,ShowSocial);
+  SealButton("同行档案",p,210,545,260,68,ShowFinalCompanion);
   SealButton("排行榜",p,65,630,260,68,()=>{CloseModal();ShowRank();});SealButton("商城",p,350,630,265,68,()=>{CloseModal();ShowShop();},true);
   SealButton("重温开场",p,65,460,260,68,()=>{CloseModal();ReplayOpening();});SealButton("整理行囊",p,350,460,265,68,ShowBag,true);
  }
@@ -33,7 +33,7 @@ public partial class GxdlGame {
   if(page==null)return false;
   if(!page.IsComplete){CloseScreen();return false;}
   // 排行榜/商城本身是 prefab 界面，OpenScreen 会先关当前页；旧弹窗类入口显式关页。
-  page.BindActions(()=>{CloseScreen();ReplayOpening();},ShowBag,ShowFinalCompanion,ShowSocial,
+  page.BindActions(()=>{CloseScreen();ReplayOpening();},ShowBag,ShowFinalCompanion,
    ()=>ShowRank(ShowFinalResidence),ShowShop,()=>{CloseScreen();Home();});
   page.Apply(Gxdl.Modules.ResidenceView.ResidenceSnapshot.Capture(Rules));
   return true;

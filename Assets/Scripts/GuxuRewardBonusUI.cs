@@ -6,11 +6,12 @@ using UnityEngine.UI;
 namespace Gxdl {
 public partial class GxdlGame {
  bool RewardMatches(GuxuRewardReceipt r,string source)=>r.accountScope==GameRules.AccountScope&&(r.source==source||source=="main"&&r.source=="chapter");
- string RewardHistoryLabel(string source){int count=Rules.Save.rewardReceipts?.Count(r=>RewardMatches(r,source)&&!r.doubled)??0;return "▷ 奖励加倍"+(count>0?" "+count:"");}
+ string RewardHistoryLabel(string source,string caption="▷ 奖励加倍"){int count=Rules.Save.rewardReceipts?.Count(r=>RewardMatches(r,source)&&!r.doubled)??0;return caption+(count>0?" "+count:"");}
  void RewardHistoryButton(Transform parent,string source,float x,float y,float width){
   var b=SealButton(RewardHistoryLabel(source),parent,x,y,width,48,()=>ShowRewardHistory(source,0));b.name="Reward History "+source;
  }
  void RefreshRewardHistoryButtons(){
+  if(activeModule is Gxdl.Modules.TowerView tower) tower.SetRewardHistoryLabel(RewardHistoryLabel("tower","奖励记录"));
   const string prefix="Reward History ";
   foreach(var button in view.GetComponentsInChildren<Button>())if(button.name.StartsWith(prefix))button.GetComponentInChildren<Text>().text=RewardHistoryLabel(button.name.Substring(prefix.Length));
  }

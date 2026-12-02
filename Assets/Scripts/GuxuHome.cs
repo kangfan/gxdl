@@ -157,13 +157,12 @@ public partial class GxdlGame {
  bool HomeDungeonsUnlocked()=>GuxuStageRules.DungeonUnlocks.Any(unlock=>Rules.HighestClear>=unlock);
  public void ShowHomeSettings(){
   if(!CanPlay||busy||resolvingDrop)return;auto=false;RefreshSealPresentation();
-  var p=OpenModal("设置",620);
+  var p=OpenModal("设置",542);
   SealButton("账号 / 退出与切换",p,120,142,440,62,()=>{if(accounts)ShowAccountPanel();}).name="Settings Account";
   p.Find("Settings Account").GetComponent<Button>().interactable=accounts!=null;
   SealButton("重温开场",p,120,220,440,62,ReplayOpening);
   SealButton("同行档案",p,120,298,440,62,ShowFinalCompanion);
   SealButton("个人记录",p,120,376,440,62,ShowPersonalRecord);
-  SealButton("好友与聊天",p,120,454,440,62,ShowSocial);
  }
  void ShowCultivation()=>ShowRealmPage();
  public void ShowBag(){

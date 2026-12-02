@@ -171,11 +171,5 @@ namespace Gxdl
             }
         }
 
-        // —— 聊天：复用现有好友与私聊界面，只做入口与不可用状态提示 ——
-
-        public void ShowChat()
-        {
-            ShowSocial();
-        }
     }
 }
