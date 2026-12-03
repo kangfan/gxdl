@@ -26,7 +26,7 @@ public static class GuxuHudCheck {
  static IEnumerator Action(string action,string name="",string scenario="",int height=1334)=>GuxuUI23Review.Run(new GuxuUI23Review.Command{action=action,name=name,scenario=scenario,height=height});
  static Text Text(string name)=>UnityEngine.Object.FindObjectsOfType<Text>().Single(t=>t.name==name);
  static int Hp(Text value)=>int.Parse(value.text.Split('/')[0].Trim());
- static int[] Totals(Text value)=>Regex.Matches(value.text,@"\d+").Cast<Match>().Select(m=>int.Parse(m.Value)).ToArray();
+ static int[] Totals(Text[] values)=>values.SelectMany(value=>Regex.Matches(value.text,@"\d+").Cast<Match>()).Select(m=>int.Parse(m.Value)).ToArray();
  static void Capture(string name){var image=ScreenCapture.CaptureScreenshotAsTexture();try{File.WriteAllBytes(GuxuUI23Review.ActiveOutput+"/"+name+".png",image.EncodeToPNG());}finally{UnityEngine.Object.Destroy(image);}}
  static IEnumerator Guard(IEnumerator routine){
   var stack=new Stack<IEnumerator>();stack.Push(routine);bool passed=false,restored=false;
@@ -55,15 +55,15 @@ public static class GuxuHudCheck {
  static IEnumerator BattleStatistics(int skill,int speed){
   yield return Action("scenario",scenario:"finalboss");var game=GxdlGame.Instance;game.Rules.Save.activeSkill=skill;game.Rules.Save.autoSkill=skill==0;
   typeof(GxdlGame).GetField("fightSpeed",Private).SetValue(game,speed);game.StartBattle();var sim=game.ActiveBattle;
-  var player=Text("Player Health Value");var enemy=Text("Enemy Health Value");var stats=Text("Battle Statistics");
+  var player=Text("Player Health Value");var enemy=Text("Enemy Health Value");var stats=new[]{Text("Battle Damage Done"),Text("Battle Damage Taken"),Text("Battle Healing Done")};
   int previousPlayer=sim.Player.hp,previousEnemy=sim.Enemy.hp,expectedDone=0,expectedTaken=0,expectedHealing=0;bool aligned=true,sawForecast=false,queuedHeal=false,healed=false;var impactFrames=new HashSet<int>();string last="";
   double until=Time.realtimeSinceStartupAsDouble+45;
   while(game.ActiveBattle!=null&&Time.realtimeSinceStartupAsDouble<until){
    yield return new WaitForEndOfFrame();int p=Hp(player),e=Hp(enemy);var sums=Totals(stats);
    expectedDone+=Math.Max(0,previousEnemy-e);expectedTaken+=Math.Max(0,previousPlayer-p);expectedHealing+=Math.Max(0,p-previousPlayer);previousPlayer=p;previousEnemy=e;
    aligned&=sums.Length==3&&sums[0]==expectedDone&&sums[1]==expectedTaken&&sums[2]==expectedHealing;
-   var combo=UnityEngine.Object.FindObjectOfType<GuxuCombatVfx>();int impact=combo?combo.ImpactCount:0;
-   string signature=p+"/"+e+"/"+stats.text+"/"+sim.Round+"/"+sim.DamageDone+"/"+sim.DamageTaken+"/"+sim.HealingDone+"/"+impact;
+   var combo=UnityEngine.Object.FindObjectOfType<GuxuCombatContacts>();int impact=combo?combo.ImpactCount:0;
+   string signature=p+"/"+e+"/"+string.Join(",",sums)+"/"+sim.Round+"/"+sim.DamageDone+"/"+sim.DamageTaken+"/"+sim.HealingDone+"/"+impact;
    if(signature!=last){contacts.Add(new{atUtc=DateTime.UtcNow.ToString("O"),frame=Time.frameCount,skill,speed,round=sim.Round,playerHp=p,enemyHp=e,displayed=sums,expectedFromVisibleHp=new[]{expectedDone,expectedTaken,expectedHealing},precomputed=new[]{sim.DamageDone,sim.DamageTaken,sim.HealingDone},comboImpact=impact});last=signature;}
    if(!sawForecast&&(sim.DamageDone>sums[0]||sim.DamageTaken>sums[1])){sawForecast=true;Capture("stats-"+skill+"-before-contact");}
    if(skill==0&&combo&&combo.IsPlaying&&impact>0&&impactFrames.Add(impact))Capture("stats-0-combo-contact-"+impact);

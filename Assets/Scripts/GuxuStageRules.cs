@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Gxdl {
 [Serializable] public class GuxuCombatTraits {
- public int criticalPercent=15,comboPercent,healPercent,counterPercent,shieldPercent,armorBreakPercent,dotPercent,lifeStealPercent,healingBonus;
+ public int criticalPercent=15,comboPercent,healPercent,counterPercent,shieldPercent,armorBreakPercent,dotPercent,lifeStealPercent,healingBonus,dodgePercent;
  public int comboDamagePercent=60,counterDamagePercent=50;
  public GuxuCombatTraits Copy()=>(GuxuCombatTraits)MemberwiseClone();
 }
@@ -27,7 +27,7 @@ namespace Gxdl {
 }
 public enum GuxuBattleEventKind {Attack,Combo,Heal,Counter,Skill,Shield,Poison,Break,Charge,Phase,Wave}
 public struct GuxuBattleEvent {
- public int round,amount,playerHp,enemyHp,playerShield,enemyShield,wave;public bool playerActor,critical;public GuxuBattleEventKind kind;public string label,playerStatus,enemyStatus;
+ public int round,amount,playerHp,enemyHp,playerShield,enemyShield,wave,avoidedDamage;public bool playerActor,critical;public GuxuBattleEventKind kind;public string label,playerStatus,enemyStatus;
 }
 public sealed class GuxuBattle {
  public readonly GuxuStage Stage;
@@ -73,7 +73,7 @@ public sealed class GuxuBattle {
    SkillQueued=false;SkillCooldown=GameRules.SkillCooldownTurns;
    if(Skill==1){int shield=Math.Min(Player.hp/2-PlayerShield,Player.hp*GameRules.ShieldHpPercent/100);PlayerShield+=shield;Add(events,true,GuxuBattleEventKind.Shield,shield,false,"玄甲盾");}
    else if(Skill==2)Heal(true,Player.hp*GameRules.HealHpPercent/100,events,"回春术");
-   else {if(Skill==3){enemyBreak=GameRules.ArmorBreakTurns;Add(events,true,GuxuBattleEventKind.Break,0,false,"碎甲剑 · 破甲"+GameRules.ArmorBreakTurns+"回合");}Strike(true,GuxuBattleEventKind.Skill,Skill==0?GameRules.SwordDamagePercent:GameRules.BreakSwordDamagePercent,events,GameRules.SkillNames[Skill]);}
+   else Strike(true,GuxuBattleEventKind.Skill,Skill==0?GameRules.SwordDamagePercent:GameRules.BreakSwordDamagePercent,events,GameRules.SkillNames[Skill],Skill==3);
   }
   if(PlayerHp<=0||EnemyHp<=0)return;
   int percent=!player&&Stage.boss&&Round%3==0?175:100;
@@ -83,21 +83,36 @@ public sealed class GuxuBattle {
   if(PlayerHp>0&&EnemyHp>0&&traits.healPercent>0)Heal(player,(player?Player.hp:Enemy.hp)*traits.healPercent/100,events,"复苏");
  }
  void Heal(bool player,int amount,List<GuxuBattleEvent> events,string label){int max=player?Player.hp:Enemy.hp,current=player?PlayerHp:EnemyHp;var traits=player?playerTraits:enemyTraits;int healed=Math.Min(max-current,amount*(100+traits.healingBonus)/100);if(healed<=0)return;if(player){PlayerHp+=healed;HealingDone+=healed;}else EnemyHp+=healed;Add(events,player,GuxuBattleEventKind.Heal,healed,false,label);}
- void Strike(bool player,GuxuBattleEventKind kind,int percent,List<GuxuBattleEvent> events,string label){
+ void Strike(bool player,GuxuBattleEventKind kind,int percent,List<GuxuBattleEvent> events,string label,bool breakArmor=false){
   var source=player?Player:Enemy;var target=player?Enemy:Player;var traits=player?playerTraits:enemyTraits;bool critical=Roll(traits.criticalPercent);
-  int penetration=traits.armorBreakPercent+((player?enemyBreak:playerBreak)>0?50:0);target.defense=target.defense*(100-Math.Min(80,penetration))/100;
+  int penetration=traits.armorBreakPercent+(breakArmor||(player?enemyBreak:playerBreak)>0?50:0);target.defense=target.defense*(100-Math.Min(80,penetration))/100;
   if(!player&&enraged)percent=percent*125/100;
-  int damage=GuxuStageRules.Damage(source,target,percent,critical),dealt=Hurt(player,damage,kind,critical,events,label);
-  if(PlayerHp<=0||EnemyHp<=0)return;
-  if(traits.lifeStealPercent>0)Heal(player,dealt*traits.lifeStealPercent/100,events,"吸收");
+  int damage=GuxuStageRules.Damage(source,target,percent,critical);
+  int? dealt=Hurt(player,damage,kind,critical,events,label,breakArmor);
+  if(!dealt.HasValue||PlayerHp<=0||EnemyHp<=0)return;
+  if(traits.lifeStealPercent>0)Heal(player,dealt.Value*traits.lifeStealPercent/100,events,"吸收");
   if(traits.dotPercent>0){if(player){enemyPoison=3;enemyDot=Math.Max(1,Enemy.hp*traits.dotPercent/100);}else {playerPoison=3;playerDot=Math.Max(1,Player.hp*traits.dotPercent/100);}}
   var defender=player?enemyTraits:playerTraits;
   // A counter is one reaction, never a recursive counter chain.
   if(Roll(defender.counterPercent))Hurt(!player,GuxuStageRules.Damage(target,source,defender.counterDamagePercent),GuxuBattleEventKind.Counter,false,events,"反击");
  }
- int Hurt(bool player,int amount,GuxuBattleEventKind kind,bool critical,List<GuxuBattleEvent> events,string label){int shield=player?EnemyShield:PlayerShield,absorbed=Math.Min(shield,amount);amount-=absorbed;if(player)EnemyShield-=absorbed;else PlayerShield-=absorbed;int actual=Math.Min(player?EnemyHp:PlayerHp,amount);if(player){EnemyHp-=actual;DamageDone+=actual;}else{PlayerHp-=actual;DamageTaken+=actual;}Add(events,player,kind,actual,critical,label+(absorbed>0?" · 护盾吸收"+absorbed:""));return actual;}
+ int? Hurt(bool player,int amount,GuxuBattleEventKind kind,bool critical,List<GuxuBattleEvent> events,string label,bool breakArmor=false){
+  var defender=player?enemyTraits:playerTraits;
+  if(amount>0&&kind!=GuxuBattleEventKind.Poison&&Roll(defender.dodgePercent)){
+   Add(events,player,kind,0,false,label,amount);return null;
+  }
+  if(breakArmor){
+   enemyBreak=GameRules.ArmorBreakTurns;
+   Add(events,true,GuxuBattleEventKind.Break,0,false,"碎甲剑 · 破甲"+GameRules.ArmorBreakTurns+"回合");
+  }
+  int shield=player?EnemyShield:PlayerShield,absorbed=Math.Min(shield,amount);amount-=absorbed;
+  if(player)EnemyShield-=absorbed;else PlayerShield-=absorbed;
+  int actual=Math.Min(player?EnemyHp:PlayerHp,amount);
+  if(player){EnemyHp-=actual;DamageDone+=actual;}else{PlayerHp-=actual;DamageTaken+=actual;}
+  Add(events,player,kind,actual,critical,label+(absorbed>0?" · 护盾吸收"+absorbed:""));return actual;
+ }
  bool Roll(int percent)=>percent>0&&random.Next(100)<Math.Min(100,percent);
- void Add(List<GuxuBattleEvent> events,bool player,GuxuBattleEventKind kind,int amount,bool critical,string label){events.Add(new GuxuBattleEvent{round=Round,amount=amount,playerHp=PlayerHp,enemyHp=EnemyHp,playerShield=PlayerShield,enemyShield=EnemyShield,wave=Wave,playerActor=player,kind=kind,critical=critical,label=label,playerStatus=PlayerStatus,enemyStatus=EnemyStatus});}
+ void Add(List<GuxuBattleEvent> events,bool player,GuxuBattleEventKind kind,int amount,bool critical,string label,int avoidedDamage=0){events.Add(new GuxuBattleEvent{round=Round,amount=amount,playerHp=PlayerHp,enemyHp=EnemyHp,playerShield=PlayerShield,enemyShield=EnemyShield,wave=Wave,playerActor=player,kind=kind,critical=critical,label=label,playerStatus=PlayerStatus,enemyStatus=EnemyStatus,avoidedDamage=avoidedDamage});}
 }
 public static class GuxuStageRules {
  public static readonly string[] DungeonNames={"淬兵遗窟","灵玉秘境","悟道幻境","聚灵洞天"};

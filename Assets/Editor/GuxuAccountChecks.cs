@@ -15,7 +15,7 @@ public sealed class GuxuAccountBuildCheck:IPreprocessBuildWithReport {
  public void OnPreprocessBuild(BuildReport report){
   if(report.summary.platform!=BuildTarget.Android)return;
   if(GuxuPhoneTestBuild.ValidateBuild(report))return;
-  var config=GuxuAccountConfig.Load();string error=config.Validate();
+  var config=GuxuAccountConfig.Load();string error=config.ValidateForBuild();
   if(error!=null)throw new BuildFailedException("账号接入未配置完成："+error+"。配置 Assets/Resources/Game/AccountConfig.json 后再构建。");
   if(PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.Android)!=config.androidPackageName)throw new BuildFailedException("Android 包名与 AccountConfig 不一致，请与 TapTap 后台登记信息保持一致。");
  }
@@ -91,6 +91,7 @@ public static class GuxuAccountChecks {
   try{
    var game=GxdlGame.Instance;Require(!game.CanPlay&&game.Rules==null,"game not loaded before login");
    game.Home();game.Chop();game.ResolveDrop(true);game.StartBattle();Require(game.Rules==null,"gameplay entrypoints cannot bypass login");
+   var smsTab=UnityEngine.Object.FindObjectsOfType<Button>().Single(b=>b.name=="Account Sms Tab");if(smsTab.interactable)smsTab.onClick.Invoke();
    var buttons=UnityEngine.Object.FindObjectsOfType<Button>();
    Require(buttons.Single(b=>b.name=="Account Tap Login").GetComponentInChildren<Text>().text=="TapTap 账号登录"&&buttons.Any(b=>b.name=="Account Phone Login")&&buttons.Any(b=>b.name=="Account Send Code"),"TapTap and phone login visible");
    var fields=UnityEngine.Object.FindObjectsOfType<InputField>();Require(fields.Length==2,"independent phone and OTP inputs");

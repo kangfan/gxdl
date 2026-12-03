@@ -25,7 +25,7 @@ public static class GuxuFullOpsShot
     const string Receipt = "Logs/qa/full-s2-ops.txt";
     const string ShotDir = "Logs/qa/full-shots";
     const string Md5Log = "Logs/qa/full-md5.txt";
-    const string Username = "gxdl_high", Password = "GxdlHigh123!";
+    const string Username = "gxdl003", Password = "123456";
     const string HighScopeFile = "gxdl-account-e7a96b7d6cf23db75cecfb716757742f7c14318572db623ca0af97f6f811cd14";
     static bool running;
 

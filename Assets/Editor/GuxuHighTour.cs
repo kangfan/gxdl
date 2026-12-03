@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 高级体验账号全系统巡游：登录 gxdl_high，逐系统试玩（破封→装备→主线战斗→锻造→
+/// 高级体验账号全系统巡游：登录 gxdl003，逐系统试玩（破封→装备→主线战斗→锻造→
 /// 天赋→灵玉→秘境速通→古塔→商城→背包→战备→洞府→图鉴），每步截图并输出数值快照到
 /// Logs/qa/high-tour.txt。巡游前的存档备份在 Logs/qa/high-tour-save-backup.json。
 /// 体验账号进度按设计持久保存，不自动回滚；如需恢复用备份覆盖存档文件。
@@ -20,7 +20,7 @@ public static class GuxuHighTour
     const string Key = "GXDL.Accounts.PhoneTest", RunKey = "GXDL.Exp.HighTour";
     const string Receipt = "Logs/qa/high-tour.txt";
     const string ShotDir = "Logs/qa/tour";
-    const string Username = "gxdl_high", Password = "GxdlHigh123!";
+    const string Username = "gxdl003", Password = "123456";
     static bool running;
 
     static string Root => Directory.GetParent(Application.dataPath)?.FullName ?? ".";

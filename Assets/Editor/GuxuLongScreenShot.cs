@@ -21,7 +21,7 @@ public static class GuxuLongScreenShot
     const string Key = "GXDL.Accounts.PhoneTest";
     const string Receipt = "Logs/qa/longscreen-shot.txt";
     const string ShotDir = "Logs/qa/longscreen-shots";
-    const string Username = "gxdl_high", Password = "GxdlHigh123!";
+    const string Username = "gxdl003", Password = "123456";
     static bool running, resApplied;
     static int previousSizeIndex = -1;
 

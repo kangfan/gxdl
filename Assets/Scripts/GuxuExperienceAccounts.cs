@@ -7,6 +7,7 @@ namespace Gxdl {
 public static class GuxuExperienceAccounts {
  public static bool Enabled {
   get {
+   if(GuxuAccountConfig.LocalPasswordValidation)return true;
 #if UNITY_EDITOR
    return true;
 #else
@@ -14,22 +15,18 @@ public static class GuxuExperienceAccounts {
 #endif
   }
  }
- public static bool IsUsername(string username)=>Enabled&&(username=="gxdl_new"||username=="gxdl_mid"||username=="gxdl_high");
+ public static bool IsUsername(string username)=>Enabled&&(username=="gxdl001"||username=="gxdl002"||username=="gxdl003");
  public static string Identity(string profile)=>"device-test:experience:v1:"+profile;
  public static string Scope(string profile)=>GuxuAccountConfig.Hash(Identity(profile));
  public static string Authenticate(string username,string password){
-#if GXDL_PHONE_TEST || UNITY_EDITOR
   if(!Enabled)return null;
-  if(username=="gxdl_new"&&password=="GxdlNew123!")return "new";
-  if(username=="gxdl_mid"&&password=="GxdlMid123!")return "mid";
-  if(username=="gxdl_high"&&password=="GxdlHigh123!")return "high";
-#endif
+  if(username=="gxdl001"&&password=="123456")return "new";
+  if(username=="gxdl002"&&password=="123456")return "mid";
+  if(username=="gxdl003"&&password=="123456")return "high";
   return null;
  }
  public static string Profile(string scope){
-#if !UNITY_EDITOR
-  if(!GuxuPhoneTestLogin.Enabled)return null;
-#endif
+  if(!Enabled)return null;
   foreach(string profile in new[]{"new","mid","high"})if(Scope(profile)==scope)return profile;
   return null;
  }

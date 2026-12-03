@@ -1,0 +1,552 @@
+{
+  "black-armour-boss": {
+    "name": "横扫斩",
+    "sourceGround": [
+      0.8121546961325967,
+      0.8839779005524862
+    ],
+    "idleDuration": 1.9,
+    "idle": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/black-armour-boss/idle-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/black-armour-boss/idle-b",
+      "ground": [
+        236,
+        390
+      ],
+      "scale": 0.8925373134328358,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        5,
+        11
+      ]
+    },
+    "attack": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/black-armour-boss/attack-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/black-armour-boss/attack-b",
+      "ground": [
+        236,
+        390
+      ],
+      "scale": 1.0794223826714802,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        11,
+        5
+      ]
+    },
+    "contactFrame": 8
+  },
+  "ember-forge-boss": {
+    "name": "重锤砸击",
+    "sourceGround": [
+      0.7845303867403315,
+      0.930939226519337
+    ],
+    "idleDuration": 1.9,
+    "idle": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/ember-forge-boss/idle-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/ember-forge-boss/idle-b",
+      "ground": [
+        236,
+        390
+      ],
+      "scale": 1.294871794871795,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        5,
+        11
+      ]
+    },
+    "attack": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/ember-forge-boss/attack-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/ember-forge-boss/attack-b",
+      "ground": [
+        236,
+        390
+      ],
+      "scale": 1.5863874345549738,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        11,
+        5
+      ]
+    },
+    "contactFrame": 8
+  },
+  "frost-moon-boss": {
+    "name": "寒月凝霜",
+    "sourceGround": [
+      0.55078125,
+      0.6953125
+    ],
+    "idleDuration": 1.9,
+    "idle": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/frost-moon-boss/idle-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/frost-moon-boss/idle-b",
+      "ground": [
+        172,
+        227
+      ],
+      "scale": 0.8316831683168316,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        5,
+        11
+      ]
+    },
+    "attack": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/frost-moon-boss/attack-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/frost-moon-boss/attack-b",
+      "ground": [
+        172,
+        227
+      ],
+      "scale": 0.7741935483870968,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        11,
+        5
+      ]
+    },
+    "contactFrame": 8
+  },
+  "nether-court-boss": {
+    "name": "判官笔·断生死",
+    "sourceGround": [
+      0.52734375,
+      0.66015625
+    ],
+    "idleDuration": 1.9,
+    "idle": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/nether-court-boss/idle-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/nether-court-boss/idle-b",
+      "ground": [
+        172,
+        227
+      ],
+      "scale": 0.7293577981651376,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        5,
+        11
+      ]
+    },
+    "attack": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/nether-court-boss/attack-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/nether-court-boss/attack-b",
+      "ground": [
+        172,
+        227
+      ],
+      "scale": 0.7429906542056075,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        11,
+        5
+      ]
+    },
+    "contactFrame": 8
+  },
+  "sky-tower-guardian": {
+    "name": "重锤压阵",
+    "sourceGround": [
+      0.35833333333333334,
+      0.9572519083969465
+    ],
+    "idleDuration": 1.9,
+    "idle": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/sky-tower-guardian/idle-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/sky-tower-guardian/idle-b",
+      "ground": [
+        123,
+        395
+      ],
+      "scale": 4.105960264900662,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        5,
+        11
+      ]
+    },
+    "attack": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/sky-tower-guardian/attack-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/sky-tower-guardian/attack-b",
+      "ground": [
+        123,
+        395
+      ],
+      "scale": 4.119601328903655,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        11,
+        5
+      ]
+    },
+    "contactFrame": 8
+  },
+  "star-desert-boss": {
+    "name": "重拳砸击",
+    "sourceGround": [
+      0.39453125,
+      0.89453125
+    ],
+    "idleDuration": 1.9,
+    "idle": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/star-desert-boss/idle-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/star-desert-boss/idle-b",
+      "ground": [
+        126,
+        387
+      ],
+      "scale": 0.6481481481481481,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        5,
+        11
+      ]
+    },
+    "attack": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/star-desert-boss/attack-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/star-desert-boss/attack-b",
+      "ground": [
+        126,
+        387
+      ],
+      "scale": 0.6481481481481481,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        11,
+        5
+      ]
+    },
+    "contactFrame": 8
+  },
+  "sunken-swords-boss": {
+    "name": "执令斩",
+    "sourceGround": [
+      0.535593220338983,
+      0.9525423728813559
+    ],
+    "idleDuration": 1.9,
+    "idle": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/sunken-swords-boss/idle-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/sunken-swords-boss/idle-b",
+      "ground": [
+        140,
+        390
+      ],
+      "scale": 0.8275862068965517,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        5,
+        11
+      ]
+    },
+    "attack": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/sunken-swords-boss/attack-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/sunken-swords-boss/attack-b",
+      "ground": [
+        140,
+        390
+      ],
+      "scale": 1.1578947368421053,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        11,
+        5
+      ]
+    },
+    "contactFrame": 6
+  },
+  "thunder-marsh-boss": {
+    "name": "裂霄突刺",
+    "sourceGround": [
+      0.7554585152838428,
+      0.8820960698689956
+    ],
+    "idleDuration": 1.9,
+    "idle": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/thunder-marsh-boss/idle-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/thunder-marsh-boss/idle-b",
+      "ground": [
+        236,
+        390
+      ],
+      "scale": 0.6105263157894737,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        5,
+        11
+      ]
+    },
+    "attack": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/thunder-marsh-boss/attack-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/thunder-marsh-boss/attack-b",
+      "ground": [
+        236,
+        390
+      ],
+      "scale": 0.9560439560439561,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        11,
+        5
+      ]
+    },
+    "contactFrame": 8
+  },
+  "venom-hollow-boss": {
+    "name": "毒液喷射",
+    "sourceGround": [
+      0.9694323144104804,
+      0.8078602620087336
+    ],
+    "idleDuration": 1.9,
+    "idle": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/venom-hollow-boss/idle-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/venom-hollow-boss/idle-b",
+      "ground": [
+        294,
+        365
+      ],
+      "scale": 0.759493670886076,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        5,
+        11
+      ]
+    },
+    "attack": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/venom-hollow-boss/attack-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/venom-hollow-boss/attack-b",
+      "ground": [
+        294,
+        365
+      ],
+      "scale": 0.7361963190184049,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        11,
+        5
+      ]
+    },
+    "contactFrame": 8
+  },
+  "verdant-ruins-boss": {
+    "name": "木根横扫",
+    "sourceGround": [
+      0.4972375690607735,
+      0.9475138121546961
+    ],
+    "idleDuration": 1.9,
+    "idle": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/verdant-ruins-boss/idle-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/verdant-ruins-boss/idle-b",
+      "ground": [
+        236,
+        390
+      ],
+      "scale": 1.3574468085106384,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        5,
+        11
+      ]
+    },
+    "attack": {
+      "texture": "Game/Guxu/Expansion/EnemySingleAttack/verdant-ruins-boss/attack-a",
+      "continuationTexture": "Game/Guxu/Expansion/EnemySingleAttack/verdant-ruins-boss/attack-b",
+      "ground": [
+        236,
+        390
+      ],
+      "scale": 1.291497975708502,
+      "frames": [
+        0,
+        6,
+        1,
+        7,
+        2,
+        8,
+        3,
+        9,
+        4,
+        10,
+        11,
+        5
+      ]
+    },
+    "contactFrame": 8
+  }
+}

@@ -43,7 +43,7 @@ public static class GuxuUIStyleCombatCheck {
   var stage=GuxuStageConfig.Load().stages[99];int progress=rules.Save.stage;game.ShowBattlePrep(stage);yield return Action("click","Ruins Challenge");
   var battle=game.ActiveBattle;Require(battle!=null&&battle.Stage==stage,"real selected encounter started");
   Require(Text("Battle Enemy Name").text==stage.guardianName,"enemy name reads selected config");
-  var boss=GuxuBossAnimations.Find(stage.enemyKey);Require(boss!=null&&GameObject.Find("Battle Enemy Portrait").GetComponent<Image>().sprite==boss.Frame(boss.idleFrame),"boss portrait uses the actual encounter atlas rather than the generic guardian");
+  var boss=GuxuBossAnimations.Find(stage.enemyKey);Require(boss!=null&&GameObject.Find("Battle Enemy Portrait").GetComponent<Image>().sprite==boss.Portrait(),"boss portrait uses the actual encounter portrait rather than the generic guardian");
   Require(Fits(Rect("Battle Enemy HUD"))&&Fits(Rect("Battle Player HUD"))&&Fits(Rect("Cast Skill")),"compact HUD fits standard viewport");
   Require(Rect("Battle Enemy HUD").rect.height<=150&&Rect("Battle Player HUD").rect.height<=120,"HUD leaves room for combatants");
   Require(GameObject.Find("Encounter ground")==null&&GameObject.Find("Battle Action Panel")==null,"obsolete full-width scene/action cards removed");

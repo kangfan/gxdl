@@ -11,7 +11,7 @@ const allowed = resolve(__dirname, '../../Reference/ClientServerIntegration20261
 if (!directory.startsWith(allowed)) throw new Error('Use a unique directory within this QA batch');
 mkdirSync(directory, { recursive: true });
 const secret = randomBytes(32).toString('hex');
-const credentials = [{username:'gxdl_new',password:'GxdlNew123!',profile:'new'}, {username:'gxdl_mid',password:'GxdlMid123!',profile:'mid'}, {username:'gxdl_high',password:'GxdlHigh123!',profile:'high'}];
+const credentials = [{username:'gxdl001',password:'123456',profile:'new'}, {username:'gxdl002',password:'123456',profile:'mid'}, {username:'gxdl003',password:'123456',profile:'high'}];
 const profiles = require('../../Server/experience-social-profiles.json');
 const accounts = new Accounts({ databasePath: join(directory, 'test.db'), secret, sendSms: async () => { throw new Error('No SMS in QA'); } });
 const login = experienceAuthenticator(accounts, profiles), social = new Social(accounts);

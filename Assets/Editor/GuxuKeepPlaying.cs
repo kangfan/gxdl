@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 保持运行查看：自动以高级体验号（gxdl_high）真实登录并跳过开场，
+/// 保持运行查看：自动以高级体验号（gxdl003）真实登录并跳过开场，
 /// 之后不设 deadline、不自动退 Play，把主界面留在屏上供用户亲自查看/操作。
 /// 菜单：GXDL/QA/Keep Playing (high)。退出 Play 由用户手动执行；
 /// 查看期间产生的存档写入为正常游玩语义，不做还原。
@@ -15,7 +15,7 @@ using UnityEngine.UI;
 public static class GuxuKeepPlaying
 {
     const string RunKey = "GXDL.KeepPlaying";
-    const string Username = "gxdl_high", Password = "GxdlHigh123!";
+    const string Username = "gxdl003", Password = "123456";
     static bool loginSent;
     static float openingSince = -1f;
 

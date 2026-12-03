@@ -49,7 +49,7 @@ public static class GuxuLocalRenameQa {
  static string Name(string profile)=>profile=="new"?"本地新手":profile=="mid"?"本地中级":"本地高级";
  static async Task Login(GxdlGame game,GuxuAccountSession account,string profile){
   if(account.CanPlay||account.CanCertify){game.CloseModal();account.Logout();await Until(()=>game.EntryStage==GuxuEntryStage.Login);}
-  account.LoginPassword("gxdl_"+profile,profile=="new"?"GxdlNew123!":profile=="mid"?"GxdlMid123!":"GxdlHigh123!");
+  account.LoginPassword((profile=="new"?"gxdl001":profile=="mid"?"gxdl002":"gxdl003"),"123456");
   await Until(()=>game.EntryStage==GuxuEntryStage.Opening);game.SkipStory();await Until(()=>game.CanPlay);
  }
  static void Rename(string value){Button("Home Rename").onClick.Invoke();Input().text=value;Button("保存昵称").onClick.Invoke();}

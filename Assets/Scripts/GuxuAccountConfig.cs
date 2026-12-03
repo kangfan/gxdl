@@ -7,10 +7,19 @@ using UnityEngine;
 namespace Gxdl {
 [Serializable]
 public sealed class GuxuAccountConfig {
+ // Temporary local password mode: restore server validation and remove shipped test credentials together.
+ // TapTap/SMS retain their SDK, server and compliance requirements independently.
+ public static bool LocalPasswordValidation=>true;
  public string clientId="",clientToken="",androidPackageName="com.localrebuild.guxudalu";
  public int ageRating; // Set only to the submission age confirmed by the owner.
  public string phoneApiBaseUrl="",termsUrl="",privacyUrl="",policyVersion="1";
  public static GuxuAccountConfig Load(){var asset=Resources.Load<TextAsset>("Game/AccountConfig");return asset?JsonUtility.FromJson<GuxuAccountConfig>(asset.text):new GuxuAccountConfig();}
+ public string ValidateForBuild(){
+  if(!LocalPasswordValidation)return Validate();
+  if(ageRating!=8&&ageRating!=12&&ageRating!=16)return "请配置已确认的适龄级别";
+  if(string.IsNullOrWhiteSpace(androidPackageName))return "请配置 Android 包名";
+  return null;
+ }
  public string Validate(bool includePhone=true){
   if(string.IsNullOrWhiteSpace(clientId)||string.IsNullOrWhiteSpace(clientToken))return "请配置 TapTap Client ID 和 Client Token";
   if(!Https(termsUrl)||!Https(privacyUrl)||string.IsNullOrWhiteSpace(policyVersion))return "请配置用户协议、隐私政策的 HTTPS 地址及版本";

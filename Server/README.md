@@ -119,7 +119,7 @@ TapTap 客户端换票按用户最新要求暂缓，原 TapTap 登录方法未�
 
 1. 在 `Server` 目录的独立 PowerShell 终端执行 `$env:ENABLE_EXPERIENCE_SOCIAL='1'`，然后 `node experience-social.cjs`。它仅监听 `127.0.0.1:18081`，使用 `data/experience-social/` 独立数据库，不是生产服务器入口。
 2. Unity 停止状态执行 `GXDL/QA/Submission Social Preview`。此既有菜单备份体验账号存档/偏好并进入体验账号模式。
-3. 登录页切换到“体验账号密码”，使用已有体验账号 `gxdl_new`、`gxdl_mid` 或 `gxdl_high` 登录（开发测试凭据在 `Assets/Scripts/GuxuExperienceAccounts.cs`）。普通“高级体验账号登录”预览没有体验密码社交会话，不能代替这一步。
+3. 登录页使用“账号密码”，低、中、高档分别为 `gxdl001`、`gxdl002`、`gxdl003`，密码均为 `123456`（2026-12-03 更新）。旧账号及旧密码不再接受；本地账号作用域与体验社交 profile 身份不变。登录本身不联网，后续显式打开社交功能才请求体验社交服务。
 4. 在主界面设置打开“好友与聊天”：改名、搜索对方完整昵称、申请/接受好友，进入好友私聊或顶部“世界聊天”。通过账号面板退出后用另一体验账号检查双向状态。每次打开社交页会从服务器同步昵称。
 5. 结束使用 `GXDL/QA/Submission Social Preview End`，等待退出 Play，确认 `Reference/SubmissionFeedback20261117/social-review-session.txt` 指向目录存在新的 `restored.txt`；终端按 Ctrl+C 停止本机服务。不要与其它角色同时操作 Unity。
 

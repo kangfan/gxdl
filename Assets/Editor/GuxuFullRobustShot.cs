@@ -23,7 +23,7 @@ public static class GuxuFullRobustShot
     const string Key = "GXDL.Accounts.PhoneTest";
     const string Receipt = "Logs/qa/full-s3-robust.txt";
     const string ShotDir = "Logs/qa/full-shots";
-    const string Username = "gxdl_high", Password = "GxdlHigh123!";
+    const string Username = "gxdl003", Password = "123456";
     const string HighScopeFile = "gxdl-account-e7a96b7d6cf23db75cecfb716757742f7c14318572db623ca0af97f6f811cd14";
     const string AltScopeFile = "gxdl-account-fd22b182bf4094d5b6a9c54c9700cc073594b49ca127a4e2c43b518b600d3f91";
     static bool running;

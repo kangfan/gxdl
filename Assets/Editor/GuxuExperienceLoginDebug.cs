@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 体验账号登录调试：开启 PhoneTest 开关进入 Play，用高级体验账号（gxdl_high）走
+/// 体验账号登录调试：开启 PhoneTest 开关进入 Play，用高级体验账号（gxdl003）走
 /// 账号密码登录链路，产出 Logs/qa/experience-login.txt。体验账号存档按 scope 隔离，
 /// 结束后仅恢复原账号 scope 与开场剧情 PlayerPrefs，不动主账号存档。
 /// </summary>
@@ -18,7 +18,7 @@ public static class GuxuExperienceLoginDebug
 {
     const string Key = "GXDL.Accounts.PhoneTest", RunKey = "GXDL.Exp.LoginQA";
     const string Receipt = "Logs/qa/experience-login.txt";
-    const string Username = "gxdl_high", Password = "GxdlHigh123!";
+    const string Username = "gxdl003", Password = "123456";
     static bool running;
 
     static string Root => Directory.GetParent(Application.dataPath)?.FullName ?? ".";

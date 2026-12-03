@@ -13,17 +13,21 @@ public partial class GxdlGame {
 
   }
   combatBackdrop.name="Battle Scenery";combatBackdrop.color=Color.Lerp(combatBackdrop.color,new Color(.30f,.40f,.43f),.32f);
-  GuxuParticleFx.Sort(combatBackdrop.transform,-40);
+  SetBattleDrawOrder(combatBackdrop.gameObject,-40);
+ }
+ void SetBattleDrawOrder(GameObject layer,int order){
+  var canvas=layer.AddComponent<Canvas>();canvas.overrideSorting=true;canvas.sortingOrder=order;
  }
  Image EncounterEnemy(GuxuStage stage,Transform arena){
   string key=stage.mode==0&&!stage.boss?"chapter-"+stage.region.ToString("00")+(stage.room%5==0?"-elite":"-normal"):stage.enemyKey;
   string path="Game/Guxu/Expansion/Enemies/"+key;bool supplied=Resources.Load<Texture2D>(path)!=null;
   float size=stage.boss?390:310;var enemyImage=Img(supplied?path:"Game/Guxu/Final/guardian",arena,stage.boss?365:405,stage.boss?440:500,size,size);enemyImage.preserveAspect=true;
-  // 战斗界面优化：敌方实体提亮（减少暗色罩染），灵韵光环增强。
   if(!supplied)enemyImage.color=Color.Lerp(Color.white,EncounterColors[Mathf.Clamp(stage.region-1,0,14)],.45f);
-  var aura=Rect("Enemy Spirit Seal",enemyImage.transform,size*.18f,size*.4f,size*.65f,size*.65f).gameObject.AddComponent<GuxuSoftVfx>();aura.raycastTarget=false;aura.color=new Color(.4f,.8f,.9f,stage.boss?.28f:.18f);aura.transform.SetAsFirstSibling();
-  if(stage.boss&&GuxuBossAnimations.Find(stage.enemyKey)!=null)enemyImage.gameObject.AddComponent<GuxuBossMotion>().Bind(stage.enemyKey);
-  else enemyImage.gameObject.AddComponent<GuxuEnemyIdle>();return enemyImage;
+  var boss=stage.boss?GuxuBossAnimations.Find(stage.enemyKey):null;
+  bool inTower=stage.mode==2;
+  if(boss!=null)enemyImage.gameObject.AddComponent<GuxuBossMotion>().Bind(boss,inTower);
+  else enemyImage.gameObject.AddComponent<GuxuEnemyMotion>().Bind(inTower?"sky-tower-guardian":key,inTower);
+  return enemyImage;
  }
 }
 // Additional scenery stays behind the combatants and keeps both standing areas clear.
@@ -43,10 +47,6 @@ public sealed class GuxuEncounterBackdrop:MaskableGraphic {
  static void Triangle(VertexHelper vh,Vector2 a,Vector2 b,Vector2 c,Color color){int start=vh.currentVertCount;vh.AddVert(a,color,Vector2.zero);vh.AddVert(b,color,Vector2.zero);vh.AddVert(c,color,Vector2.zero);vh.AddTriangle(start,start+1,start+2);}
  static void Quad(VertexHelper vh,Vector2 a,Vector2 b,Color color){int n=vh.currentVertCount;vh.AddVert(a,color,Vector2.zero);vh.AddVert(new Vector2(b.x,a.y),color,Vector2.zero);vh.AddVert(b,color,Vector2.zero);vh.AddVert(new Vector2(a.x,b.y),color,Vector2.zero);vh.AddTriangle(n,n+1,n+2);vh.AddTriangle(n,n+2,n+3);}
  static void Strip(VertexHelper vh,Vector2 a,Vector2 b,float width,Color color){Vector2 d=(b-a).normalized;var n=new Vector2(-d.y,d.x)*width*.5f;int i=vh.currentVertCount;vh.AddVert(a-n,color,Vector2.zero);vh.AddVert(a+n,color,Vector2.zero);vh.AddVert(b+n,color,Vector2.zero);vh.AddVert(b-n,color,Vector2.zero);vh.AddTriangle(i,i+1,i+2);vh.AddTriangle(i,i+2,i+3);}
-}
-public sealed class GuxuEnemyIdle:MonoBehaviour {
- Vector3 original;void Awake(){original=transform.localScale;}
- void Update(){transform.localScale=new Vector3(original.x*(1+Mathf.Sin(Time.time*2.1f)*.008f),original.y*(1+Mathf.Sin(Time.time*2.1f)*.012f),1);}
 }
 public sealed class GuxuBattleSound:MonoBehaviour {
  AudioSource source;AudioClip[] clips;

@@ -9,5 +9,5 @@ namespace UnityEngine {
 }
 namespace Gxdl {
  public static class GuxuPhoneTestLogin {public static bool Enabled=true;}
- public static class GuxuAccountConfig {public static string Hash(string text)=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant();}
+ public static class GuxuAccountConfig {public static bool LocalPasswordValidation=>true;public static string Hash(string text)=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant();}
 }

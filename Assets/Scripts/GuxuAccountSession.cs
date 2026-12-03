@@ -141,7 +141,7 @@ public sealed partial class GuxuAccountSession:MonoBehaviour,ITapInitCallback {
    if(!System.Text.RegularExpressions.Regex.IsMatch(username,@"\A[A-Za-z0-9._@+\-]{3,64}\z"))
     throw new GuxuAccountException("账号需为3至64位字母、数字或 ._@+-");
    if(password.Length>128)throw new GuxuAccountException("密码过长");
-   if(GuxuExperienceAccounts.IsUsername(username)){LoginExperience(username,password);return;}
+   if(GuxuAccountConfig.LocalPasswordValidation||GuxuExperienceAccounts.IsUsername(username)){LoginExperience(username,password);return;}
    RequireConsent();IsBusy=true;Notify("正在验证账号密码……");
    await EnsureSdk();if(!this||attempt!=lifetime)return;
    var reply=await GuxuPhoneApi.Request(Config.phoneApiBaseUrl,"password/login",new{username,password});

@@ -894,3 +894,59 @@ WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快�
 
 - 状态 delivered（Unity 编辑器）。资源秘境和主线挑战共用现有新版战斗 HUD，保留地区、角色和实际战斗数据，通天古塔仍使用独立战斗界面。
 - 主线第 7 关双波与第 200 关首领预警、倍速、技能、退出及秘境和古塔回归，共 54 项隔离检查通过。主工程零错误零警告，预制体 GUID、存档、偏好和原登录状态核验一致。证据 `Reference/MainlineBattleHud20261202-r01/isolated-final/result.json`。
+
+## ENEMY-ATTACK-MOTION-20261203：敌方动作随攻击事件出手
+
+- 状态 delivered（Unity 编辑器）。设计与独立体验 `/root/enemy_attack_motion`，开发与技术 `/root/enemy_attack_motion/implementation`。用户要求所有怪物在攻击时播放攻击动作，覆盖主线、资源秘境、通天古塔。
+- 验收标准及试玩矩阵见 `Reference/EnemyAttackMotion20261203-r01/DESIGN-AND-ACCEPTANCE.md`。专属首领动作及多段命中沿用既有资源，其他敌人含古塔第 100 层以当前立绘补程序动作。攻防数值、战斗事件及结算从现有规则读取。
+- 技术 9 项通过，逐关真实构造 340 个敌人实例，69 关有专属帧，271 关走通用动作。独立体验 50 项通过，抽查主线第 1、5、10 关、灵玉秘境第 1 阶和古塔第 100 层，覆盖 ×1/×2/×3、全盾吸收、专属三段及古塔中途退出与重进。证据 `Reference/EnemyAttackMotion20261203-r01/EXPERIENCE-RESULT.md`。
+- 主工程完整编译 0 错误、0 警告，三份源码与最终测试件哈希一致，正式程序集已加载动作类型和事件分派。进入前后的编辑器 Edit/Stopped、场景状态、九份存档与五项偏好快照一致。
+
+## ENEMY-LIMB-ATTACKS-20261203：敌方兵器与肢体出手返工
+
+- 状态 implementing。用户更正上轮判据，要求实际可见的刺、砍、横扫等出手。保存上轮事件同步和退出修复。设计与独立体验 `/root/enemy_attack_motion`，开发 `/root/enemy_attack_motion/implementation`。
+- 十章普通/精英 20 套立绘与古塔同一锤卫立绘需要真实肢体演出，按二十一套原始造型的武器和体型安排刺、劈、砸、扫、挥爪；原专属首领帧另核。设计和验收见 `Reference/EnemyLimbAttacks20261203-r01/DESIGN-AND-ACCEPTANCE.md`。
+
+### BOSS-LIMB-SETS-20261203：逐首领配套循环待机与攻击
+
+- 状态 pilot-verified，待用户确认是否批量。灵玉秘境「星砂巨像」是本轮唯一实施的造型。待机及重拳砸击、星砂震荡、陨星投掷、星砂漩涡各有 12 张不同实际关键帧，共 60 张，保持原 7 个命中点。
+- 隔离 Unity 技术 11 项和独立体验 18 项通过，覆盖真实挑战、三档倍速、四招完整逐帧、命中和退出，隔离存档恢复。暂未导入正式工程或扩到其他角色。证据与可播放动图见 `Reference/BossLimbSets20261203-r01/STAR-GOLEM-PREVIEW.md`。
+
+### ENEMY-SINGLE-ATTACK-20261203：逐怪唯一实际肢体攻击
+
+- 状态 delivered（Unity 编辑器）。用户确认开始批量，明确每个怪物或首领只配一套肢体攻击，删除多余运行攻击资源。按实际视觉造型核对 31 套，覆盖主线、资源秘境和古塔 340 关。每套的待机与攻击各 12 张不同姿势。星砂巨像复用试样中的待机与重拳砸击。
+- 唯一攻击及验收矩阵 `Reference/EnemySingleAttack20261203-r02/DESIGN-AND-ACCEPTANCE.md`。资源新批 `ResourceCache/EnemySingleAttack20261203-r02/`，设计及体验 `/root/enemy_attack_motion`，开发 `/root/enemy_attack_motion/implementation`。
+- 技术 15 项通过，覆盖 340 关装配与每个实际身份的唯一攻势；16 场独立实战 103 项通过，覆盖三档速度、全盾吸收、星砂连续三次与古塔攻击中途退出。证据与动图 `Reference/EnemySingleAttack20261203-r02/EXPERIENCE-RESULT.md`。
+- 正式接入 124 张动画图集，10 份旧首领图集裁为单张头像，保留原 GUID 并备份旧全图，移除旧多招帧表和 210 个旧姿势锚。主工程编译 0 错误、0 警告，存档、偏好和接入前后编辑器快照一致。
+
+## COMBAT-EFFECTS-REMOVAL-20261203：战斗去装饰特效
+
+- 状态 delivered（Unity 编辑器）。用户要求移除战斗特效，主线、资源秘境、古塔共用规则。静态 HUD、角色出手与受击姿势、数字飘字、危险文字、读数、规则与结算保留。星砂短突进的单只样例另外录无特效实拍保留在隔离预览。
+- 核对清单与验收 `Reference/CombatEffectsRemoval20261203-r01/DESIGN-AND-ACCEPTANCE.md`，设计复核 `/root/enemy_attack_motion`，开发 `/root/enemy_attack_motion/implementation`。
+- 主线、秘境和古塔等实际隔离测试 16 项、独立星砂无特效单样例 12 项通过。正式编译 0 错误、0 警告，编辑器状态与偏好一致。接入后临时快照中的三组体验档变化对应并行登录测试夹具，其测试结束后另证已恢复原存档。实拍、核验与主工程证据 `Reference/CombatEffectsRemoval20261203-r01/INDEPENDENT-REVIEW.md`。
+
+## PLAYER-ATTACK-ADVANCE-20261203：主角攻击前短距突进
+
+- 状态 delivered（Unity 编辑器）。用户追加主角先突进小段再播放攻击动作。主线、资源秘境和古塔共用主角短进与骨骼出手，三段共用一个停点，收势后归位。防护、治疗、蚀灵等事件维持原地，攻击段命中时点与伤害保留。星砂单只短突进仍在独立预览。
+- 主线第 1 关、灵玉秘境第 1 阶和古塔第 100 层的实际入口覆盖 ×1、×2、×3，双竖屏尺寸技术检查 79 项。独立核对主线 ×1 实录帧，主角先前移约 67 像素而后挥剑，双方躯干留有间距。普通攻击命中与血条、飘字和输出同步，御剑三连三次扣血均发生在同一停点，收势回原点。
+- 主工程编译 0 错误、0 警告，接入前后九个存档、偏好、场景和 Edit 状态快照哈希一致。设计 `Reference/PlayerAttackAdvance20261203-r01/DESIGN-AND-ACCEPTANCE.md`，技术及实拍 `Reference/PlayerAttackApproach20261203-r01/DELIVERY.md`。设计复核 `/root/enemy_attack_motion`，开发 `/root/player_attack_approach`。
+
+## LOCAL-ACCOUNT-VALIDATION-20261203：三档账号统一本地验证
+
+- 状态 technical-verified；开发 `/root/experience_login`。按用户新指令账号密码暂时不走服务器，显式 LocalPasswordValidation=true：编辑器、普通 Android、专用测试包均只接受三档既有账号正确密码，未知号/错误/空字段本地拒绝。既有隔离作用域、种子和本地昵称保留，TapTap/SMS真实链路不变。
+- 普通 Android 的本地模式构建配置校验免除SDK/账号服务/协议地址前置，保留适龄、包名匹配和原构建/签名规则。未自动打包。
+- 本轮90项实际UI/登录断言PASS，认证及社交HTTP请求0；Unity与两Android C#分支编译通过，两个玩家条件编译程序集实际认证方法调用PASS。原存档/Prefs恢复，编辑器恢复stopped。Console保留原有Unity MCP插件WebSocket错误，不算游戏错误或无错误声明。
+- 证据 `Reference/LocalAccountValidation20261203/DELIVERY.md`。未APK构建、安装运行、真机验证；固定本地凭据属于临时模式，恢复线上验证须一并移除普通包中的测试凭据。
+
+## SIMPLE-EXPERIENCE-ACCOUNTS-20261203：简化账号凭据
+
+- 低/中/高三档改为 gxdl001/gxdl002/gxdl003，统一密码123456；旧账号及密码失效。new/mid/high身份与存档scope不变，旧进度和本地昵称直接读取。
+- 当前自动化、QA、调试工具及体验社交配置同步；历史证据保留。104项实际检查PASS，普通Android/PhoneTest编译及玩家IL认证调用通过；体验社交仅内存验证旧UUID不变，未部署。原存档/Prefs和编辑器停止状态已恢复。
+- 证据 `Reference/SimpleExperienceAccounts20261203/DELIVERY.md`。未打包/安装/真机，未逐个运行无关调试巡游。
+
+## STABLE-ENEMY-ATTACKS-20261203：主线与副本敌方短进及稳定出手
+
+- 状态 delivered（Unity 编辑器）。用户确认按星砂巨像的稳定方式改主线 200 关及四类资源秘境 40 关。配置覆盖 30 个实画，星砂复用确认样例，另 29 个逐一制作局部肢体或武器。一进一退，支撑位稳定，真实接触时点同步到受击与数字。古塔 100 层由原战斗路径播放。
+- 设计与独立体验 `/root/enemy_attack_motion`，开发 `/root/enemy_attack_motion/implementation`。证据与按造型验收 `Reference/StableEnemyAttacks20261203-r01/`，美术唯一批 `ResourceCache/StableEnemyAttacks20261203-r01/`。正式前使用隔离工程验证全部装配、古塔对照和真实入口实录。无打包。
+- 隔离最终构造 340 个战斗对象，实际运行采样 17 段，96 项通过。机关剑卫与荆棘蛛的短进停点已按实拍缩短间距。资源、命中、回位、古塔旧动作与隔离存档恢复见 `Reference/StableEnemyAttacks20261203-r01/INDEPENDENT-REVIEW.md`。
+- 正式编译 0 错误、0 警告，120 页新攻击图集实际加载通过，42 页无引用的老攻击图集及元数据已缓存归档，古塔 80 个原文件内容相同。正式接入前后九个存档、五项偏好、场景与编辑器状态快照一致。

@@ -827,6 +827,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da7eae6afd9981142ad4570bcb1f0159, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  coverAspect: 0
+  bottomGradientTop: -1
 --- !u!1 &993583192680196216
 GameObject:
   m_ObjectHideFlags: 0
@@ -7155,8 +7157,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 620, y: -320}
-  m_SizeDelta: {x: 42, y: 46}
+  m_AnchoredPosition: {x: 610, y: -296}
+  m_SizeDelta: {x: 88, y: 98}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &6082401472163173713
 CanvasRenderer:
@@ -8680,6 +8682,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da7eae6afd9981142ad4570bcb1f0159, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  coverAspect: 0
+  bottomGradientTop: -1
 --- !u!1 &7914894565167998178
 GameObject:
   m_ObjectHideFlags: 0
@@ -8714,7 +8718,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 152, y: -30}
+  m_AnchoredPosition: {x: 152, y: -38}
   m_SizeDelta: {x: 316, y: 44}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &639096511319578153

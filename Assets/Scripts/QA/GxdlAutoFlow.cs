@@ -67,8 +67,8 @@ namespace Gxdl.QA
                         if (full)
                         {
                             UnityEditor.SessionState.SetBool("GXDL.Accounts.PhoneTest", true);
-                            session.LoginExperience("gxdl_high", "GxdlHigh123!");
-                            Write("执行高级体验号登录（gxdl_high）");
+                            session.LoginExperience("gxdl003", "123456");
+                            Write("执行高级体验号登录（gxdl003）");
                         }
                         else { session.LoginEditorPreview(); Write("执行编辑器测试登录"); }
                         loginTried = true;

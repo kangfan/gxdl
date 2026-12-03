@@ -7,7 +7,7 @@ public partial class GxdlGame {
  bool accountGameOpen;
  InputField phoneInput,codeInput,usernameInput,passwordInput;
  string phoneDraft="",codeDraft="",usernameDraft="";
- bool showPasswordLogin;
+ bool showPasswordLogin=GuxuAccountConfig.LocalPasswordValidation;
  Text resendLabel;
  Button resendButton;
  const string EntryLoginArt="EntryOpeningRedesign/";
@@ -181,7 +181,8 @@ public partial class GxdlGame {
 #else
   string status="已完成本次实名认证与防沉迷检查";
 #endif
-  if(GuxuPhoneTestLogin.Enabled)status="真机测试账号，未进行短信与实名验证";
+  if(GuxuExperienceAccounts.Profile(accounts.SaveScope)!=null)status="本地体验账号，已跳过实名与防沉迷验证";
+  else if(GuxuPhoneTestLogin.Enabled)status="真机测试账号，未进行短信与实名验证";
   Txt(accounts.DisplayName+"\n"+status,p,45,110,590,120,27,ink);SealButton("退出 / 切换账号",p,155,280,370,70,accounts.Logout);}
 }
 }

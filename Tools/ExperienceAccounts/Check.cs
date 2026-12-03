@@ -17,11 +17,11 @@ static class Check {
   var files=new Dictionary<string,byte[]>();foreach(string scope in scopes){GameRules.SelectAccount(scope);foreach(string path in Directory.GetFiles(Application.persistentDataPath,Path.GetFileName(GameRules.SavePath)+"*"))files[path]=File.ReadAllBytes(path);}
   try{
    foreach(string scope in scopes){GameRules.SelectAccount(scope);foreach(string path in Directory.GetFiles(Application.persistentDataPath,Path.GetFileName(GameRules.SavePath)+"*"))File.Delete(path);}
-   GuxuPhoneTestLogin.Enabled=false;Require(GuxuExperienceAccounts.Authenticate("gxdl_new","GxdlNew123!")==null&&GuxuExperienceAccounts.Profile(scopes[0])==null,"disabled test gate rejects credentials and seeded scopes");GuxuPhoneTestLogin.Enabled=true;
-   Require(GuxuExperienceAccounts.Authenticate("gxdl_new","wrong")==null&&GuxuExperienceAccounts.Authenticate("gxdl_mid","GxdlNew123!")==null&&GuxuExperienceAccounts.Authenticate("unknown","GxdlHigh123!")==null,"wrong password, cross-password and username rejected");
-   string[] profiles={"new","mid","high"},passwords={"GxdlNew123!","GxdlMid123!","GxdlHigh123!"};int[] clears={0,79,159},powers={1462,55008,107272};
+   GuxuPhoneTestLogin.Enabled=false;Require(GuxuExperienceAccounts.Authenticate("gxdl001","123456")=="new"&&GuxuExperienceAccounts.Profile(scopes[0])=="new","local password mode supports credentials and seeded scopes without PhoneTest");GuxuPhoneTestLogin.Enabled=true;
+   Require(GuxuExperienceAccounts.Authenticate("gxdl001","wrong")==null&&GuxuExperienceAccounts.Authenticate("gxdl002","654321")==null&&GuxuExperienceAccounts.Authenticate("unknown","123456")==null,"wrong password and username rejected");
+   string[] profiles={"new","mid","high"},passwords={"123456","123456","123456"};int[] clears={0,79,159},powers={1462,55008,107272};
    for(int i=0;i<3;i++){
-    string profile=profiles[i];Require(GuxuExperienceAccounts.Authenticate("gxdl_"+profile,passwords[i])==profile,"valid credentials select "+profile);GameRules.SelectAccount(scopes[i]);
+    string profile=profiles[i];Require(GuxuExperienceAccounts.Authenticate((profile=="new"?"gxdl001":profile=="mid"?"gxdl002":"gxdl003"),passwords[i])==profile,"valid credentials select "+profile);GameRules.SelectAccount(scopes[i]);
     var r=GuxuExperienceAccounts.LoadRules(config);r.EnsureExpansion();Require(r.HighestClear==clears[i]&&r.Attributes.Power==powers[i]&&r.Save.gear.Length==12,"actual state and derived power "+profile);Require(File.Exists(GameRules.SavePath),"first login atomically persists "+profile);
     if(profile=="new")Require(r.Save.level==1&&r.Save.peaches==40&&r.Save.coins==300&&r.Save.forgeLevels.All(x=>x==0)&&r.Save.rewardReceipts==null&&r.Save.cuts==0,"new is unmodified production default");
     else Require(r.Save.rewardDay==GameRules.Day(DateTime.UtcNow)&&r.Save.dungeonClaims.All(x=>x==0)&&r.Save.rewardReceipts.All(x=>x.doubled&&x.accountScope==scopes[i]),"next-day login mapped with zero used claims; receipts rebound "+profile);

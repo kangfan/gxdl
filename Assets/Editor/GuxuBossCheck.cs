@@ -24,8 +24,8 @@ public static class GuxuBossCheck {
   Require(!EditorApplication.isPlayingOrWillChangePlaymode,"Stop Play Mode first");
   for(int i=0;i<UnityEngine.SceneManagement.SceneManager.sceneCount;i++)Require(!UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).isDirty,"Save scene edits before QA");
   Directory.CreateDirectory(Root);File.WriteAllText(Receipt,"RUNNING "+DateTime.Now.ToString("O"));
-  GuxuAcceptance.Rules();var defs=GuxuBossAnimations.All.ToArray();Require(defs.Length==10&&defs.Sum(b=>b.attacks.Length)==40,"10 bosses / 40 clips");
-  foreach(var b in defs){GuxuBossAnimations.Validate(b);for(int i=0;i<b.columns*b.rows;i++)Require(b.Frame(i)!=null,"all atlas cells load");}
+  GuxuAcceptance.Rules();var defs=GuxuBossAnimations.All.ToArray();Require(defs.Length==10,"10 dedicated boss identities");
+  foreach(var b in defs){GuxuBossAnimations.Validate(b);Require(b.Portrait()&&GuxuEnemyPoses.Find(b.key).Load(),"portrait and one idle/attack pair load");}
   foreach(int total in new[]{0,1,2,17,int.MaxValue})foreach(int count in new[]{1,2,3,5})Require(Enumerable.Range(0,count).Sum(i=>(long)GuxuBossAnimations.DamagePart(total,i,count))==total,"damage partition exact");
   var config=GuxuStageConfig.Load();Require(config.stages.Count(s=>s.boss&&GuxuBossAnimations.Find(s.enemyKey)!=null)==20,"20 main bosses");Require(config.tower.Count(s=>s.boss&&GuxuBossAnimations.Find(s.enemyKey)!=null)==9,"nine tower projections");
   string[] selected={"ember-forge-boss","star-desert-boss","nether-court-boss","verdant-ruins-boss"};
@@ -65,25 +65,27 @@ public sealed class GuxuBossCheckRunner:MonoBehaviour {
    foreach(var definition in GuxuBossAnimations.All){
     Select(game,config.stages.First(s=>s.boss&&s.enemyKey==definition.key));game.StopAllCoroutines();yield return null;
     var boss=Object.FindObjectOfType<GuxuBossMotion>();var hero=Object.FindObjectOfType<GuxuCharacterMotion>();Require(boss&&hero&&boss.Definition.key==definition.key,"battle actor binding "+definition.key);
-    var root=(RectTransform)boss.transform.parent;var target=hero.GetComponent<Image>();var fx=root.GetComponent<GuxuCombatVfx>();fx.Cancel();hero.ResetPose();var origin=boss.GetComponent<RectTransform>().anchoredPosition;
+    var root=boss.transform.parent.parent;var target=hero.GetComponent<Image>();var sequence=root.GetComponent<GuxuCombatContacts>();sequence.Cancel();hero.ResetPose();var origin=boss.GetComponent<RectTransform>().anchoredPosition;
     string folder=Root+"/"+definition.key;Directory.CreateDirectory(folder);foreach(string p in Directory.GetFiles(folder,"*.png"))if(int.TryParse(Path.GetFileNameWithoutExtension(p),out _))File.Delete(p);frame=0;
-    // Record the actual hero combo and boss ultimate on the game's encounter canvas.
-    hero.PlayAttackCombo();var combo=fx.PlayCombo(hero,boss.GetComponent<Image>(),1,i=>boss.Hit());while(combo.MoveNext()){Capture(folder);yield return combo.Current;}fx.Cancel();hero.ResetPose();
-    for(int index=0;index<definition.attacks.Length;index++)for(int speed=1;speed<=3;speed++){
-     var clip=definition.attacks[index];bool recording=speed==1&&index==definition.attacks.Length-1,visible=false;int changes=boss.SpriteChanges;var hits=new List<int>();var clocks=new List<float>();float start=Time.time;int damage=0;
-     var attack=boss.PlayAttack(index,target,root,speed,i=>{hits.Add(i);clocks.Add((Time.time-start)*speed);damage+=GuxuBossAnimations.DamagePart(17,i,clip.impacts.Length);hero.PlayHit(speed);});
-     bool captured=false;while(attack.MoveNext()){
-      Canvas.ForceUpdateCanvases();foreach(var effect in Object.FindObjectsOfType<GuxuBossVfx>()){var mesh=effect.canvasRenderer.GetMesh();visible|=mesh.vertexCount>0;Require(mesh.vertices.All(v=>!float.IsNaN(v.x)&&!float.IsNaN(v.y)&&!float.IsInfinity(v.x)&&!float.IsInfinity(v.y)),"finite effect vertices");}
-      if(recording)Capture(folder);if(speed==1&&!captured&&hits.Count>0){Capture(null,definition.key+"-skill-"+index);captured=true;}yield return attack.Current;
+    // Record both speeds and hit cadences on the same encounter actor pose set.
+    var combo=sequence.PlayCombo(hero,boss.GetComponent<Image>(),1,i=>boss.Hit());while(combo.MoveNext()){Capture(folder);yield return combo.Current;}sequence.Cancel();hero.ResetPose();
+    foreach(bool heavy in new[]{false,true})for(int speed=1;speed<=3;speed++){
+     var cadence=boss.NextCadence(heavy);bool recording=speed==1&&heavy;int changes=boss.SpriteChanges;var hits=new List<int>();var clocks=new List<float>();int damage=0;
+     StartCoroutine(boss.PlayBossAttack(cadence,target,speed,i=>{hits.Add(i);clocks.Add(boss.AttackTime);damage+=GuxuBossAnimations.DamagePart(17,i,cadence.impacts.Length);hero.PlayHit(speed);}));
+     yield return null;bool captured=false;while(boss.IsAttacking){
+      Require(root.GetComponentsInChildren<ParticleSystem>(true).Length==0,"boss action has no battle particles");
+      if(recording)Capture(folder);if(speed==1&&!captured&&hits.Count>0){Capture(null,definition.key+(heavy?"-heavy":"-normal"));captured=true;}yield return null;
      }
-     yield return null;Require(hits.SequenceEqual(Enumerable.Range(0,clip.impacts.Length)),"one ordered callback per impact "+definition.key+"/"+clip.name+" x"+speed);
-     for(int i=0;i<clocks.Count;i++)Require(Mathf.Abs(clocks[i]-clip.impacts[i])<=speed/15f+.025f,"impact timing "+clip.name);
-     Require(damage==17&&boss.SpriteChanges>changes&&visible,"damage, animation and VFX "+clip.name);Require(!boss.IsAttacking&&boss.FrameIndex==definition.idleFrame,"returned to idle");Require(!Object.FindObjectsOfType<GuxuBossVfx>().Any(),"VFX cleaned");Require(Vector2.Distance(boss.GetComponent<RectTransform>().anchoredPosition,origin)<.01f,"no travel drift");
-     receipts.Add(new{boss=definition.name,attack=clip.name,speed,contacts=hits.Count,damage,spriteChanges=boss.SpriteChanges-changes,visible});
+     yield return null;Require(hits.SequenceEqual(Enumerable.Range(0,cadence.impacts.Length)),"one ordered callback per impact "+definition.key+" x"+speed);
+     for(int i=0;i<clocks.Count;i++)Require(Mathf.Abs(clocks[i]-cadence.impacts[i])<.001f,"impact timing "+boss.AttackName);
+     Require(damage==17&&boss.SpriteChanges>changes,"damage and animation "+boss.AttackName);Require(!boss.IsAttacking&&boss.PoseAtlas==GuxuEnemyPoses.Find(definition.key).idle.texture,"returned to idle");Require(Vector2.Distance(boss.GetComponent<RectTransform>().anchoredPosition,origin)<.01f,"no travel drift");
+     receipts.Add(new{boss=definition.name,attack=boss.AttackName,heavy,speed,contacts=hits.Count,damage,spriteChanges=boss.SpriteChanges-changes});
     }
-    File.WriteAllText(Root+"/progress.txt",definition.name+" PASS; "+receipts.Count+"/120 checks");
-    int callbacks=0;var interrupted=boss.PlayAttack(0,target,root,1,i=>callbacks++);Require(interrupted.MoveNext(),"starts cancel probe");boss.Cancel();Require(!interrupted.MoveNext()&&callbacks==0,"cancel suppresses later damage");
-    var disabled=boss.PlayAttack(0,target,root,1,i=>callbacks++);Require(disabled.MoveNext(),"starts disable probe");boss.gameObject.SetActive(false);Require(!disabled.MoveNext()&&callbacks==0,"disable suppresses damage");game.Home();yield return null;Require(!Object.FindObjectsOfType<GuxuBossVfx>().Any(),"screen switch cleanup");
+    File.WriteAllText(Root+"/progress.txt",definition.name+" PASS; "+receipts.Count+"/60 checks");
+    int callbacks=0;StartCoroutine(boss.PlayBossAttack(boss.NextCadence(false),target,1,_=>callbacks++));yield return null;
+    Require(boss.IsAttacking,"starts cancel probe");boss.Cancel();yield return null;Require(!boss.IsAttacking&&callbacks==0,"cancel suppresses later damage");
+    StartCoroutine(boss.PlayBossAttack(boss.NextCadence(false),target,1,_=>callbacks++));yield return null;
+    Require(boss.IsAttacking,"starts disable probe");boss.gameObject.SetActive(false);yield return null;Require(callbacks==0,"disable suppresses damage");game.Home();yield return null;Require(!boss,"screen switch cleanup");
    }
    foreach(var stage in config.dungeons.Where(s=>s.difficulty==1)){Select(game,stage);game.StopAllCoroutines();yield return null;Require(Object.FindObjectOfType<GuxuBossMotion>().Definition.key==stage.enemyKey,"dungeon actor binding");Capture(null,"dungeon-"+stage.contentId);game.Home();yield return null;}
    // Exercise the unmodified event producer through the real battle coroutine.
@@ -94,9 +96,10 @@ public sealed class GuxuBossCheckRunner:MonoBehaviour {
     live.enemyStats=new Stats{hp=10000,attack=1000,defense=0,speed=1};live.enemyTraits=new GuxuCombatTraits();Select(game,live);yield return null;
     string folder=Root+"/live-"+definition.key;Directory.CreateDirectory(folder);foreach(string p in Directory.GetFiles(folder,"*.png"))if(int.TryParse(Path.GetFileNameWithoutExtension(p),out _))File.Delete(p);frame=0;
     bool attacked=false,contact=false;float deadline=Time.time+22,contactAt=float.MaxValue;while(Time.time<deadline){var motion=Object.FindObjectOfType<GuxuBossMotion>();if(motion){attacked|=motion.IsAttacking;if(attacked&&motion.ImpactCount>0&&!contact){contact=true;contactAt=Time.time;Capture(null,"live-"+definition.key);}}Capture(folder);if(contact&&Time.time>contactAt+.6f)break;yield return null;}
-    Require(attacked&&contact,"real event loop invoked boss clip and contact: "+definition.key);game.Home();yield return null;Require(game.Rules.Save.stage==201&&!Object.FindObjectsOfType<GuxuBossVfx>().Any(),"cancelled battle neither settles nor leaks effects");
+    Require(attacked&&contact,"real event loop invoked boss clip and contact: "+definition.key);game.Home();yield return null;Require(game.Rules.Save.stage==201&&!Object.FindObjectOfType<GuxuBossMotion>(),"cancelled battle neither settles nor retains actor");
    }
-   File.WriteAllText(Root+"/runtime-checks.json",JsonConvert.SerializeObject(receipts,Formatting.Indented));File.WriteAllText(Root+"/check.txt","PASS "+DateTime.Now.ToString("O")+"\n10 atlases / 210 poses / 40 skills; 120 checks at 1x, 2x, 3x; impact timing; exact damage split; actual rendered VFX; finite meshes; idle recovery; cancel and disable; four dungeon battle bindings; all ten real battle event dispatches; no cancelled settlement.\n20 main bosses + 9 tower projections + 40 dungeon tiers; seeded rules regression passed.");
+   File.WriteAllText(Root+"/runtime-checks.json",JsonConvert.SerializeObject(receipts,Formatting.Indented));File.WriteAllText(Root+"/check.txt","PASS "+DateTime.Now.ToString("O")+"\n10 bosses with one attack of at least 12 poses each; 60 normal/heavy checks at 1x, 2x, 3x; impact timing; exact damage split; no battle particles; idle recovery; cancel and disable; four dungeon bindings and ten real event dispatches.\n20 main bosses + 9 tower projections + 40 dungeon tiers; seeded rules regression passed.");
   }finally{game.StopAllCoroutines();game.Rules.Save=JsonConvert.DeserializeObject<SaveData>(save);renderCamera.targetTexture=previous;render.Release();Object.Destroy(render);Object.Destroy(pixels);}
  }
 }
+

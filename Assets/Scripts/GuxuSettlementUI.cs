@@ -18,7 +18,7 @@ public partial class GxdlGame {
   return "生存不足：尝试玄甲盾，或在锻造中提升生命与防御。";
  }
  void ShowBattleResult(GuxuBattle simulation,GuxuReward reward,bool paid){
-  if(combatParticles)combatParticles.enabled=false;
+  ResumeBattleClickEffect();
   var stage=simulation.Stage;
   var receipt=Rules.FindRewardReceipt(simulation.RewardReceiptId);if(receipt!=null)reward=Rules.ReceiptTotal(receipt);
   if(ShowBattleResultPrefab(simulation,reward,paid,receipt))return;

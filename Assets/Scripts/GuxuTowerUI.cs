@@ -55,7 +55,7 @@ public partial class GxdlGame {
  Gxdl.Modules.TowerView.DetailCell TowerDetailCell(int floor){
   var stage=Stages.tower[floor-1];bool open=GuxuStageRules.CanEnter(stage,Rules.Save),first=floor>=Rules.Save.towerFloor;
   string enemyPath="Game/Guxu/Expansion/Enemies/"+stage.enemyKey;bool supplied=Resources.Load<Texture2D>(enemyPath);var definition=stage.boss?GuxuBossAnimations.Find(stage.enemyKey):null;
-  var portrait=definition!=null?definition.Frame(definition.idleFrame):Sprite(supplied?enemyPath:"Game/Guxu/Final/guardian");
+  var portrait=definition!=null?definition.Portrait():Sprite(supplied?enemyPath:"Game/Guxu/Final/guardian");
   string condition=!open&&Rules.Save.stage<GuxuStageRules.RequiredProgress(stage)?"通关主线第"+(GuxuStageRules.RequiredProgress(stage)-1)+"关后开放":!open?"通关第"+(floor-1)+"层后可挑战":first?"首通奖励仅领取一次":"重访不再发放首通奖励";
   return new Gxdl.Modules.TowerView.DetailCell{Title="第 "+floor+" 层 · "+(!open?"尚未解锁":first?"当前目标":"已通关"),EnemyName=(stage.boss?"首领：":"守关者：")+stage.guardianName,
    Rewards=RewardCells(GuxuStageRules.Reward(stage,first)),Condition=condition,
@@ -116,7 +116,7 @@ public partial class GxdlGame {
   var paper=Art(GuxuUiArt.Optional("ui23-panel-modal",true),towerDetail,16,0,718,415,false);paper.pixelsPerUnitMultiplier=2;
   Art(GuxuUiArt.SecondaryButton,towerDetail,165,-10,420,58,false);Txt("第 "+towerSelection+" 层 · "+(!open?"尚未解锁":first?"当前目标":"已通关"),towerDetail,177,-4,396,47,28,cream).name="Tower Selection Title";
   string enemyPath="Game/Guxu/Expansion/Enemies/"+stage.enemyKey;bool supplied=Resources.Load<Texture2D>(enemyPath);var definition=stage.boss?GuxuBossAnimations.Find(stage.enemyKey):null;
-  var portrait=definition!=null?definition.Frame(definition.idleFrame):Sprite(supplied?enemyPath:"Game/Guxu/Final/guardian");var enemyPortrait=Art(portrait,towerDetail,50,72,146,160);enemyPortrait.name="Tower Enemy Portrait";if(definition==null&&!supplied)enemyPortrait.color=Color.Lerp(Color.white,EncounterColors[Mathf.Clamp(stage.region-1,0,14)],.25f);
+  var portrait=definition!=null?definition.Portrait():Sprite(supplied?enemyPath:"Game/Guxu/Final/guardian");var enemyPortrait=Art(portrait,towerDetail,50,72,146,160);enemyPortrait.name="Tower Enemy Portrait";if(definition==null&&!supplied)enemyPortrait.color=Color.Lerp(Color.white,EncounterColors[Mathf.Clamp(stage.region-1,0,14)],.25f);
   Txt(stage.guardianName+(stage.boss?" · 首领":""),towerDetail,220,65,455,40,28,ink,TextAnchor.MiddleLeft).name="Tower Enemy Name";
   var reward=GuxuStageRules.Reward(stage,first);if(first)RewardItems(reward,towerDetail,220,117,480,22,ink,"Tower Reward",true);else Txt("本层首通奖励已领取",towerDetail,220,127,440,64,25,ink,TextAnchor.MiddleLeft);
   string condition=!open&&Rules.Save.stage<GuxuStageRules.RequiredProgress(stage)?"通关主线第"+(GuxuStageRules.RequiredProgress(stage)-1)+"关后开放":!open?"通关第"+(towerSelection-1)+"层后可挑战":first?"每10层首领 · 首通奖励仅领取一次":"重访不再发放首通奖励";
