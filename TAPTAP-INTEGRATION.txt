@@ -1,5 +1,11 @@
 古墟大陆：TapTap 登录、独立短信注册登录、实名认证与防沉迷
 
+2026-12-03 本地配置验证（最新实现）
+- 账号密码入口为同步本地流程，已删除其中 SDK、password/login HTTP 和服务器回退代码。凭据唯一来源为 Assets/Resources/Game/ExperienceAccounts/accounts.json：gxdl001/new、gxdl002/mid、gxdl003/high，密码均123456。
+- 未知/旧账号提示“该账号不存在”；存在账号密码不符提示“密码错误，请重新输入”。空字段/格式检查保留，密码精确比较不去空白。
+- 配置缺失/损坏、重复用户名/档位及未知profile均拒绝，明确本地配置错误；Android普通与测试构建预检查均先核验资源。存档身份、免SDK/防沉迷、TapTap/SMS原功能保持。
+- 本轮Resources加载、两Android编译分支和玩家IL读取配置通过；未生成APK或真机运行。设备ADB未授权，原手机报错根因待安装包/日志证据，不能认定旧包。详Reference/DeviceLocalLogin20261203/DELIVERY.md。
+
 2026-12-03 简化三档账号凭据（当前生效）
 - 低级 gxdl001、中级 gxdl002、高级 gxdl003，密码统一 123456。替换旧账号与旧密码，不保留别名。
 - Profile 仍为 new/mid/high，Identity 与存档作用域完全不变；原进度、首次种子和本地昵称继续读取，无迁移/重置。本地验证及免 SDK/防沉迷范围保持上轮决定。

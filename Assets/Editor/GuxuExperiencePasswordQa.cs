@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 [InitializeOnLoad]
 public static class GuxuExperiencePasswordQa {
- const string Active="GXDL.ExperiencePasswordQA", Root="Reference/SimpleExperienceAccounts20261203";
+ const string Active="GXDL.ExperiencePasswordQA", Root="Reference/DeviceLocalLogin20261203";
  static GuxuExperiencePasswordQa(){EditorApplication.playModeStateChanged+=state=>{
   if(state==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool(Active,false))EditorApplication.delayCall+=Run;
   if(state==PlayModeStateChange.EnteredEditMode&&SessionState.GetBool(Active,false)){
@@ -25,7 +25,7 @@ public static class GuxuExperiencePasswordQa {
  [MenuItem("GXDL/Accounts/Verify Three Experience Passwords")]
  public static void Begin(){
   if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Stop Play first");
-  if(!File.Exists(Root+"/fixture.json"))throw new InvalidOperationException("Start Reference/SimpleExperienceAccounts20261203/fixture.py first");
+  if(!File.Exists(Root+"/fixture.json"))throw new InvalidOperationException("Start Reference/DeviceLocalLogin20261203/fixture.py first");
   SessionState.SetString(Active+".endpoint",GuxuPhoneApi.EditorTestBaseUrl??"");
   Directory.CreateDirectory(Root);File.WriteAllText(Path.Combine(Root,"runtime.txt"),"RUNNING "+DateTimeOffset.Now.ToString("O")+"\n");
   GuxuFeedbackSocialReview.Begin();
@@ -58,7 +58,7 @@ public static class GuxuExperiencePasswordQa {
    Check(new GuxuAccountConfig{ageRating=0}.ValidateForBuild()!=null&&new GuxuAccountConfig{ageRating=8,androidPackageName=""}.ValidateForBuild()!=null,"local build still rejects invalid age rating and missing package");
    Check(!GuxuPhoneTestLogin.Enabled&&game.EntryStage==GuxuEntryStage.Login,"ordinary Play starts at login without PhoneTest switch");
    foreach(var legacy in new[]{new[]{"gxdl_new","GxdlNew123!"},new[]{"gxdl_mid","GxdlMid123!"},new[]{"gxdl_high","GxdlHigh123!"}}){
-    Login(legacy[0],legacy[1]);Check(!account.CanPlay&&account.Message=="账号或密码不正确，请重新输入","legacy account and password rejected: "+legacy[0]);
+    Login(legacy[0],legacy[1]);Check(!account.CanPlay&&account.Message=="该账号不存在","legacy account no longer exists: "+legacy[0]);
     Login(legacy[0],"123456");Check(!account.CanPlay,"legacy username is not an alias: "+legacy[0]);
    }
    account.SetConsent(false);
@@ -68,8 +68,8 @@ public static class GuxuExperiencePasswordQa {
    Login("非法账号","retry-password");Feedback("账号需为3至64位字母、数字或 ._@+-","非法账号","retry-password");
    account.LoginPassword("gxdl001",new string('x',129));Check(account.Message=="密码过长","oversize password is validated before authentication");
    foreach(string profile in new[]{"new","mid","high"}){
-    Login((profile=="new"?"gxdl001":profile=="mid"?"gxdl002":"gxdl003"),"wrong");Check(!account.CanPlay&&account.SaveScope==""&&account.Message=="账号或密码不正确，请重新输入",profile+" wrong password rejected with generic credential message");
-    Feedback("账号或密码不正确，请重新输入",(profile=="new"?"gxdl001":profile=="mid"?"gxdl002":"gxdl003"),"wrong");
+    Login((profile=="new"?"gxdl001":profile=="mid"?"gxdl002":"gxdl003"),"wrong");Check(!account.CanPlay&&account.SaveScope==""&&account.Message=="密码错误，请重新输入",profile+" wrong password gets precise local password feedback");
+    Feedback("密码错误，请重新输入",(profile=="new"?"gxdl001":profile=="mid"?"gxdl002":"gxdl003"),"wrong");
     Login((profile=="new"?"gxdl001":profile=="mid"?"gxdl002":"gxdl003"),profile=="new"?"GxdlNew123!":profile=="mid"?"GxdlMid123!":"GxdlHigh123!");Check(!account.CanPlay,profile+" new username rejects previous password");
     Login((profile=="new"?"gxdl001":profile=="mid"?"gxdl002":"gxdl003"),"wrong");
    }
@@ -79,11 +79,13 @@ public static class GuxuExperiencePasswordQa {
    Button("Account Sms Tab").onClick.Invoke();Button("Account Password Tab").onClick.Invoke();Check(Input("Account Password").text=="","switching login method clears password");
    account.SetConsent(false);
    foreach(string username in new[]{"regular_account","gxdl_unknown","GXDL_HIGH"}){
-    Login(username,"123456");Check(!account.CanPlay&&account.SaveScope==""&&account.Message=="账号或密码不正确，请重新输入","unknown account rejected locally: "+username);
+    Login(username,"123456");Check(!account.CanPlay&&account.SaveScope==""&&account.Message=="该账号不存在","unknown account rejected locally: "+username);
     Feedback(account.Message,username,"123456");
    }
    account.SetConsent(false);
    var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+   account.LoginExperience("unknown","123456");Check(!account.CanPlay&&account.Message=="该账号不存在","direct experience login reports unknown account consistently");
+   account.LoginExperience("gxdl001","wrong");Check(!account.CanPlay&&account.Message=="密码错误，请重新输入","direct experience login reports wrong password consistently");
    var paths=new System.Collections.Generic.HashSet<string>();
    foreach(string profile in new[]{"new","mid","high"}){
     string password="123456";

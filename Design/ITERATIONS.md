@@ -950,3 +950,9 @@ WorldMapView改为单ChapterItem模板+十份纯美术配置，按原规则快�
 - 设计与独立体验 `/root/enemy_attack_motion`，开发 `/root/enemy_attack_motion/implementation`。证据与按造型验收 `Reference/StableEnemyAttacks20261203-r01/`，美术唯一批 `ResourceCache/StableEnemyAttacks20261203-r01/`。正式前使用隔离工程验证全部装配、古塔对照和真实入口实录。无打包。
 - 隔离最终构造 340 个战斗对象，实际运行采样 17 段，96 项通过。机关剑卫与荆棘蛛的短进停点已按实拍缩短间距。资源、命中、回位、古塔旧动作与隔离存档恢复见 `Reference/StableEnemyAttacks20261203-r01/INDEPENDENT-REVIEW.md`。
 - 正式编译 0 错误、0 警告，120 页新攻击图集实际加载通过，42 页无引用的老攻击图集及元数据已缓存归档，古塔 80 个原文件内容相同。正式接入前后九个存档、五项偏好、场景与编辑器状态快照一致。
+
+## DEVICE-LOCAL-LOGIN-20261203：客户端配置账号验证
+
+- 用户明确要求客户端读取体验号配置简单验证；密码入口改纯同步本地配置流程，移除SDK/HTTP/服务器回退，资源 accounts.json 定义三档凭据。未知账号“该账号不存在”，错密码“密码错误，请重新输入”，配置异常明确拒绝。TapTap/SMS原流程不改。
+- 107项运行回归及18项配置验证PASS，认证HTTP请求0；Unity、普通Android/PhoneTest C#编译及玩家IL实际读取Resources认证通过。原存档/Prefs及stopped状态恢复，无测试服务残留。
+- 原真机提示尚未取得包/日志证据：ADB设备unauthorized，本工作区未发现APK，不能断言旧包。本轮不构建/安装/卸载，未真机验证。详 `Reference/DeviceLocalLogin20261203/DELIVERY.md`。

@@ -15,14 +15,42 @@ public static class GuxuExperienceAccounts {
 #endif
   }
  }
- public static bool IsUsername(string username)=>Enabled&&(username=="gxdl001"||username=="gxdl002"||username=="gxdl003");
+ const string AccountsResource="Game/ExperienceAccounts/accounts";
+ sealed class AccountEntry { public string username,password,profile; }
+ static AccountEntry[] LoadAccounts(){
+  var asset=Resources.Load<TextAsset>(AccountsResource);
+  return ParseAccounts(!asset?null:asset.text);
+ }
+ static AccountEntry[] ParseAccounts(string json){
+  if(string.IsNullOrWhiteSpace(json))throw new InvalidDataException("本地体验账号配置缺失，请重新安装完整客户端");
+  const string invalid="本地体验账号配置错误，请重新安装完整客户端";
+  Newtonsoft.Json.Linq.JArray rows;
+  try{rows=Newtonsoft.Json.Linq.JArray.Parse(json);}
+  catch(JsonException error){throw new InvalidDataException(invalid,error);}
+  if(rows.Count!=3)throw new InvalidDataException(invalid);
+  var entries=new AccountEntry[3];int index=0;
+  var users=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+  var profiles=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+  foreach(var row in rows){
+   if(!(row is Newtonsoft.Json.Linq.JObject item)||item["username"]?.Type!=Newtonsoft.Json.Linq.JTokenType.String||item["password"]?.Type!=Newtonsoft.Json.Linq.JTokenType.String||item["profile"]?.Type!=Newtonsoft.Json.Linq.JTokenType.String)throw new InvalidDataException(invalid);
+   var entry=new AccountEntry{username=(string)item["username"],password=(string)item["password"],profile=(string)item["profile"]};
+   if(!System.Text.RegularExpressions.Regex.IsMatch(entry.username,@"\A[A-Za-z0-9._@+\-]{3,64}\z")||string.IsNullOrEmpty(entry.password)||entry.password.Length>128||
+    (entry.profile!="new"&&entry.profile!="mid"&&entry.profile!="high")||!users.Add(entry.username)||!profiles.Add(entry.profile))throw new InvalidDataException(invalid);
+   entries[index++]=entry;
+  }
+  return entries;
+ }
+ public static void ValidateConfiguration(){LoadAccounts();}
+ public static bool IsUsername(string username){
+  if(!Enabled)return false;
+  foreach(var entry in LoadAccounts())if(entry.username==username)return true;
+  return false;
+ }
  public static string Identity(string profile)=>"device-test:experience:v1:"+profile;
  public static string Scope(string profile)=>GuxuAccountConfig.Hash(Identity(profile));
  public static string Authenticate(string username,string password){
   if(!Enabled)return null;
-  if(username=="gxdl001"&&password=="123456")return "new";
-  if(username=="gxdl002"&&password=="123456")return "mid";
-  if(username=="gxdl003"&&password=="123456")return "high";
+  foreach(var entry in LoadAccounts())if(entry.username==username&&entry.password==password)return entry.profile;
   return null;
  }
  public static string Profile(string scope){

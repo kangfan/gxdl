@@ -14,6 +14,7 @@ public sealed class GuxuAccountBuildCheck:IPreprocessBuildWithReport {
  public int callbackOrder=>-1000;
  public void OnPreprocessBuild(BuildReport report){
   if(report.summary.platform!=BuildTarget.Android)return;
+  GuxuExperienceAccounts.ValidateConfiguration();
   if(GuxuPhoneTestBuild.ValidateBuild(report))return;
   var config=GuxuAccountConfig.Load();string error=config.ValidateForBuild();
   if(error!=null)throw new BuildFailedException("账号接入未配置完成："+error+"。配置 Assets/Resources/Game/AccountConfig.json 后再构建。");
